@@ -5,6 +5,8 @@ import { Sections } from "@/components/sections/Sections";
 import { HallOverlay } from "@/components/HallOverlay";
 import { VignetteLayer } from "@/vignettes/VignetteLayer";
 import { DiveLabels } from "@/components/DiveLabels";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { Loader } from "@/components/Loader";
 import { hall, useHall } from "@/lib/store";
 import { VignettePreview } from "@/vignettes/Preview";
 
@@ -18,6 +20,8 @@ export function Experience() {
   const [active, setActive] = useState(true);
   const [wrap, setWrap] = useState<HTMLElement | null>(null);
   const dive = useHall((s) => s.dive);
+  const [ready, setReady] = useState(false);
+  useEffect(() => { if (mode?.kind !== "site") return; const t = setInterval(() => { if (window.__ready) { setReady(true); clearInterval(t); } }, 150); const cap = setTimeout(() => setReady(true), 20000); return () => { clearInterval(t); clearTimeout(cap); }; }, [mode]);
   useEffect(() => {
     if (!wrap) return;
     const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { threshold: 0 });
@@ -51,6 +55,8 @@ export function Experience() {
       </div>
       <Sections />
       <VignetteLayer />
+      <SmoothScroll />
+      <Loader ready={ready} />
     </>
   );
 }
