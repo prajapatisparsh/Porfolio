@@ -208,3 +208,24 @@ Measured color: S01 sat +0.032 bri -0.031; S02 sat -0.051 bri -0.021; S03 sat -0
 Raw A: 72/60/62/50/45, 60/58/60/42/45, 55/55/62/45/45, 62/58/63/40/42. Raw B: 82/70/74/55/45, 78/68/70/50/42, 70/62/72/52/45, 72/66/74/52/46.
 Plateau note: 3D scores sit around 60 for 4 rounds; consistent remaining gap = surface materials (concrete grain, floor wet streak highlights, glass slab thickness). Decision: one UI round next (sections and hero vs U01-U04b), then a dedicated materials pass with new textures.
 Best so far: round 9 (`cook/stills/r09/`), commit on branch.
+
+## Round 10
+
+Time: 23:45 to 00:40 UTC | elapsed 7.0h
+Focus: materials (all critics, 4 rounds).
+Changes: rebuilt wall texture (contrast x2.3, drips, blotches, tie holes with rings), wall repeat 16x1.15; floor normal strength 3.4, reflection distortion 0.02; reflection strength 2.5; glass fins with body (opacity 0.16). Also: loader (dotted tree), Lenis smooth scroll + ScrollTrigger sync, sections reviewed at 1440 and 390.
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 76 | 65 | 74 | 59 | 55 |
+| S02 | 62 | 63 | 71 | 53 | 50 |
+| S03 | 63 | 60 | 66 | 54 | 51 |
+| S04 | 71 | 61 | 70 | 52 | 53 |
+Raw A: 72/62/70/60/55, 62/60/68/50/50, 65/58/62/52/50, 70/58/66/45/50. Raw B: 80/68/78/58/55, 62/66/74/55/50, 60/62/70/55/52, 72/64/74/58/55.
+Best so far: round 10.
+
+## Round 11
+
+Time: 00:40 to 01:25 UTC | elapsed 7.75h
+Changes: exhibit 2 Reconnect/Cut (pipes flow), exhibit 3 Try the export (plate flash + audit count), floor seam glow during exhibit switch; procedural molten crackle (texture reuse looked tiled); S03 camera closer; lit bar glow halved (junction flare); per-batch static server (`cook/scripts/render.sh`) after the dev server hit the 2h background cap.
+Interaction test (Playwright, live): switch, reconnect, export, tamper all work, no page errors. `scratchpad/ui2/x.jpg`.
+Critics: running (scene A/B + one UI jury critic).
