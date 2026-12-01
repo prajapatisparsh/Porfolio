@@ -49,7 +49,7 @@ function buildMaps(wet: HTMLImageElement) {
     const len = Math.hypot(nx, ny, nz);
     iNor.data[o] = (nx / len * 0.5 + 0.5) * 255; iNor.data[o + 1] = (ny / len * 0.5 + 0.5) * 255; iNor.data[o + 2] = (nz / len * 0.5 + 0.5) * 255; iNor.data[o + 3] = 255;
     const w = wetData[o] / 255;
-    const base = 0.13 + w * 0.05;
+    const base = 0.075 + w * 0.035;
     const v = base * (0.18 + 0.82 * h) * 255;
     iCol.data[o] = v * 0.9; iCol.data[o + 1] = v * 0.95; iCol.data[o + 2] = v * 1.04; iCol.data[o + 3] = h * 255;
     const rough = THREE.MathUtils.lerp(0.95, 0.04 + Math.pow(w, 2.2) * 0.6, h);
@@ -89,11 +89,11 @@ const shader = {
       if (length(vWorld.xz) < uHole) discard;
       vec2 uv = vUv2 * uRepeat;
       vec3 nrm = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
-      float puddle = smoothstep(0.42, 0.62, n2(vWorld.xz*0.38) * 0.6 + n2(vWorld.xz*1.6) * 0.4);
+      float puddle = smoothstep(0.3, 0.52, n2(vWorld.xz*0.33) * 0.55 + n2(vWorld.xz*1.4) * 0.3 + n2(vWorld.xz*5.0) * 0.15);
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.012;
-      float lod = rough * 3.2 + (1.0 - puddle) * 0.8;
+      float lod = mix(rough * 2.6 + 0.5, 0.15, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);

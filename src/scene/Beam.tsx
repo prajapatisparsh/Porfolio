@@ -21,7 +21,7 @@ float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*noise(p); p*=2
 void main(){
   vec3 V = normalize(cameraPosition - vWorld);
   float facing = abs(dot(normalize(vNormalW), V));
-  float core = pow(facing, 1.6);
+  float core = pow(facing, 2.4);
   float h = vH; // 0 at floor, 1 at oculus
   float fall = smoothstep(0.0, 0.5, h) * (0.5 + 0.5*h) * (1.0 - 0.85*smoothstep(0.78, 1.0, h));
   float dust = fbm(vWorld*vec3(1.3,0.45,1.3) + vec3(0.0, -uTime*0.05, uTime*0.02));
@@ -33,7 +33,7 @@ void main(){
 export function Beam({ still = false }: { still?: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 3.0 }, uColor: { value: new THREE.Color("#9ba9ba") }, uIntensity: { value: 0.22 } },
+    uniforms: { uTime: { value: 3.0 }, uColor: { value: new THREE.Color("#93a8c2") }, uIntensity: { value: 0.22 } },
   }), []);
   useFrame((_, dt) => { if (!still) mat.uniforms.uTime.value += dt; const d = hall.get().dive; mat.uniforms.uIntensity.value = 0.22 * Math.max(0, 1 - d * 5); });
   const h = HALL.top + 0.5;

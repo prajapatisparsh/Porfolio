@@ -7,7 +7,7 @@ import { makeGlass } from "../glass";
 // an unauthorized export glows red-amber around a small slot.
 export function GlassWall({ blocked = 24, count = 46 }: { blocked?: number; count?: number }) {
   const glass = useMemo(() => makeGlass("#cbd9e8", 0.7, 0.06), []);
-  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.7 }), []);
+  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.22 }), []);
   const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5a2a", emissive: "#ff4d1f", emissiveIntensity: 2.4, toneMapped: true }), []);
   const base = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3a424b", metalness: 0.9, roughness: 0.3 }), []);
   const H = 3.1, W = 0.5, T = 0.04, STEP = 0.3;
@@ -24,7 +24,7 @@ export function GlassWall({ blocked = 24, count = 46 }: { blocked?: number; coun
             {!isHot && <mesh material={edge} position={[W / 2, 0, 0]}><boxGeometry args={[0.008, H, T * 1.2]} /></mesh>}
             {isHot && (
               <>
-                {[[W / 2, 0, 0.012, H], [-W / 2, 0, 0.012, H], [0, H / 2, W, 0.012], [0, -H / 2, W, 0.012]].map(([px, py, w, h], k) => (
+                {[[W / 2, 0, 0.007, H], [-W / 2, 0, 0.007, H], [0, H / 2, W, 0.007], [0, -H / 2, W, 0.007]].map(([px, py, w, h], k) => (
                   <mesh key={k} material={hot} position={[px, py, 0]}><boxGeometry args={[w, h, T + 0.004]} /></mesh>
                 ))}
                 <mesh material={hot} position={[0, 0.55, 0]}><boxGeometry args={[0.32, 0.1, T + 0.01]} /></mesh>

@@ -125,8 +125,8 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       <EffectComposer multisampling={0}>
         <SMAA />
         <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.15} intensity={0.55} radius={0.6} />
-        <BrightnessContrast brightness={0.03} contrast={0.05} />
-        <HueSaturation saturation={-0.08} />
+        <BrightnessContrast brightness={0.018} contrast={0.06} />
+        <HueSaturation saturation={0.04} />
         <Noise opacity={0.035} blendFunction={BlendFunction.OVERLAY} />
         <Vignette offset={0.25} darkness={0.66} />
       </EffectComposer>

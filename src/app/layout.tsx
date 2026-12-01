@@ -8,7 +8,11 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: 
 
 export const metadata: Metadata = {
   title: "Sparsh Prajapati · Full-stack engineer",
-  description: "Interfaces, systems and proofs. Full-stack engineer building product UI on top of serious backends.",
+  icons: { icon: "/icon.svg" },
+  description: "Full-stack engineer in Gurugram. Product interfaces and the systems underneath them: consent ledgers, data pipelines, agents.",
+  metadataBase: new URL("https://sparshprajapati.vercel.app"),
+  openGraph: { title: "Sparsh Prajapati", description: "Change one letter. Watch the proof fail.", images: [{ url: "/og.jpg", width: 1200, height: 630 }], type: "website" },
+  twitter: { card: "summary_large_image", creator: "@SparshP420", images: ["/og.jpg"] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

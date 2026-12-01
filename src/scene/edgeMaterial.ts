@@ -32,7 +32,7 @@ float edgeMask(){ vec3 d = uHalf - abs(vLocal); float mn=min(d.x,min(d.y,d.z)); 
       .replace("#include <color_fragment>", `#include <color_fragment>
 float eM = edgeMask();
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,0.66,0.26), eM);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.35,0.12,0.02), uHeat*(1.0-eM)*0.6);`)
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12,0.05,0.02), uHeat*(1.0-eM)*0.7);`)
       .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
 metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
@@ -44,7 +44,7 @@ roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
   float crack = 0.5;
 #endif
 float molten = smoothstep(0.35, 0.75, crack);
-totalEmissiveRadiance += uAmber * (uGlow * eM + uHeat * (0.25 + 1.1 * molten + 2.2 * eM));`);
+totalEmissiveRadiance += uAmber * uGlow * eM + vec3(1.0, 0.36, 0.06) * uHeat * (0.08 + 0.6 * molten * molten + 1.1 * eM);`);
   };
   return m;
 }

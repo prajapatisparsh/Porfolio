@@ -10,7 +10,7 @@ function profile(steps = 40, stopAt = 0) {
   const pts: THREE.Vector2[] = [new THREE.Vector2(R, 0), new THREE.Vector2(R, H)];
   for (let i = 1; i <= steps; i++) {
     const a = (i / steps) * Math.PI / 2;
-    pts.push(new THREE.Vector2(r0 + (R - r0) * Math.cos(a), H + (T - H) * Math.sin(a)));
+    const c = Math.cos(a), s2 = Math.sin(a); pts.push(new THREE.Vector2(r0 + (R - r0) * Math.sign(c) * Math.pow(Math.abs(c), 0.8), H + (T - H) * Math.pow(s2, 0.75)));
   }
   return pts;
 }
@@ -79,7 +79,7 @@ export function HallShell() {
         <meshStandardMaterial color="#4b545e" roughness={0.9} side={THREE.DoubleSide} map={col} />
       </mesh>
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
-      {[HALL.wallHeight + 0.02, HALL.wallHeight + 0.75, -1].map((y, i) => {
+      {[HALL.wallHeight + 0.02, HALL.wallHeight + 1.2, -1].map((y, i) => {
         const prof = profile(400); const p = y < 0 ? new THREE.Vector2(HALL.oculus + 2.1, prof.find((v) => v.x <= HALL.oculus + 2.1)?.y ?? HALL.top) : prof.find((v) => v.y >= y) ?? prof[prof.length - 1];
         return (
           <mesh key={i} position={[0, p.y, 0]} rotation={[Math.PI / 2, 0, 0]} material={steel}>
