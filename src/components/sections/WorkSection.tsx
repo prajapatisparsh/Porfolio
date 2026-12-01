@@ -4,27 +4,53 @@ import { clientSites, work, type WorkRow } from "@/content/site";
 import { ExtLink, Headline, Kicker, Vignette } from "./ui";
 import { RbacDemo, RuleDiff, TenderFlow } from "./WorkDetails";
 
+function MiniUI({ kind }: { kind: NonNullable<WorkRow["preview"]> }) {
+  if (kind === "stages")
+    return (
+      <div className="mini mini-stages">
+        {["Reported", "Triage", "Review", "Closed"].map((s, i) => (
+          <span key={s} data-on={i < 3}>{s}</span>
+        ))}
+      </div>
+    );
+  if (kind === "checklist")
+    return (
+      <div className="mini mini-check">
+        {["Yes", "Missing", "Yes", "No"].map((a, i) => (
+          <span key={i}><b /> <em data-a={a}>{a}</em></span>
+        ))}
+      </div>
+    );
+  if (kind === "agents")
+    return (
+      <div className="mini mini-agents">
+        {["PM", "Tech Lead", "Dev", "QA", "Reviewer", "Coach"].map((a) => (
+          <span key={a} data-coach={a === "Coach"}>{a}</span>
+        ))}
+      </div>
+    );
+  return (
+    <div className="mini mini-score">
+      {[["Structure", 82], ["Activity", 64], ["Quality", 71]].map(([k, v]) => (
+        <span key={k}>
+          <em>{k}</em>
+          <b style={{ ["--v" as string]: `${v}%` }} />
+        </span>
+      ))}
+    </div>
+  );
+}
+
 function Preview({ row }: { row: WorkRow }) {
-  if (row.vignette) return null;
   return (
     <div className="wk-preview" aria-hidden="true">
-      <div className="wk-preview-bar"><i /><i /><i /></div>
+      <div className="wk-preview-bar"><span className="sx-status" /><span>{row.hrefLabel && row.href?.includes(".") && !row.href.includes("github") ? row.hrefLabel : row.id}</span></div>
       {row.image ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={row.image} alt="" loading="lazy" decoding="async" />
-      ) : row.id === "incident" ? (
-        <div className="mini mini-stages">
-          {["Reported", "Triage", "Review", "Closed"].map((s, i) => (
-            <span key={s} data-on={i < 3}>{s}</span>
-          ))}
-        </div>
-      ) : (
-        <div className="mini mini-check">
-          {["Yes", "Missing", "Yes", "No"].map((a, i) => (
-            <span key={i}><b /> <em data-a={a}>{a}</em></span>
-          ))}
-        </div>
-      )}
+      ) : row.preview ? (
+        <MiniUI kind={row.preview} />
+      ) : null}
     </div>
   );
 }
@@ -48,11 +74,14 @@ function Row({ row }: { row: WorkRow }) {
           <p>{row.line}</p>
           {row.href && <ExtLink href={row.href} className="wk-href">{row.hrefLabel}</ExtLink>}
         </div>
-        <p className="wk-tech mono">{row.tech.join(", ")}</p>
+        <p className="wk-tech mono">
+          {row.tech.join(", ")}
+          {row.year && <span className="wk-year"> · {row.year}</span>}
+        </p>
         <div className="wk-media">
-          {row.vignette ? <Vignette name={row.vignette} /> : <Preview row={row} />}
+          {row.vignette && <Vignette name={row.vignette} />}
+          <Preview row={row} />
         </div>
-        <p className="wk-year mono">{row.year}</p>
         <span className="wk-end" aria-hidden="true">{row.detail && <span className="wk-plus" />}</span>
       </div>
       {row.detail && (
@@ -78,7 +107,7 @@ export function WorkSection() {
         <div className="wk-head">
           <Kicker>Selected projects</Kicker>
           <Headline id="work-h" lines={["More work"]} className="sx-h2-xl" />
-          <p className="sx-meta wk-hint" data-reveal>Rows marked + open a live demo or a closer look.</p>
+          <p className="sx-meta wk-hint" data-reveal>Open a row for a live demo or a closer look.</p>
         </div>
         <ul className="wk-list">
           {work.map((r) => (

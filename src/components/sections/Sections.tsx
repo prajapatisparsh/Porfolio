@@ -49,27 +49,33 @@ export function Sections() {
           gsap.from(n, { y: 22, autoAlpha: 0, duration: 1, ease, scrollTrigger: once(n) });
         });
 
-        // Stats count up once.
+        // Stats count up once, only while actually on screen, and finish fast.
+        // The server-rendered text is already the final value; it is restored on complete.
         el.querySelectorAll<HTMLElement>("[data-count]").forEach((n) => {
           const to = parseFloat(n.dataset.count || "0");
           const dec = parseInt(n.dataset.decimals || "0", 10);
           const pre = n.dataset.prefix || "";
           const suf = n.dataset.suffix || "";
           const final = n.textContent;
-          const o = { v: 0 };
-          gsap.to(o, {
-            v: to,
-            duration: 1.2,
-            ease: "expo.out",
-            scrollTrigger: once(n, "top 92%"),
-            onStart: () => {
-              n.textContent = pre + (0).toFixed(dec) + suf;
-            },
-            onUpdate: () => {
-              n.textContent = pre + o.v.toFixed(dec) + suf;
-            },
-            onComplete: () => {
-              n.textContent = final;
+          ScrollTrigger.create({
+            trigger: n,
+            start: "top 92%",
+            once: true,
+            onEnter: () => {
+              const r = n.getBoundingClientRect();
+              if (r.bottom < 0 || r.top > window.innerHeight) return; // jumped past: keep the final value
+              const o = { v: 0 };
+              gsap.to(o, {
+                v: to,
+                duration: 0.8,
+                ease: "expo.out",
+                onUpdate: () => {
+                  n.textContent = pre + o.v.toFixed(dec) + suf;
+                },
+                onComplete: () => {
+                  n.textContent = final;
+                },
+              });
             },
           });
         });

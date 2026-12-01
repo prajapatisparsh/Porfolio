@@ -81,10 +81,12 @@ export function CrmSection() {
   return (
     <section id="crm" className="sx-section" aria-labelledby="crm-h">
       <div className="sx-wrap">
+        <div className="crm-head">
+          <Kicker>{crm.kicker}</Kicker>
+          <Headline id="crm-h" lines={crm.headline} />
+        </div>
         <div className="crm-hero">
           <div className="crm-copy">
-            <Kicker>{crm.kicker}</Kicker>
-            <Headline id="crm-h" lines={crm.headline} />
             <p className="sx-lede" data-reveal>{crm.lede}</p>
             <hr className="sx-rule" />
             <Stats items={crm.stats} label="CRM layer in numbers" />
@@ -93,8 +95,7 @@ export function CrmSection() {
             </p>
           </div>
           <div className="crm-demo" data-reveal>
-            <Window title="crm / intelligence" label="CRM demo, simulation" className="crm-window">
-              <p className="crm-sim mono">Simulation · synthetic data</p>
+            <Window title="crm / intelligence" label="CRM demo, simulation" className="crm-window" state="live" aside="simulation · synthetic data">
               <SyncDemo />
               <hr className="sx-rule" />
               <LeadScores />

@@ -1,8 +1,8 @@
 "use client";
 import * as THREE from "three";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
+import { Environment, PerformanceMonitor } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, Noise, SMAA, BrightnessContrast, HueSaturation } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import { HallShell } from "./HallShell";
@@ -74,9 +74,10 @@ function HazeLive({ still }: { still: boolean }) {
 }
 
 function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
+  const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const dive = useHall((s) => s.dive);
   const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
-  return <><Floor radius={9.5} resolution={still ? 1024 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
+  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 384 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
 }
 
 function ReadySignal() {
@@ -105,10 +106,12 @@ function Lights() {
 export function Stage({ shotId = "S01", still = false, active = true, dragEl = null }: { shotId?: string; still?: boolean; active?: boolean; dragEl?: HTMLElement | null }) {
   const shot = SHOTS[shotId] ?? SHOTS.S01;
   if (typeof window !== "undefined") window.__still = still;
+  const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
+  const [dpr, setDpr] = useState(still ? 1 : small ? 1.25 : 1.6);
   return (
     <Canvas
       shadows
-      dpr={still ? 1 : [1, 1.75]}
+      dpr={dpr}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: still }}
       camera={{ position: shot.pos, fov: shot.fov }}
       frameloop={active ? "always" : "never"}
@@ -116,6 +119,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
     >
       <color attach="background" args={["#0a0e13"]} />
       <fogExp2 attach="fog" args={["#17212c", 0.026]} />
+      {!still && <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.75, d - 0.35))} onIncline={() => setDpr((d) => Math.min(small ? 1.5 : 1.8, d + 0.2))} flipflops={3} />}
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>
