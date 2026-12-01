@@ -91,8 +91,8 @@ td{color:#c4cbd5}
 
 <div class="wrap">
   <div class="bar hud">
-    <span><b>Sparsh/OS</b> · build plan v1</span>
-    <span>Status: <span class="on">waiting for your approval</span></span>
+    <span><b>Sparsh/OS</b> · build plan v2</span>
+    <span>Status: <span class="on">story approved · v2 waiting for go</span></span>
     <span id="clock">IST --:--:--</span>
   </div>
 
@@ -100,8 +100,22 @@ td{color:#c4cbd5}
     <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
     <div class="hud">Concept D · 360° hall + dive + editorial case studies</div>
     <h1>From pixel<span>to proof, in one dive.</span></h1>
-    <p>You open the page standing inside a dark 360° hall you can drag to look around. In the middle floats the Core, a sculpture built from your own consent ledger: a Merkle tree of hash blocks. Scrolling drops the camera down a shaft through every layer you build, interface to edge to services to data to cryptographic proof. Then the page opens into case studies with live demos of the real things you shipped. The UI shows your frontend skills, and the dive shows that you build everything underneath.</p>
+    <p>You land straight inside a dark 360° hall you can drag to look around. It is a testing chamber with three exhibits taken from your real work: a consent ledger, a data sync and a permission wall. The first thing anyone can do is change one character of a consent receipt and watch the cryptographic proof fail, live. A "Look underneath" action drops the camera down through the real stack behind that product. Then come two deep case studies, a compact index of everything else, and small living animations beside the text all the way to the footer.</p>
   </header>
+
+  <section>
+    <div class="hud">v2 · after the second opinion</div>
+    <h2>What changed, and why</h2>
+    <p class="lede">You approved the story. A second reviewer (Astra) pointed out where it was weak, and most of the critique is right. The story stays the same; these are the fixes.</p>
+    <div class="takes">
+      <div><h3>The work comes first</h3><p>No mandatory boot ritual. The page loads straight into the hall, with a short loader only while assets download. Your product is the first thing on screen.</p></div>
+      <div><h3>The hall gets a purpose</h3><p>The 360° hall becomes a testing chamber. Turning around picks an exhibit: consent integrity, sync resilience, permissions. Visitors try to break your systems and see how they respond.</p></div>
+      <div><h3>One moment worth recording</h3><p>"Change one character. Watch the proof fail." The changed hash lights only its path to the root, the new root splits from the signed one, and the screen says "Record changed. Verification failed." Undo heals it. The real SHA-256 math drives the animation.</p></div>
+      <div><h3>The dive is honest</h3><p>"Look underneath" goes down through PrivacySuraksha's real architecture: widget, Workers, Neon, Merkle batch, Ed25519 signature, OpenTimestamps anchor. No made-up shared architecture across projects.</p></div>
+      <div><h3>Less is the climax</h3><p>One signature interaction, two deep case studies (PrivacySuraksha, CRM), then a compact index. Each case study shows a real backend trade-off: failure handling, permissions, verification.</p></div>
+      <div><h3>No fake telemetry</h3><p>The HUD shows only real state: verification status, root hash, depth in the stack. Cursor coordinates, decorative clocks and speed-driven type are cut. Simulations are labeled as simulations. Demos use synthetic IDs and never leave the browser.</p></div>
+    </div>
+  </section>
 
   <section>
     <div class="hud">What the research says</div>
@@ -132,12 +146,12 @@ td{color:#c4cbd5}
           <g stroke="#ffb224" stroke-width=".5" stroke-dasharray="1.5 2"><path d="M160 58L140 74M160 58L180 74M140 74L130 90M140 74L150 90M180 74L170 90M180 74L190 90"/></g>
           <circle cx="160" cy="76" r="34" stroke="#1c2430" stroke-width="2" fill="none"/>
           <circle cx="160" cy="76" r="34" stroke="#ffb224" stroke-width="2" fill="none" stroke-dasharray="130 214" transform="rotate(-90 160 76)"/>
-          <text x="160" y="132" fill="#e7ebf0" font-family="monospace" font-size="6" text-anchor="middle" letter-spacing="1">HOLD TO BOOT</text>
-          <text x="160" y="142" fill="#6b7686" font-family="monospace" font-size="5" text-anchor="middle">OR PRESS ENTER · 61%</text>
+          <text x="160" y="132" fill="#e7ebf0" font-family="monospace" font-size="6" text-anchor="middle" letter-spacing="1">LOADING THE LEDGER</text>
+          <text x="160" y="142" fill="#6b7686" font-family="monospace" font-size="5" text-anchor="middle">61% · NO GATE, IT OPENS ITSELF</text>
         </svg></div>
-        <div class="tag hud"><b>00 · Boot</b><span>~3 s</span></div>
-        <p>A dotted wireframe Merkle tree assembles while assets load. Holding the mouse or space bar fills the ring, and on release the tree solidifies into the Core.</p>
-        <p class="proves">Loading orchestration, input design, accessible fallback.</p>
+        <div class="tag hud"><b>00 · Load</b><span>only while downloading</span></div>
+        <p>While assets download, the dotted ledger tree assembles. When loading finishes it solidifies and the camera moves straight into the hall. There's no hold-to-enter gate, so nobody waits for a ritual.</p>
+        <p class="proves">Loading orchestration that never blocks the work.</p>
       </div>
 
       <div class="frame">
@@ -153,12 +167,13 @@ td{color:#c4cbd5}
           <ellipse cx="160" cy="126" rx="46" ry="4" fill="#ffb224" opacity=".12"/>
           <text x="14" y="160" fill="#e7ebf0" font-family="sans-serif" font-weight="800" font-size="15">SPARSH PRAJAPATI</text>
           <text x="14" y="170" fill="#6b7686" font-family="monospace" font-size="5">FULL-STACK ENGINEER · UI → INFRA</text>
-          <text x="306" y="14" fill="#6b7686" font-family="monospace" font-size="5" text-anchor="end">YAW 214° · DRAG TO LOOK AROUND</text>
-          <text x="14" y="14" fill="#6b7686" font-family="monospace" font-size="5">IST 20:35:08 · GURUGRAM</text>
+          <text x="306" y="14" fill="#6b7686" font-family="monospace" font-size="5" text-anchor="end">EXHIBIT 1/3 · CONSENT INTEGRITY · ◀ ▶</text>
+          <text x="14" y="14" fill="#ffb224" font-family="monospace" font-size="5">ROOT 9f3a…c41e · VERIFIED</text>
         </svg></div>
-        <div class="tag hud"><b>01 · The Hall</b><span>360° · drag</span></div>
-        <p>A cylindrical dark hall with a reflective perforated floor, fog and a beam of light. Drag anywhere to orbit a full 360° with inertia; left alone it drifts slowly. The Core's blocks show real SHA-256 hashes and shift when you hover them.</p>
-        <p class="proves">3D, shaders, real-time lighting, camera work.</p>
+        <div class="tag hud"><b>01 · The Hall</b><span>360° · 3 exhibits</span></div>
+        <p>A dark round hall with a reflective perforated floor, fog and a beam of light. Dragging sideways turns the room to one of three exhibits, and arrow buttons and keys do the same. Vertical scrolling is never blocked. The ledger tree stands at the first exhibit. Click a block and it unfolds, in place, into a readable consent receipt you can edit.</p>
+        <p><b>The recordable moment:</b> edit one character. The affected path lights up racing to the root, the new root splits away from the signed root, and the screen reads "Record changed. Verification failed." Undo reconnects everything. It takes under ten seconds, with a caption that makes sense without sound.</p>
+        <p class="proves">3D, shaders, interaction design, and real cryptography as the UI.</p>
       </div>
 
       <div class="frame">
@@ -181,9 +196,9 @@ td{color:#c4cbd5}
           </g>
           <path d="M312 20v150" stroke="#1c2430"/><path d="M312 20v120" stroke="#ffb224"/>
         </svg></div>
-        <div class="tag hud"><b>02 · The Dive</b><span>scroll-driven</span></div>
-        <p>Scrolling drops the camera down a shaft through five rings: Interface (floating glass UI panels), Edge (Cloudflare Worker nodes with request pulses), Services (agents in orbit), Data (a point cloud standing in for 37M rows) and Proof (the Merkle root is sealed and anchored). The right rail shows how deep you are.</p>
-        <p class="proves">Your whole skills list, shown as working systems instead of logo soup.</p>
+        <div class="tag hud"><b>02 · Look underneath</b><span>scroll-driven</span></div>
+        <p>From the ledger exhibit, "Look underneath" (or simply scrolling) drops the camera down the shaft through PrivacySuraksha's real layers: the 11.8 KB widget, Hono on Cloudflare Workers, Neon Postgres, the daily Merkle batch, the Ed25519 signature, and an existing OpenTimestamps proof on Bitcoin. Each ring names the real tech and the decision behind it. The right rail shows the depth.</p>
+        <p class="proves">Backend architecture told through one real product.</p>
       </div>
 
       <div class="frame">
@@ -201,7 +216,7 @@ td{color:#c4cbd5}
         </svg></div>
         <div class="tag hud"><b>03 · PrivacySuraksha</b><span>pinned · 3 live demos</span></div>
         <p>An Autopilot-grade case study with a browser mockup pinned on the right while the story scrolls. Three demos run for real in the browser:</p>
-        <p><b>Consent widget</b> switching between real Indian scripts and blocking a fake tracker until you accept. <b>Ledger verifier</b>: type anything, watch SHA-256 recompute up the tree to a new root. <b>PII masker</b>: a PAN and Aadhaar get masked as you type.</p>
+        <p><b>Consent widget</b> switching between real Indian scripts and blocking a sample tracker until you accept. <b>PII discovery</b>: a synthetic table gets scanned and PAN and Aadhaar columns are flagged and masked. Everything is synthetic data, processed only in the browser. Real screenshots from privacysuraksha.com sit beside the demos as production evidence.</p>
         <p class="proves">Product UI, security engineering, systems thinking.</p>
       </div>
 
@@ -220,9 +235,9 @@ td{color:#c4cbd5}
           <text x="279" y="96" fill="#6b7686" font-family="monospace" font-size="4.5" text-anchor="middle">12 ROLES</text>
           <text x="16" y="168" fill="#6b7686" font-family="monospace" font-size="5">~37M ROWS · SQL SERVER → POSTGRES · CHUNKED SYNC</text>
         </svg></div>
-        <div class="tag hud"><b>04 · CRM Intelligence</b><span>scroll + hover</span></div>
-        <p>A cloud of points (the CRM rows) streams through a sync pipe and sorts itself into Hot, Medium and Cold clusters. Next to it a 12-step access ladder runs from field sales officer up to CMO; hover a role to see what it can see. The client stays unnamed, as on your resume.</p>
-        <p class="proves">Data engineering, scoring logic, role-based access at scale.</p>
+        <div class="tag hud"><b>04 · CRM Intelligence</b><span>exhibit 2 · try to break it</span></div>
+        <p>The second deep case study, also the hall's second exhibit. A chunked SQL Server to Postgres sync is running. Hit "Cut the connection" mid-chunk and watch the operation log keep the last committed chunk, then resume without duplicates. Scored leads fall into Hot, Medium and Cold, and if the LLM is "down" the rule-based fallback takes over, visibly. The point cloud is labeled as a simulation and the client stays unnamed.</p>
+        <p class="proves">Failure handling, data engineering, scoring with a fallback.</p>
       </div>
 
       <div class="frame">
@@ -237,9 +252,9 @@ td{color:#c4cbd5}
           <g font-family="monospace" font-size="4" fill="#e7ebf0" text-anchor="middle"><text x="90" y="122">PM</text><text x="140" y="102">LEAD</text><text x="200" y="120">QA</text><text x="160" y="152">COACH</text></g>
           <text x="16" y="168" fill="#6b7686" font-family="monospace" font-size="5">TENDER PIPELINE · AI FACTORY (6+ AGENTS)</text>
         </svg></div>
-        <div class="tag hud"><b>05 · AI Systems</b><span>animated graphs</span></div>
-        <p>The tender pipeline runs as a living flow: a document drops from S3, gets checked against the eligibility list (Yes / No / Missing), and is matched against past bids to produce a win probability and price. Below it the AI Factory's agents pass messages, and the Coach agent visibly rewrites a rule after a failed review.</p>
-        <p class="proves">Agentic AI, RAG, orchestration, LLM integration.</p>
+        <div class="tag hud"><b>05 · Project index</b><span>compact · expandable rows</span></div>
+        <p>Everything else lives in one tight, expandable index instead of competing set pieces. The tender pipeline is a small flow: document in, checklist Yes / No / Missing, matched past bids, win probability out. The AI Factory row shows a real before-and-after rule the Coach agent wrote, with the evaluation score that triggered it. Also Monitors, the Incident platform and Repo Evaluator.</p>
+        <p class="proves">Range, without diluting the two main stories.</p>
       </div>
 
       <div class="frame">
@@ -255,9 +270,9 @@ td{color:#c4cbd5}
           <g fill="#121924" stroke="#2a3443"><rect x="16" y="122" width="66" height="44"/><rect x="88" y="122" width="66" height="44"/><rect x="160" y="122" width="66" height="44"/><rect x="232" y="122" width="72" height="44"/></g>
           <g font-family="monospace" font-size="4.5" fill="#6b7686"><text x="20" y="162">BRANDTABLE</text><text x="92" y="162">DEENE</text><text x="164" y="162">BHERU BAKSH</text><text x="236" y="162">TECHVANTA</text></g>
         </svg></div>
-        <div class="tag hud"><b>06 · More builds</b><span>interactive grid</span></div>
-        <p>A tight grid: a working RBAC matrix from Link Bell (toggle View / Edit / Delete / Export and watch the audit log write a row), an uptime and SSL ticker for Monitors, the Incident platform and Repo Evaluator. Under that, a strip of your client sites with real screenshots that open live previews on hover.</p>
-        <p class="proves">Range: fintech, SaaS tooling, client sites that went live.</p>
+        <div class="tag hud"><b>06 · Permissions + client work</b><span>exhibit 3 · try to break it</span></div>
+        <p>The hall's third exhibit, from Link Bell. You play an analyst and try to export 5,000 customer rows at 23:40. The RBAC matrix denies it, the audit log writes the row, PAN and salary stay masked, and the anomaly detector flags an after-hours mass export. Under that, a strip of your client sites with real screenshots (Brandtable, Deene, TechVanta, Cloudzent).</p>
+        <p class="proves">Security thinking you can feel, plus shipped client work.</p>
       </div>
 
       <div class="frame">
@@ -282,11 +297,31 @@ td{color:#c4cbd5}
           <text x="160" y="76" fill="#ffb224" font-family="monospace" font-size="6" text-anchor="middle">EMAIL · GITHUB · LINKEDIN · RESUME.PDF</text>
           <text x="16" y="172" fill="#6b7686" font-family="monospace" font-size="5">IST 20:41 · ALL SYSTEMS NOMINAL</text>
         </svg></div>
-        <div class="tag hud"><b>08 · Contact</b><span>camera returns</span></div>
-        <p>The camera rises back into the hall where the trip started, and the Core dims. One big line, copyable email, GitHub, LinkedIn and a resume download.</p>
-        <p class="proves">A clean ending that ties the loop together.</p>
+        <div class="tag hud"><b>08 · Contact</b><span>small living footer</span></div>
+        <p>One big line, a copyable email, GitHub, LinkedIn, X and a resume download. Beside it sits a small live vignette: a tiny copy of the hall where the ledger root you verified earlier still glows. No big camera return, just a quiet ending that remembers what you did.</p>
+        <p class="proves">A clean ending with a detail that rewards people who played.</p>
       </div>
 
+    </div>
+  </section>
+
+  <section>
+    <div class="hud">Your request · small animations beside text</div>
+    <h2>Small living details, all the way down</h2>
+    <p class="lede">Next to paragraphs in the middle of the page and in the footer: small 3D and canvas pieces, roughly the size of a paragraph block, in the same world as the hall. They are rendered through one shared canvas, so they cost almost nothing, and they pause when off screen.</p>
+    <div class="cols">
+      <ul class="clean">
+        <li><b>Hash block:</b> a single amber-edged block slowly turning beside the ledger text. Hover and its hash rolls.</li>
+        <li><b>Widget weight:</b> a tiny 11.8 KB cube that unpacks into its 22 language labels.</li>
+        <li><b>Sync pipe:</b> a short pipe where chunks flow, pause and resume, beside the CRM text.</li>
+        <li><b>Role ladder:</b> 12 thin plates stacked, the active role glowing, beside the access text.</li>
+      </ul>
+      <ul class="clean">
+        <li><b>Agent loop:</b> three small nodes passing one message, beside the AI Factory row.</li>
+        <li><b>Satellite link:</b> a small orbit and beam beside the DRDO line on the timeline.</li>
+        <li><b>Uptime pulse:</b> a thin live line beside Monitors.</li>
+        <li><b>Footer hall:</b> a miniature of the hall with your verified root glowing.</li>
+      </ul>
     </div>
   </section>
 
@@ -310,7 +345,7 @@ td{color:#c4cbd5}
     <div class="specimen">
       <div class="flex">SPARSH PRAJAPATI</div>
       <div class="typerow">
-        <div><div class="hud">Display · Archivo variable</div><p style="margin:6px 0 0;color:#c4cbd5">Its width axis runs from 62 to 125, and the site animates it: headlines stretch as the camera speeds up and compress when it stops. That type motion becomes our signature.</p></div>
+        <div><div class="hud">Display · Archivo variable</div><p style="margin:6px 0 0;color:#c4cbd5">Its width axis runs from 62 to 125. Width changes only when state changes: "Verification failed" slams wide, and a verified result settles back. Type motion always means something.</p></div>
         <div><div class="hud">Body · Geist</div><p style="margin:6px 0 0;color:#c4cbd5">A clean engineering sans for paragraphs and UI. Readable at small sizes and on phones.</p></div>
         <div><div class="hud">HUD only · Geist Mono</div><p style="margin:6px 0 0;color:#c4cbd5">Small uppercase mono, used only for the instrument layer: coordinates, clocks, labels.</p></div>
       </div>
@@ -388,14 +423,12 @@ td{color:#c4cbd5}
 
   <section>
     <div class="ask">
-      <div class="hud on">Needed from you before I build</div>
-      <h2 style="margin-top:8px">Approve, or tell me what to change</h2>
+      <div class="hud on">Decided · one thing left</div>
+      <h2 style="margin-top:8px">Say "go" and the 18 hours start</h2>
       <ol>
-        <li><b>The concept:</b> hall, Core, dive and case studies. Approve, or change any frame.</li>
-        <li><b>Accent:</b> sodium amber (my pick), ice blue, signal red, or pure mono.</li>
-        <li><b>A photo of you:</b> yes or no. My default is no photo, which keeps it about the work.</li>
-        <li><b>Project visuals:</b> may I screenshot your live sites (linkbell.co, monitors.cloudzent.com, the client sites)? Are there screenshots of PrivacySuraksha, the CRM or the tender pipeline you're allowed to show? If not, I build realistic look-alike panels without client data.</li>
-        <li><b>Your links:</b> confirm the GitHub (prajapatisparsh) and LinkedIn (sparsh-prajapati) handles. Is there an X account?</li>
+        <li><b>Done:</b> story approved, sodium amber, no photo, screenshots of your live sites taken, links github.com/prajapatisparsh · linkedin.com/in/prajapatisparsh · x.com/SparshP420.</li>
+        <li><b>Optional, from Astra:</b> concept still frames of the hall and the "proof fails" moment. If they arrive, they become the visual targets I match every round.</li>
+        <li><b>Your go</b> on this v2.</li>
       </ol>
     </div>
     <p class="hud foot">Sources: bricelab.dev, aegis-experiment.vercel.app, launch.joinautopilot.com, Codrops (Nov 2026), Awwwards annual awards 2025, dappasol.com three.js survey 2026, Reddit portfolio review write-ups.</p>

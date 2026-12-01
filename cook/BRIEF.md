@@ -14,3 +14,6 @@ Deliverable: the site in this repo, pushed to claude/stoic-davinci-cvovrj. Deplo
 Decisions (user, 2026-12-01): accent sodium amber #FFB224. No photo. Screenshots of live project sites allowed (cook/assets/shots). Links: github.com/prajapatisparsh, linkedin.com/in/prajapatisparsh, x.com/SparshP420. Phone stays off the site. bherubakshmithaiwala.com is down (Cloudflare 530), so no screenshot.
 Permissions: download CC0/free-licensed assets yes, push to branch yes, publish/deploy no (ask).
 User's words: "it should be really fucking great in UI", "research the fuck out of the internet. We want the best out of the best", "360 styl", "dont build anything without taking approval from me or explaining to me what u are building", "first look everywhere only then fall back to code based assets".
+Plan: v2 (cook/PLAN.html). Story approved by the user 2026-12-01; v2 adds the Astra review fixes and small vignettes beside text. Build starts on the user's "go".
+Second opinion: the user can relay any prompt to another agent (Astra, models such as Astra 6.2) at any point, and Astra can also make assets. Use it for fresh-context critique and target images. Astra review #1 is saved in cook/ASTRA_REVIEW_1.md.
+User's words (2026-12-01): "can u add such similar animation in the footer or middle that are beside texts ... not so big as this one but small".
