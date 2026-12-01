@@ -1,0 +1,135 @@
+"use client";
+import { useState } from "react";
+import { crm, leads, roles } from "@/content/site";
+import { SyncDemo } from "./SyncDemo";
+import { Headline, Kicker, Stats, Switch, Vignette, Window } from "./ui";
+
+function LeadScores() {
+  const [llmDown, setLlmDown] = useState(false);
+  return (
+    <div className="leads">
+      <div className="leads-head">
+        <h3 className="win-h">Lead scores</h3>
+        <label className="leads-toggle">
+          <span className="mono">LLM unavailable</span>
+          <Switch checked={llmDown} onChange={setLlmDown} label="Simulate LLM unavailable" />
+        </label>
+      </div>
+      <table className="leads-table">
+        <thead>
+          <tr>
+            <th scope="col">Lead</th>
+            <th scope="col" className="num">Score</th>
+            <th scope="col" className="end">Priority</th>
+          </tr>
+        </thead>
+        <tbody>
+          {leads.map((l) => (
+            <tr key={l.lead}>
+              <td>
+                <span className="leads-name">{l.lead}</span>
+                <span className="leads-insight">{llmDown ? l.rule : l.llm}</span>
+              </td>
+              <td className="num mono">{l.score}</td>
+              <td className="end">
+                <span className="pill" data-p={l.priority}>{l.priority}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="leads-source mono" aria-live="polite" data-down={llmDown}>
+        {llmDown ? "Insights: rule-based fallback · LLM timed out" : "Insights: Groq LLM"}
+      </p>
+    </div>
+  );
+}
+
+function RoleLadder() {
+  const [active, setActive] = useState(0);
+  return (
+    <div className="ladder">
+      <ul className="ladder-list" aria-label="CRM roles, lowest to highest">
+        {roles.map((r, i) => (
+          <li key={r.title}>
+            <button
+              type="button"
+              className="ladder-role"
+              aria-pressed={i === active}
+              aria-describedby={i === active ? "ladder-sees" : undefined}
+              onMouseEnter={() => setActive(i)}
+              onFocus={() => setActive(i)}
+              onClick={() => setActive(i)}
+              style={{ ["--w" as string]: `${((i + 1) / roles.length) * 100}%` }}
+            >
+              <span>{r.title}</span>
+              <i aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div className="ladder-panel" aria-live="polite">
+        <p className="sx-meta">Can see</p>
+        <p className="ladder-role-name">{roles[active].title}</p>
+        <p id="ladder-sees" className="ladder-sees">{roles[active].sees}</p>
+      </div>
+    </div>
+  );
+}
+
+export function CrmSection() {
+  return (
+    <section id="crm" className="sx-section" aria-labelledby="crm-h">
+      <div className="sx-wrap">
+        <div className="crm-hero">
+          <div className="crm-copy">
+            <Kicker>{crm.kicker}</Kicker>
+            <Headline id="crm-h" lines={crm.headline} />
+            <p className="sx-lede" data-reveal>{crm.lede}</p>
+            <hr className="sx-rule" />
+            <Stats items={crm.stats} label="CRM layer in numbers" />
+            <p className="crm-stack" data-reveal>
+              {crm.stack.join(" · ")}
+            </p>
+          </div>
+          <div className="crm-demo" data-reveal>
+            <Window title="crm / intelligence" label="CRM demo, simulation" className="crm-window">
+              <p className="crm-sim mono">Simulation · synthetic data</p>
+              <SyncDemo />
+              <hr className="sx-rule" />
+              <LeadScores />
+            </Window>
+          </div>
+        </div>
+
+        <div className="crm-notes">
+          <div className="crm-note">
+            <Vignette name="syncpipe" />
+            <div data-reveal>
+              <h3 className="sx-h3">Cut it anywhere.</h3>
+              <p className="sx-body">{crm.sync}</p>
+            </div>
+          </div>
+          <div className="crm-note crm-note-b" data-reveal>
+            <h3 className="sx-h3">Scores still ship when the model doesn't.</h3>
+            <p className="sx-body">{crm.scoring}</p>
+          </div>
+        </div>
+
+        <div className="crm-ladder">
+          <div className="crm-ladder-copy">
+            <div data-reveal>
+              <h3 className="sx-h3">Twelve roles, one dataset.</h3>
+              <p className="sx-body">{crm.ladder}</p>
+              <p className="sx-meta crm-hint">Hover or focus a role.</p>
+            </div>
+            <Vignette name="ladder" />
+          </div>
+          <div data-reveal>
+            <RoleLadder />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

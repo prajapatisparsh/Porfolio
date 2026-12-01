@@ -8,7 +8,9 @@ import { BlendFunction } from "postprocessing";
 import { HallShell } from "./HallShell";
 import { Floor } from "./Floor";
 import { Beam } from "./Beam";
-import { Merkle } from "./Merkle";
+import { Exhibits } from "./Exhibits";
+import { Shaft, SHAFT } from "./Shaft";
+import { hall, useHall } from "@/lib/store";
 import { Haze } from "./Haze";
 import { SHOTS, type Shot } from "./shots";
 
@@ -22,8 +24,44 @@ function ShotCamera({ shot }: { shot: Shot }) {
     c.lookAt(...shot.target);
   }, [camera, shot]);
   // vertical lens shift (architectural camera): keeps verticals straight while framing higher
-  useFrame(() => { const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix(); c.projectionMatrix.elements[9] = (shot.shift ?? 0); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }, -1);
+  useFrame(() => { const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix(); c.projectionMatrix.elements[9] = (shot.shift ?? 0) * (1 - Math.min(1, hall.get().dive * 3)); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }, -1);
   return null;
+}
+
+// Live camera: orbit the plinth with drag (horizontal only, so vertical scrolling is never trapped),
+// inertia, and a slow idle drift. Keeps the S01 lens and lens shift.
+function OrbitRig({ el }: { el: HTMLElement | null }) {
+  const { camera } = useThree();
+  const yaw = useRef(0), vel = useRef(0), drag = useRef<{ x: number; id: number } | null>(null), idle = useRef(0);
+  useEffect(() => {
+    if (!el) return;
+    const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("button,a,textarea,input")) return; drag.current = { x: e.clientX, id: e.pointerId }; idle.current = 0; };
+    const move = (e: PointerEvent) => { if (!drag.current || drag.current.id !== e.pointerId) return; const dx = e.clientX - drag.current.x; drag.current.x = e.clientX; vel.current = -dx * 0.0045; yaw.current += vel.current; };
+    const up = () => { drag.current = null; };
+    el.addEventListener("pointerdown", down); window.addEventListener("pointermove", move); window.addEventListener("pointerup", up);
+    el.style.touchAction = "pan-y";
+    return () => { el.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+  }, [el]);
+  useFrame((_, dt) => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!drag.current) { yaw.current += vel.current; vel.current *= Math.pow(0.04, dt); idle.current += dt; if (!reduced && idle.current > 3) yaw.current += Math.sin(idle.current * 0.15) * 0.0006; }
+    const base = SHOTS.S01, r = Math.hypot(base.pos[0], base.pos[2]);
+    const c = camera as THREE.PerspectiveCamera;
+    const d = hall.get().dive;
+    const pa = new THREE.Vector3(Math.sin(yaw.current) * r, base.pos[1], Math.cos(yaw.current) * r), ta = new THREE.Vector3(0, base.target[1], 0);
+    const a = THREE.MathUtils.smoothstep(d, 0.05, 0.38), b = THREE.MathUtils.smoothstep(d, 0.38, 1);
+    const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);
+    const pc = new THREE.Vector3(0, -SHAFT.depth + 2.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
+    const p = pa.lerp(pb, a).lerp(pc, b), t = ta.lerp(tb, a).lerp(tc, b);
+    c.position.copy(p); c.lookAt(t);
+  });
+  return null;
+}
+
+function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
+  const dive = useHall((s) => s.dive);
+  const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
+  return <Shaft open={open} />;
 }
 
 function ReadySignal() {
@@ -50,7 +88,7 @@ function Lights() {
   );
 }
 
-export function Stage({ shotId = "S01", still = false }: { shotId?: string; still?: boolean }) {
+export function Stage({ shotId = "S01", still = false, active = true, dragEl = null }: { shotId?: string; still?: boolean; active?: boolean; dragEl?: HTMLElement | null }) {
   const shot = SHOTS[shotId] ?? SHOTS.S01;
   return (
     <Canvas
@@ -58,18 +96,21 @@ export function Stage({ shotId = "S01", still = false }: { shotId?: string; stil
       dpr={still ? 1 : [1, 1.75]}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: still }}
       camera={{ position: shot.pos, fov: shot.fov }}
+      frameloop={active ? "always" : "never"}
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#05070a"]} />
       <fogExp2 attach="fog" args={["#16191e", 0.03]} />
       <ShotCamera shot={shot} />
+      {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>
         <Environment files="/env/hall.jpg" environmentIntensity={0.8} />
         <Lights />
         <HallShell />
-        <Floor radius={9.5} resolution={still ? 1024 : 512} />
+        <Floor radius={9.5} resolution={still ? 1024 : 512} hole={SHAFT.r} />
+        <ShaftLive still={still} shot={shot} />
         <Beam still={still} />
-        <Merkle position={[0, -0.06, 1.0]} />
+        <Exhibits still={still} forced={still ? { exhibit: shot.exhibit, tampered: shot.state === "tampered" } : undefined} />
         <Haze still={still} />
         <ReadySignal />
       </Suspense>

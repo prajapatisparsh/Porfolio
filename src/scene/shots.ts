@@ -3,9 +3,10 @@ export type Shot = { id: string; pos: [number, number, number]; target: [number,
 
 export const SHOTS: Record<string, Shot> = {
   S01: { id: "S01", pos: [0, 1.5, 8.8], target: [0, 1.6, 0], fov: 56, exhibit: 0, shift: 0.055 },
-  S02: { id: "S02", pos: [0, 1.25, 9.6], target: [0, 1.9, 0], fov: 52, exhibit: 1 },
-  S03: { id: "S03", pos: [-0.6, 0.55, 7.2], target: [0, 2.0, 0.6], fov: 50, exhibit: 0, state: "tampered" },
-  S04: { id: "S04", pos: [-3.2, 0.9, 8.6], target: [1.5, 2.3, 0], fov: 50, exhibit: 2 },
+  S02: { id: "S02", pos: [0, 1.45, 8.8], target: [0, 1.45, 0], fov: 56, exhibit: 1, shift: 0.12 },
+  S03: { id: "S03", pos: [0.4, 0.75, 6.4], target: [0.3, 1.55, 0.8], fov: 54, exhibit: 0, shift: 0.08, state: "tampered" },
+  S07: { id: "S07", pos: [0.0, 3.4, 0.9], target: [0, -9, 0], fov: 62, exhibit: -1, state: "open" },
+  S04: { id: "S04", pos: [-2.9, 1.0, 6.6], target: [1.2, 1.7, -0.5], fov: 55, exhibit: 2, shift: 0.06 },
 };
 
 export const HALL = { radius: 9.5, wallHeight: 4.4, top: 5.65, oculus: 0.98 };

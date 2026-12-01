@@ -13,3 +13,9 @@ Bottom: footer/contact. A very large line "Let's build something precise." Below
 
 ## Batch 4 (18:55 UTC), UI chat
 U04 hero overlay on the hall (desktop) and U05 mobile triptych. Text as sent in chat.
+
+## Batch 5 (19:20 UTC)
+- UI chat: hero redo with the editable record sentence + failed state (U04b).
+- 3D chat: loader dotted wireframe tree (R08a) + exhibit change mid-transition (R08b).
+- New chat: outside critic prompt for the side-by-side images.
+User feedback 19:15: "the text at bottom left in the desktop image is looking goofy as hell" -> replaced the slogan headline with the editable record sentence (hero = first demo).

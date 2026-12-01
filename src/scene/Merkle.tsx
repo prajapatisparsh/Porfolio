@@ -1,10 +1,11 @@
 "use client";
 import * as THREE from "three";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { RoundedBox, useTexture } from "@react-three/drei";
 import { makeEdgeMaterial } from "./edgeMaterial";
 
-// Node layout (meters). Root on top, 2 internal nodes, 4 leaves, matching a 3-level Merkle tree.
+// Node layout (meters). Root on top, 2 internal nodes, 4 leaves: a 3-level Merkle tree.
 export const TREE = {
   depth: 0.55,
   nodes: [
@@ -17,46 +18,93 @@ export const TREE = {
     { id: "l3", x: 3.42, y: 0.62, w: 1.66, h: 0.64 },
   ],
 };
+type Node = (typeof TREE.nodes)[number];
+type BarDef = { from: [number, number]; to: [number, number]; path: string[] };
 
-function Bar({ from, to, t = 0.085, rough, normal }: { from: [number, number]; to: [number, number]; t?: number; rough: THREE.Texture; normal: THREE.Texture }) {
-  const [x0, y0] = from, [x1, y1] = to;
-  const w = Math.max(Math.abs(x1 - x0), t), h = Math.max(Math.abs(y1 - y0), t);
-  const half = new THREE.Vector3(w / 2, h / 2, t / 2);
-  const mat = useMemo(() => makeEdgeMaterial({ half, edge: t * 0.3, glow: 0.4, roughnessMap: rough, normalMap: normal }), [w, h, t, rough, normal]);
-  return (
-    <mesh position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={mat} castShadow>
-      <boxGeometry args={[w, h, t]} />
-    </mesh>
-  );
+// Connectors from a parent to its two children. Each segment records which leaves sit below it,
+// so a tampered leaf can light only its own path to the root.
+function bus(p: Node, a: Node, b: Node, leavesA: string[], leavesB: string[]): BarDef[] {
+  const top = p.y - p.h / 2, low = a.y + a.h / 2, mid = (top + low) / 2 + 0.06;
+  return [
+    { from: [p.x, top], to: [p.x, mid], path: [...leavesA, ...leavesB] },
+    { from: [a.x, mid], to: [p.x, mid], path: leavesA },
+    { from: [p.x, mid], to: [b.x, mid], path: leavesB },
+    { from: [a.x, mid], to: [a.x, low], path: leavesA },
+    { from: [b.x, mid], to: [b.x, low], path: leavesB },
+  ];
 }
+export const LEAF_PATH: Record<string, string[]> = { l0: ["l0", "n0", "root"], l1: ["l1", "n0", "root"], l2: ["l2", "n1", "root"], l3: ["l3", "n1", "root"] };
 
-export function Merkle({ position = [0, 0, 0] as [number, number, number] }) {
+export function Merkle({ position = [0, 0, 0] as [number, number, number], tampered = false, leaf = "l0", still = false }: { position?: [number, number, number]; tampered?: boolean; leaf?: string; still?: boolean }) {
   const [rough, normal] = useTexture(["/tex/brushed_rough.jpg", "/tex/brushed_normal.jpg"]);
   useMemo(() => {
     for (const t of [rough, normal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); }
     normal.colorSpace = THREE.NoColorSpace;
   }, [rough, normal]);
-  const mats = useMemo(
-    () => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.046, glow: 0.48, roughnessMap: rough, normalMap: normal })),
-    [rough, normal]
-  );
-  const N = Object.fromEntries(TREE.nodes.map((n) => [n.id, n]));
-  const bus = (p: typeof TREE.nodes[number], a: typeof TREE.nodes[number], b: typeof TREE.nodes[number]) => {
-    const top = p.y - p.h / 2, low = a.y + a.h / 2, mid = (top + low) / 2 + 0.06;
-    return [
-      { from: [p.x, top] as [number, number], to: [p.x, mid] as [number, number] },
-      { from: [a.x, mid] as [number, number], to: [b.x, mid] as [number, number] },
-      { from: [a.x, mid] as [number, number], to: [a.x, low] as [number, number] },
-      { from: [b.x, mid] as [number, number], to: [b.x, low] as [number, number] },
-    ];
-  };
-  const bars = [...bus(N.root, N.n0, N.n1), ...bus(N.n0, N.l0, N.l1), ...bus(N.n1, N.l2, N.l3)];
+  const N = Object.fromEntries(TREE.nodes.map((n) => [n.id, n])) as Record<string, Node>;
+  const bars = useMemo<BarDef[]>(() => [
+    ...bus(N.root, N.n0, N.n1, ["l0", "l1"], ["l2", "l3"]),
+    ...bus(N.n0, N.l0, N.l1, ["l0"], ["l1"]),
+    ...bus(N.n1, N.l2, N.l3, ["l2"], ["l3"]),
+  ], []); // eslint-disable-line react-hooks/exhaustive-deps
+  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.046, glow: 0.48, roughnessMap: rough, normalMap: normal })), [rough, normal]);
+  const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.046, glow: 0.48, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
+  const barMats = useMemo(() => bars.map((b) => {
+    const t = 0.085, w = Math.max(Math.abs(b.to[0] - b.from[0]), t), h = Math.max(Math.abs(b.to[1] - b.from[1]), t);
+    return makeEdgeMaterial({ half: new THREE.Vector3(w / 2, h / 2, t / 2), edge: t * 0.3, glow: 0.4, roughnessMap: rough, normalMap: normal });
+  }), [bars, rough, normal]);
+
+  const p = useRef(tampered && still ? 1 : 0);
+  const leafRef = useRef<THREE.Mesh>(null!);
+  const fork = useRef<THREE.Mesh>(null!);
+  const root = useRef<THREE.Mesh>(null!);
+  useFrame((_, dt) => {
+    const target = tampered ? 1 : 0;
+    p.current = still ? target : THREE.MathUtils.damp(p.current, target, tampered ? 2.2 : 4, dt);
+    const k = p.current;
+    const path = LEAF_PATH[leaf] ?? LEAF_PATH.l0;
+    // tampered leaf: heats up and tips over
+    TREE.nodes.forEach((n, i) => {
+      const u = nodeMats[i].userData.uniforms;
+      const onPath = n.id === leaf;
+      u.uHeat.value = onPath ? THREE.MathUtils.smoothstep(k, 0, 0.25) : 0;
+      u.uGlow.value = n.id === "root" ? 0.48 * (1 - 0.6 * THREE.MathUtils.smoothstep(k, 0.6, 1)) : 0.48;
+    });
+    const L = N[leaf] ?? N.l0;
+    if (leafRef.current) {
+      const s = THREE.MathUtils.smoothstep(k, 0, 0.3);
+      leafRef.current.position.set(L.x - 0.25 * s * Math.sign(L.x || -1), L.y - 0.32 * s, 0.25 * s);
+      leafRef.current.rotation.set(0, 0.35 * s, -0.32 * s * Math.sign(L.x || -1));
+    }
+    // light the path bottom-up, one level at a time
+    bars.forEach((b, i) => {
+      const lit = b.path.includes(leaf);
+      const level = b.from[1] < 1.6 ? 0 : 1;
+      const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
+      barMats[i].userData.uniforms.uGlow.value = 0.4 + on * 3.2;
+    });
+    // the recomputed root splits away from the signed root
+    const f = THREE.MathUtils.smoothstep(k, 0.6, 1);
+    if (fork.current) {
+      fork.current.visible = f > 0.001;
+      fork.current.position.set(N.root.x + 2.9 * f, N.root.y + 0.75 * f, 0.3 * f);
+      fork.current.rotation.set(0, -0.2 * f, 0.12 * f);
+      forkMat.userData.uniforms.uHeat.value = f;
+    }
+    void path; void root;
+  });
   return (
     <group position={position} scale={0.87}>
       {TREE.nodes.map((n, i) => (
-        <RoundedBox key={n.id} args={[n.w, n.h, TREE.depth]} radius={0.045} smoothness={1} position={[n.x, n.y, 0]} material={mats[i]} castShadow receiveShadow />
+        <RoundedBox key={n.id} ref={n.id === leaf ? leafRef : n.id === "root" ? root : undefined} args={[n.w, n.h, TREE.depth]} radius={0.045} smoothness={1}
+          position={[n.x, n.y, 0]} material={nodeMats[i]} castShadow receiveShadow />
       ))}
-      {bars.map((b, i) => <Bar key={i} {...b} rough={rough} normal={normal} />)}
+      <RoundedBox ref={fork} args={[N.root.w, N.root.h, TREE.depth]} radius={0.045} smoothness={1} position={[N.root.x, N.root.y, 0]} material={forkMat} visible={false} />
+      {bars.map((b, i) => {
+        const t = 0.085, [x0, y0] = b.from, [x1, y1] = b.to;
+        const w = Math.max(Math.abs(x1 - x0), t), h = Math.max(Math.abs(y1 - y0), t);
+        return <mesh key={i} position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={barMats[i]}><boxGeometry args={[w, h, t]} /></mesh>;
+      })}
     </group>
   );
 }

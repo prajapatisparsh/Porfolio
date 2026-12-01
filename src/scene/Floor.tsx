@@ -111,11 +111,13 @@ const shader = {
     }`,
 };
 
-export function Floor({ radius = 10, resolution = 1024, strength = 2.0 }: { radius?: number; resolution?: number; strength?: number }) {
+export function Floor({ radius = 10, resolution = 1024, strength = 2.0, hole = 0 }: { radius?: number; resolution?: number; strength?: number; hole?: number }) {
   const wet = useTexture("/tex/wet_rough.jpg");
   const reflector = useMemo(() => {
     const m = buildMaps(wet.image as HTMLImageElement);
-    const r = new Reflector(new THREE.CircleGeometry(radius, 96), { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 4 });
+    const geo = hole > 0 ? new THREE.RingGeometry(hole + 0.27, radius, 128, 2) : new THREE.CircleGeometry(radius, 96);
+    if (hole > 0) { const uv = geo.attributes.uv as THREE.BufferAttribute; const pos = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / (radius * 2) + 0.5, pos.getY(i) / (radius * 2) + 0.5); }
+    const r = new Reflector(geo, { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 4 });
     const rt = r.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     const u = (r.material as THREE.ShaderMaterial).uniforms;
     u.tColor.value = m.color; u.tRough.value = m.rough; u.tNormal.value = m.normal;
@@ -123,7 +125,7 @@ export function Floor({ radius = 10, resolution = 1024, strength = 2.0 }: { radi
     u.uRadius.value = radius;
     r.rotation.x = -Math.PI / 2;
     return r;
-  }, [wet, radius, resolution]);
+  }, [wet, radius, resolution, hole]);
   useFrame(() => { ((reflector.material as THREE.ShaderMaterial).uniforms.uStrength.value = strength); });
   return <primitive object={reflector} />;
 }

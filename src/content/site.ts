@@ -1,0 +1,251 @@
+// Typed content for the editorial sections. All demo data is synthetic.
+
+export type Stat = { value: string; count?: number; decimals?: number; prefix?: string; suffix?: string; caption: string };
+
+export type ConsentLocale = {
+  code: string; // BCP 47
+  label: string; // chip label in its own script
+  name: string; // English name, for accessible labels
+  title: string;
+  body: string;
+  accept: string;
+  reject: string;
+  blocked: string;
+};
+
+export const consentLocales: ConsentLocale[] = [
+  { code: "hi", label: "हिन्दी", name: "Hindi", title: "आपकी गोपनीयता", body: "हम केवल वही कुकीज़ इस्तेमाल करते हैं जिनकी आप अनुमति देते हैं।", accept: "स्वीकार करें", reject: "अस्वीकार करें", blocked: "ब्लॉक किए गए ट्रैकर" },
+  { code: "ta", label: "தமிழ்", name: "Tamil", title: "உங்கள் தனியுரிமை", body: "நீங்கள் அனுமதிக்கும் குக்கீகளை மட்டுமே நாங்கள் பயன்படுத்துகிறோம்.", accept: "ஏற்கவும்", reject: "நிராகரிக்கவும்", blocked: "தடுக்கப்பட்ட டிராக்கர்கள்" },
+  { code: "bn", label: "বাংলা", name: "Bengali", title: "আপনার গোপনীয়তা", body: "আপনি যে কুকিগুলোর অনুমতি দেন, আমরা শুধু সেগুলোই ব্যবহার করি।", accept: "গ্রহণ করুন", reject: "প্রত্যাখ্যান করুন", blocked: "ব্লক করা ট্র্যাকার" },
+  { code: "mr", label: "मराठी", name: "Marathi", title: "तुमची गोपनीयता", body: "तुम्ही परवानगी दिलेल्या कुकीजच आम्ही वापरतो.", accept: "स्वीकारा", reject: "नाकारा", blocked: "अवरोधित ट्रॅकर्स" },
+  { code: "te", label: "తెలుగు", name: "Telugu", title: "మీ గోప్యత", body: "మీరు అనుమతించిన కుకీలను మాత్రమే మేము ఉపయోగిస్తాము.", accept: "అంగీకరించండి", reject: "తిరస్కరించండి", blocked: "బ్లాక్ చేసిన ట్రాకర్లు" },
+  { code: "gu", label: "ગુજરાતી", name: "Gujarati", title: "તમારી ગોપનીયતા", body: "તમે મંજૂરી આપો તે જ કૂકીઝનો અમે ઉપયોગ કરીએ છીએ.", accept: "સ્વીકારો", reject: "નકારો", blocked: "બ્લૉક કરેલા ટ્રેકર્સ" },
+  { code: "kn", label: "ಕನ್ನಡ", name: "Kannada", title: "ನಿಮ್ಮ ಗೌಪ್ಯತೆ", body: "ನೀವು ಅನುಮತಿಸುವ ಕುಕೀಗಳನ್ನು ಮಾತ್ರ ನಾವು ಬಳಸುತ್ತೇವೆ.", accept: "ಸ್ವೀಕರಿಸಿ", reject: "ತಿರಸ್ಕರಿಸಿ", blocked: "ನಿರ್ಬಂಧಿಸಲಾದ ಟ್ರ್ಯಾಕರ್‌ಗಳು" },
+  { code: "ml", label: "മലയാളം", name: "Malayalam", title: "നിങ്ങളുടെ സ്വകാര്യത", body: "നിങ്ങൾ അനുവദിക്കുന്ന കുക്കികൾ മാത്രമേ ഞങ്ങൾ ഉപയോഗിക്കൂ.", accept: "അംഗീകരിക്കുക", reject: "നിരസിക്കുക", blocked: "തടഞ്ഞ ട്രാക്കറുകൾ" },
+  { code: "pa", label: "ਪੰਜਾਬੀ", name: "Punjabi", title: "ਤੁਹਾਡੀ ਪਰਦੇਦਾਰੀ", body: "ਅਸੀਂ ਸਿਰਫ਼ ਉਹੀ ਕੂਕੀਜ਼ ਵਰਤਦੇ ਹਾਂ ਜਿਨ੍ਹਾਂ ਦੀ ਤੁਸੀਂ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ।", accept: "ਸਵੀਕਾਰ ਕਰੋ", reject: "ਅਸਵੀਕਾਰ ਕਰੋ", blocked: "ਬਲੌਕ ਕੀਤੇ ਟਰੈਕਰ" },
+  { code: "en", label: "English", name: "English", title: "Your privacy", body: "We only use cookies you allow.", accept: "Accept", reject: "Reject", blocked: "Blocked trackers" },
+];
+
+export const trackers = [
+  { id: "ga", name: "Google Analytics", kind: "Analytics" },
+  { id: "meta", name: "Meta Pixel", kind: "Marketing" },
+] as const;
+
+export const privacy = {
+  kicker: "PrivacySuraksha",
+  headline: ["Privacy", "by design."],
+  lede:
+    "A DPDP Act compliance platform for Indian businesses. I am its primary developer: the consent widget on the page, the scanners that find personal data, and the ledger that proves what happened.",
+  stats: [
+    { value: "11.8 KB", count: 11.8, decimals: 1, suffix: " KB", caption: "Consent widget" },
+    { value: "22", count: 22, suffix: "", caption: "Indian languages" },
+    { value: "SHA-256 → Ed25519\n→ Bitcoin", caption: "Proof chain" },
+  ] satisfies Stat[],
+  url: "https://privacysuraksha.com",
+  widget:
+    "One script tag on any site. It renders inside a Shadow DOM so the host page's CSS can't break it, emits Google Consent Mode v2 signals, and honours Global Privacy Control before the visitor clicks anything.",
+  pii: {
+    title: "Find personal data before an auditor does.",
+    body:
+      "The scanner reads S3 buckets, Postgres and MySQL. An endpoint agent covers macOS, Windows and Linux machines. It classifies what it finds and masks it in every report.",
+  },
+  ledger: {
+    title: "A ledger nobody can quietly edit.",
+    body: [
+      "Every consent event is hashed. Each day's events roll up into a SHA-256 Merkle root. The root is signed with Ed25519 and anchored to Bitcoin through OpenTimestamps.",
+      "An auditor can verify any single record on their own, without trusting us or our database.",
+    ],
+  },
+  scope: {
+    title: "One monorepo, five apps.",
+    apps: [
+      { name: "api", detail: "Hono on Cloudflare Workers" },
+      { name: "dashboard", detail: "React, Clerk auth" },
+      { name: "admin", detail: "React, internal operations" },
+      { name: "scanner", detail: "S3, Postgres, MySQL + endpoint agent" },
+      { name: "website", detail: "Astro" },
+    ],
+    data: "Neon Postgres with Drizzle. Tested with Vitest.",
+    modules: ["ROPA", "DPIA", "72-hour breach register", "Vendor risk", "Rights requests with SLA"],
+  },
+};
+
+// Synthetic PII. PAN uses the textbook example format; Aadhaar numbers are generated to pass Verhoeff.
+export const piiRows = [
+  { name: "Asha Verma", pan: "ABCDE1234F", aadhaarBase: "23456789012", salary: 1240000, branch: "Pune" },
+  { name: "Rohan Mehta", pan: "PQRSX5678K", aadhaarBase: "34567890123", salary: 865000, branch: "Indore" },
+  { name: "Meera Iyer", pan: "LMNOP4321Z", aadhaarBase: "45678901234", salary: 1520000, branch: "Kochi" },
+  { name: "Kabir Singh", pan: "FGHIJ8765Q", aadhaarBase: "56789012345", salary: 990000, branch: "Ludhiana" },
+];
+
+export const ledgerRecords = [
+  "cs_0141 visitor 7f3a analytics=granted 2026-11-30T09:14Z",
+  "cs_0142 visitor 1c9e marketing=denied 2026-11-30T09:20Z",
+  "cs_0143 visitor 88b2 analytics=denied 2026-11-30T10:02Z",
+  "cs_0144 visitor e410 marketing=granted 2026-11-30T11:47Z",
+];
+
+export const crm = {
+  kicker: "CRM intelligence",
+  headline: ["37 million rows.", "One answer per role."],
+  lede:
+    "Built for a publicly listed Indian steel manufacturer. Their sales history lived in SQL Server. I built the layer that syncs it into PostgreSQL, scores every lead, and gives each of 12 roles the view it needs.",
+  stats: [
+    { value: "~37M", count: 37, prefix: "~", suffix: "M", caption: "rows synced" },
+    { value: "12 roles", count: 12, suffix: " roles", caption: "field officer to CMO" },
+    { value: "LLM insights", caption: "with rule-based fallback" },
+  ] satisfies Stat[],
+  stack: ["React 18", "TypeScript", "Vite", "FastAPI", "SQLAlchemy", "SQL Server", "PostgreSQL", "Groq LLM", "Google Cloud Run"],
+  sync:
+    "The sync runs in chunks. Each chunk commits in one transaction and writes a checkpoint. If the connection drops, the open chunk rolls back and the next run starts at the checkpoint. Upserts keyed on the source id mean a retried chunk can't create duplicates.",
+  scoring:
+    "Insights come from Groq. If it times out or rate-limits, a rule-based scorer takes over and the interface says so.",
+  ladder:
+    "Row-level scope decides what each role sees, from a field officer's own accounts to the CMO's national view. Same tables, same queries, different answers.",
+};
+
+export type Lead = { lead: string; account: string; score: number; priority: "Hot" | "Medium" | "Cold"; llm: string; rule: string };
+export const leads: Lead[] = [
+  { lead: "Coil enquiry", account: "Northfield Fabricators", score: 91, priority: "Hot", llm: "Reorder cycle due in 9 days. Accepted the last three quotes within 48 hours.", rule: "3+ orders in 90 days and a quote accepted within 7 days." },
+  { lead: "Plate renewal", account: "Kaveri Infra Projects", score: 66, priority: "Medium", llm: "Annual contract ends next month. Asked about thicker grades.", rule: "Contract renewal inside 60 days." },
+  { lead: "Rebar enquiry", account: "Delta Builders", score: 32, priority: "Cold", llm: "Price shopping across three suppliers. No reply to the last two quotes.", rule: "No reply to 2+ quotes in 30 days." },
+];
+
+export type Role = { title: string; sees: string };
+export const roles: Role[] = [
+  { title: "Field sales officer", sees: "Own accounts, visit plan, today's follow-ups." },
+  { title: "Sales executive", sees: "Own accounts plus open quotes and pending payments." },
+  { title: "Senior sales executive", sees: "Accounts for a cluster of officers, with lead scores." },
+  { title: "Territory manager", sees: "Every account in one territory. Officer activity." },
+  { title: "Area sales manager", sees: "Territories in the area. Conversion by product line." },
+  { title: "Regional manager", sees: "Region-wide pipeline, dealer performance, price realisation." },
+  { title: "Branch head", sees: "Branch P&L view, credit exposure, overdue receivables." },
+  { title: "Zonal head", sees: "All branches in the zone. Targets against actuals." },
+  { title: "State head", sees: "State demand trend, top accounts, at-risk accounts." },
+  { title: "National sales head", sees: "Every zone. Forecast, mix, and the lead score distribution." },
+  { title: "VP sales & marketing", sees: "National view plus campaign attribution." },
+  { title: "CMO", sees: "Everything, aggregated. Drill-down to any account on request." },
+];
+
+export type WorkRow = {
+  id: string;
+  name: string;
+  line: string;
+  tech: string[];
+  year: string;
+  href?: string;
+  hrefLabel?: string;
+  image?: string;
+  vignette?: string;
+  detail?: "rbac" | "tender" | "factory";
+};
+
+export const work: WorkRow[] = [
+  {
+    id: "linkbell",
+    name: "Link Bell",
+    line: "Loan CRM with RBAC across 15+ modules and an audit log that masks PAN, Aadhaar and salary. Flags mass exports and after-hours access.",
+    tech: ["Next.js 16", "Fastify", "PostgreSQL"],
+    year: "2025–26",
+    href: "https://linkbell.co",
+    hrefLabel: "linkbell.co",
+    image: "/shots/linkbell.jpg",
+    detail: "rbac",
+  },
+  {
+    id: "monitors",
+    name: "Domain, SSL & Uptime Monitor",
+    line: "Watches domains, certificates and uptime. RDAP lookup engine, scheduled alerts, JWT admin panel.",
+    tech: ["Node", "BullMQ", "RDAP", "JWT"],
+    year: "2025–26",
+    href: "https://monitors.cloudzent.com",
+    hrefLabel: "monitors.cloudzent.com",
+    vignette: "pulse",
+  },
+  {
+    id: "incident",
+    name: "Incident Reporting & Evidence",
+    line: "Incident intake with evidence uploads through S3 presigned URLs, multi-stage review by role, and SSO.",
+    tech: ["Next.js 16", "React 19", "Supabase", "S3"],
+    year: "2025–26",
+  },
+  {
+    id: "tender",
+    name: "AI Tender Bid Intelligence",
+    line: "Reads a tender, answers its checklist Yes, No or Missing, matches it to past bids, and estimates win probability and price.",
+    tech: ["Python", "Prefect", "FastAPI", "OpenAI", "Qdrant", "MariaDB", "S3", "Docker"],
+    year: "2025–26",
+    detail: "tender",
+  },
+  {
+    id: "factory",
+    name: "AI Factory",
+    line: "Six agents run a software team: PM, Tech Lead, QA and more. A Coach agent rewrites their rules from evaluation feedback.",
+    tech: ["Python", "Streamlit", "Groq", "Gemini"],
+    year: "2026",
+    href: "https://github.com/prajapatisparsh/AI-factory",
+    hrefLabel: "GitHub",
+    vignette: "agents",
+    detail: "factory",
+  },
+  {
+    id: "repoeval",
+    name: "GitHub Repo Evaluator",
+    line: "Scores a repository on structure, activity and quality signals pulled from the GitHub API.",
+    tech: ["Next.js", "Prisma", "TypeScript", "GitHub API"],
+    year: "2025",
+    href: "https://github.com/prajapatisparsh/github-repo-evaluator",
+    hrefLabel: "GitHub",
+  },
+];
+
+export const clientSites = [
+  { name: "Brandtable", href: "https://brandtable.co", domain: "brandtable.co", note: "Next.js 16, GSAP and Lenis. 60fps parallax.", image: "/shots/brandtable.jpg" },
+  { name: "Deene Consulting", href: "https://deene.in", domain: "deene.in", note: "Consulting firm site.", image: "/shots/deene.jpg" },
+  { name: "TechVanta", href: "https://techvantaitsolutions.com", domain: "techvantaitsolutions.com", note: "AI infrastructure product site.", image: "/shots/techvanta.jpg" },
+  { name: "Cloudzent", href: "https://cloudzent.com", domain: "cloudzent.com", note: "Company site.", image: "/shots/cloudzent.jpg" },
+];
+
+export type PathItem = { when: string; title: string; org: string; detail: string; metric?: string; vignette?: string; current?: boolean };
+export const path: PathItem[] = [
+  { when: "Feb–Mar 2022", title: "Summer intern", org: "NCERT", detail: "Redesigned five Class 11 and 12 textbooks in HTML and CSS.", metric: "Readability +25%" },
+  { when: "Feb–Jun 2024", title: "Summer intern", org: "DRDO", detail: "Built a Python link budget calculator for satellite communication.", metric: "45 min → 3 min, 99.8% accuracy", vignette: "satellite" },
+  { when: "2024", title: "B.Tech, Computer Science", org: "Manipal University Jaipur", detail: "Bachelor's in computer science and engineering." },
+  { when: "Feb 2025", title: "PG Diploma in Advanced Computing", org: "CDAC ACTS, Pune", detail: "Systems, databases and enterprise application development." },
+  {
+    when: "Jul 2025–now",
+    title: "Associate Software Developer",
+    org: "Cloudzent",
+    detail: "Primary developer of PrivacySuraksha. AI CRM layer and tender pipeline for clients. Client websites. n8n automations, including a lead generator.",
+    metric: "Manual effort −40%",
+    current: true,
+  },
+];
+
+export const stack: { layer: string; note: string; items: string[] }[] = [
+  { layer: "Interface", note: "What people touch", items: ["React", "Next.js", "Astro", "Tailwind", "GSAP", "three.js"] },
+  { layer: "Edge & APIs", note: "Where requests land", items: ["Cloudflare Workers", "Hono", "Fastify", "Express", "Node", "FastAPI"] },
+  { layer: "Services & AI", note: "Where decisions get made", items: ["Multi-agent systems", "RAG", "OpenAI", "Groq", "Gemini", "MCP", "LangChain", "LangGraph", "n8n", "Prefect"] },
+  { layer: "Data", note: "What has to stay correct", items: ["PostgreSQL", "Neon", "Supabase", "MySQL", "MariaDB", "SQL Server", "MongoDB", "Qdrant", "Pinecone", "Drizzle", "SQLAlchemy"] },
+  { layer: "Infrastructure", note: "Where it all runs", items: ["AWS S3", "EC2", "SSM", "Google Cloud Run", "Docker", "Kubernetes", "GitHub Actions"] },
+];
+export const security = {
+  layer: "Security & compliance",
+  note: "Applies to every layer",
+  items: ["DPDP Act 2023", "Consent management", "PII discovery & masking", "Audit logging", "RBAC", "JWT", "OAuth", "Clerk"],
+};
+export const tooling = { layer: "Tooling", items: ["Vitest", "Playwright", "Pytest", "Git", "Linux"] };
+export const languages = ["TypeScript", "JavaScript", "Python", "SQL"];
+
+export const contact = {
+  line: "Let's build something precise.",
+  email: "sparshprajapati2002@gmail.com",
+  links: [
+    { label: "GitHub", href: "https://github.com/prajapatisparsh" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/prajapatisparsh/" },
+    { label: "X", href: "https://x.com/SparshP420" },
+    { label: "Resume (PDF)", href: "/resume.pdf" },
+  ],
+  place: "Gurugram, India",
+  colophon: "Built with Next.js, React Three Fiber and three.js. Hall images and assets credited in /credits.",
+};

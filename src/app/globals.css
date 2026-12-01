@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "../styles/hall.css";
+@import "../styles/sections.css";
 
 :root {
   --void: #07090c; --hull: #0d1117; --line: #1c2430; --dim: #6b7686; --fg: #e7ebf0; --amber: #ffb224;
