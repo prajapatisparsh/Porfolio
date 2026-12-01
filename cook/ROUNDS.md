@@ -60,3 +60,42 @@ Top gaps from critics:
 Progress note sent: 18:13
 Stop check: bar no | floor no | stills approved no | final checked no -> next round
 Next focus: S01 materials and detail (walls, floor, blocks), then light (oculus, beam, haze).
+
+## Round 02
+
+Time: 18:13 to 18:27 UTC | total elapsed 0.8h
+Usage: not readable
+Focus: S01 materials and detail, because round 1 critics rated materials 39 and detail 34.
+
+Changes:
+- Walls: generated board-formed concrete texture (ambientCG scan + panel seams + tie holes + staining), normal map.
+- Ribs: wider, glossy, cold rim highlight. Oculus: cooler, recessed collar and concrete lip. Dome darker.
+- Floor: sharper reflection (lower lod, shorter streak), darker albedo, wetter roughness.
+- Blocks: generated brushed-metal roughness/normal, thicker chamfered gold edges, thicker connectors, front fill light.
+- Beam softer and fades at the top; more haze cards; stronger vignette; contrast +0.14.
+
+Stills: `cook/stills/r02/` | Side by side: `cook/compare/r02/S01.jpg`
+
+Scores, eyeballed: critic median (2 critics, opus + sonnet)
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 65 | 59 | 68 | 47 | 49 | n/a | +1 +7 +8 +8 +15 |
+
+Raw: A 68/58/66/48/50, B 62/60/70/45/48. Own: 74/66/74/60/60.
+
+Measured: color check S01: saturation +0.102 (worst +0.401), brightness -0.053 (worst -0.112). Contrast pass raised saturation; trim next round.
+
+Not checked: GPU frame time; other shots.
+
+Top gaps from critics:
+1. Floor: reflection reads as a second chart; fade it with distance from the object, break it up with puddles, show perforation more.
+2. Ceiling: remove radial dome spokes and the deep collar, flush smaller oculus; ribs as thin glass arches; lift wall albedo.
+3. Blocks: trim should be metallic gold that reflects, not neon emission; cleaner dark faces; wider haze and ambient bounce.
+
+Progress note sent: 18:28
+Stop check: bar no | floor no | stills approved no | final checked no -> next round
+Next focus: S01 floor reflection falloff + ceiling + trim; then start S07 (shaft) and the site structure.
+
+User inbox update:
+- 18:22 R07a/R07b shaft + U01 UI frame received in chat (no files). Logged as S07/U01 targets.
