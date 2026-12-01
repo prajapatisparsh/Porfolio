@@ -245,3 +245,17 @@ Changes: cool steel-blue grade (beam, haze, fog, hemisphere, spot, pool, wall bo
 Raw A: 72/68/74/60/58, 58/60/66/40/52, 68/58/55/48/54, 52/56/68/42/48. Raw B: 80/72/80/60/55, 55/68/78/55/50, 60/62/72/58/55, 55/62/78/58/45.
 Measured color r12: S01 sat +0.092 bri -0.016; S02 sat +0.016 bri +0.012; S03 sat +0.031 bri +0.021; S04 sat +0.013 bri -0.006.
 Staged for r13: S02 camera between r11/r12 (oculus back in frame), S04 longer lens + 70 thinner fins on a visible plinth.
+
+## Round 13
+
+Time: 02:30 to 03:35 UTC | elapsed 9.9h
+Changes: sections jury fixes by builder (hierarchy, hall panels, perforated dividers, ring labels, one amber, copy, previews on every row, count-up safety, hydration-safe formatting); adaptive DPR (PerformanceMonitor) + lighter mobile reflector; batch script (build once, serve out/, all captures).
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 76 | 67 | 75 | 59 | 54 |
+| S02 | 55 | 63 | 72 | 50 | 50 |
+| S03 | 64 | 58 | 63 | 49 | 48 |
+| S04 | 54 | 56 | 69 | 45 | 48 |
+Raw A: 72/62/70/55/50, 55/58/65/45/45, 62/55/55/45/45, 45/50/62/35/40. Raw B: 80/72/80/62/58, 55/68/78/55/55, 65/60/70/52/50, 62/62/75/55/55.
+UI jury r13: design 7.6, usability 6.8, creativity 8.3, content 7.4 (was 7.0/6.0/8.0/7.0). Top: link the editable sentence to the tree visibly (hash on block faces, editable affordance), action buttons as primary CTAs + named exhibit tabs, exhibit state labels in-scene, section layout/size items (sent to builder).
+Applied after scoring (renders in r14): sparks on failure, grounded leaf, Y-cradles, dark-steel connectors (only the failure path glows), S04 aimed down the row with 92 fins to the wall, softer glass glints.
