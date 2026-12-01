@@ -18,8 +18,10 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   const tampered = forced ? !!forced.tampered : liveTampered;
   const refs = [useRef<THREE.Group>(null!), useRef<THREE.Group>(null!), useRef<THREE.Group>(null!)];
   const rise = useRef([exhibit === 0 ? 1 : 0, exhibit === 1 ? 1 : 0, exhibit === 2 ? 1 : 0]);
-  useFrame((_, dt) => {
+  useFrame(({ camera }, dt) => {
+    const k = (camera as THREE.PerspectiveCamera).aspect < 0.8 ? 0.7 : 1;
     refs.forEach((r, i) => {
+      if (r.current) r.current.scale.setScalar(k);
       const target = i === exhibit ? 1 : 0;
       rise.current[i] = still ? target : THREE.MathUtils.damp(rise.current[i], target, i === exhibit ? 2.4 : 4.5, dt);
       const v = rise.current[i];

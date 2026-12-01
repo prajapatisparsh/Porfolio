@@ -43,3 +43,7 @@
 .dive-rail { position: absolute; right: max(24px, env(safe-area-inset-right)); top: 22%; bottom: 22%; width: 1px; background: rgba(231,235,240,0.14); }
 .dive-rail i { position: absolute; left: 0; top: 0; width: 1px; background: var(--amber); }
 .hall-ui { transition: opacity .3s; }
+@media (max-width: 760px) {
+  .dive-layers { top: auto; bottom: 30%; }
+  .dive-intro { top: 12%; }
+}

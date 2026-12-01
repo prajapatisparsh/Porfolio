@@ -17,7 +17,7 @@ function profile(steps = 40, stopAt = 0) {
 
 // Sweep a rectangular section (w along tangent-normal plane) along a curve in the r-y plane at angle theta.
 function ribGeometry(theta: number, inset: number, w: number, d: number) {
-  const prof = profile(48, 0.35);
+  const prof = profile(48, 2.6);
   const pos: number[] = [], idx: number[] = [];
   const dir = new THREE.Vector3(Math.cos(theta), 0, Math.sin(theta));
   const side = new THREE.Vector3(-Math.sin(theta), 0, Math.cos(theta));
@@ -79,8 +79,8 @@ export function HallShell() {
         <meshStandardMaterial color="#4b545e" roughness={0.9} side={THREE.DoubleSide} map={col} />
       </mesh>
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
-      {[HALL.wallHeight + 0.02, HALL.wallHeight + 1.2].map((y, i) => {
-        const prof = profile(400); const p = y < 0 ? new THREE.Vector2(HALL.oculus + 2.1, prof.find((v) => v.x <= HALL.oculus + 2.1)?.y ?? HALL.top) : prof.find((v) => v.y >= y) ?? prof[prof.length - 1];
+      {[HALL.wallHeight + 0.02, HALL.wallHeight + 1.2, -1].map((y, i) => {
+        const prof = profile(400); const p = y < 0 ? new THREE.Vector2(HALL.oculus + 2.6 + 0.12, prof.find((v) => v.x <= HALL.oculus + 2.6)?.y ?? HALL.top) : prof.find((v) => v.y >= y) ?? prof[prof.length - 1];
         return (
           <mesh key={i} position={[0, p.y, 0]} rotation={[Math.PI / 2, 0, 0]} material={steel}>
             <torusGeometry args={[p.x - 0.12, 0.07, 6, 160]} />

@@ -14,7 +14,7 @@ import { hall, useHall } from "@/lib/store";
 import { Haze } from "./Haze";
 import { SHOTS, type Shot } from "./shots";
 
-declare global { interface Window { __frames?: number; __ready?: boolean } }
+declare global { interface Window { __frames?: number; __ready?: boolean; __still?: boolean } }
 
 function ShotCamera({ shot }: { shot: Shot }) {
   const { camera } = useThree();
@@ -24,7 +24,12 @@ function ShotCamera({ shot }: { shot: Shot }) {
     c.lookAt(...shot.target);
   }, [camera, shot]);
   // vertical lens shift (architectural camera): keeps verticals straight while framing higher
-  useFrame(() => { const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix(); c.projectionMatrix.elements[9] = (shot.shift ?? 0) * (1 - Math.min(1, hall.get().dive * 3)); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); }, -1);
+  useFrame(() => {
+    const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix();
+    const portrait = !shot.id.startsWith("S") || c.aspect < 0.8;
+    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : (shot.shift ?? 0);
+    c.projectionMatrix.elements[9] = base * (1 - Math.min(1, hall.get().dive * 3)); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+  }, 1);
   return null;
 }
 
@@ -50,7 +55,7 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     // keep the horizontal field of view of the 16:9 target on any screen; portrait screens step back instead of going fisheye
     const aspect = c.aspect || 16 / 9, hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(base.fov / 2)) * (16 / 9));
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf / 2) / aspect));
-    const wantFov = Math.min(fov, 72); const back = fov > 72 ? Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(36)) : 1;
+    const wantFov = aspect >= 1.25 ? base.fov : Math.min(fov, 72); const back = fov > 72 ? Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(36)) : 1;
     if (Math.abs(c.fov - wantFov) > 0.01) { c.fov = wantFov; c.updateProjectionMatrix(); }
     const d = hall.get().dive;
     const rr = Math.min(r * back, 9.2); const pa = new THREE.Vector3(Math.sin(yaw.current) * rr, base.pos[1], Math.cos(yaw.current) * rr), ta = new THREE.Vector3(0, base.target[1], 0);
@@ -99,6 +104,7 @@ function Lights() {
 
 export function Stage({ shotId = "S01", still = false, active = true, dragEl = null }: { shotId?: string; still?: boolean; active?: boolean; dragEl?: HTMLElement | null }) {
   const shot = SHOTS[shotId] ?? SHOTS.S01;
+  if (typeof window !== "undefined") window.__still = still;
   return (
     <Canvas
       shadows
