@@ -181,3 +181,30 @@ Weakest: materials (floor wet/mirror vs dry grey; glass reads frosted) and ceili
 Time: 21:45 to 22:10 UTC | elapsed 4.5h
 Changes: vaulted dome (wall 3.3m, superellipse rise to 5.8m) so ribs read as arches; floor albedo darker, puddles larger, sharper in puddles; thicker blocks (depth 0.78, bevel 0.06); deeper orange molten heat; tamper path glow reduced (white flare at junction); glass edges less neon, thinner hot frame; credits page; OG image + favicon + metadata.
 Critics: running.
+Round 07 critic medians (regression): S01 72/59/65/50/45 · S02 55/55/62/43/43 · S03 58/46/54/39/41 · S04 54/54/61/43/46. Cause: deeper boxes, darker floor, heat cut too far, oculus ring. Reverted in round 8.
+
+## Round 08
+
+Time: 22:10 to 22:50 UTC | elapsed 5.2h
+Changes: reverted box depth/floor tone to r6; ribs slimmer; oculus ring removed; redder molten heat with near-black base; root stem no longer heats (flare).
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 76 | 62 | 69 | 54 | 49 |
+| S02 | 64 | 56 | 64 | 47 | 46 |
+| S03 | 67 | 59 | 66 | 48 | 47 |
+| S04 | 68 | 59 | 65 | 46 | 47 |
+
+## Round 09
+
+Time: 22:50 to 23:45 UTC | elapsed 6.1h
+Changes: live lens shift survives aspect FOV logic (was reset), landscape keeps vertical FOV, portrait shrinks exhibit and shifts lens; ribs end at a thin mid-dome ring (no spokes, no flares under the oculus); transmission glass tried and rejected (swiftshader screenshot timeout = too slow for weak GPUs); clearer non-transmissive glass; haze -40%.
+Measured color: S01 sat +0.032 bri -0.031; S02 sat -0.051 bri -0.021; S03 sat -0.027 bri +0.003; S04 sat -0.050 bri -0.013.
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 77 | 65 | 68 | 53 | 45 |
+| S02 | 69 | 63 | 65 | 46 | 43 |
+| S03 | 63 | 59 | 67 | 49 | 45 |
+| S04 | 67 | 62 | 69 | 46 | 44 |
+Raw A: 72/60/62/50/45, 60/58/60/42/45, 55/55/62/45/45, 62/58/63/40/42. Raw B: 82/70/74/55/45, 78/68/70/50/42, 70/62/72/52/45, 72/66/74/52/46.
+Plateau note: 3D scores sit around 60 for 4 rounds; consistent remaining gap = surface materials (concrete grain, floor wet streak highlights, glass slab thickness). Decision: one UI round next (sections and hero vs U01-U04b), then a dedicated materials pass with new textures.
+Best so far: round 9 (`cook/stills/r09/`), commit on branch.
