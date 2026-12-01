@@ -7,7 +7,7 @@ import { makeEdgeMaterial } from "./edgeMaterial";
 
 // Node layout (meters). Root on top, 2 internal nodes, 4 leaves: a 3-level Merkle tree.
 export const TREE = {
-  depth: 0.78,
+  depth: 0.55,
   nodes: [
     { id: "root", x: 0, y: 3.62, w: 2.42, h: 0.74 },
     { id: "n0", x: -1.96, y: 2.12, w: 2.26, h: 0.68 },
@@ -81,7 +81,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       const lit = b.path.includes(leaf);
       const level = b.from[1] < 1.6 ? 0 : 1;
       const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = 0.4 + on * 1.0; barMats[i].userData.uniforms.uHeat.value = on * 0.35;
+      barMats[i].userData.uniforms.uGlow.value = 0.4 + on * 1.0; barMats[i].userData.uniforms.uHeat.value = i === 0 ? 0 : on * 0.35;
     });
     // the recomputed root splits away from the signed root
     const f = THREE.MathUtils.smoothstep(k, 0.6, 1);
@@ -96,7 +96,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
   return (
     <group position={position} scale={0.87}>
       {TREE.nodes.map((n, i) => (
-        <RoundedBox key={n.id} ref={n.id === leaf ? leafRef : n.id === "root" ? root : undefined} args={[n.w, n.h, TREE.depth]} radius={0.06} smoothness={1}
+        <RoundedBox key={n.id} ref={n.id === leaf ? leafRef : n.id === "root" ? root : undefined} args={[n.w, n.h, TREE.depth]} radius={0.045} smoothness={1}
           position={[n.x, n.y, 0]} material={nodeMats[i]} castShadow receiveShadow />
       ))}
       {tampered && <pointLight position={[N[leaf]?.x ?? -3.4, 0.35, 0.6]} intensity={5} distance={3.2} decay={1.6} color="#ff8a1c" />}

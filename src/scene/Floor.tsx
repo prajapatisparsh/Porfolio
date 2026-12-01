@@ -49,7 +49,7 @@ function buildMaps(wet: HTMLImageElement) {
     const len = Math.hypot(nx, ny, nz);
     iNor.data[o] = (nx / len * 0.5 + 0.5) * 255; iNor.data[o + 1] = (ny / len * 0.5 + 0.5) * 255; iNor.data[o + 2] = (nz / len * 0.5 + 0.5) * 255; iNor.data[o + 3] = 255;
     const w = wetData[o] / 255;
-    const base = 0.075 + w * 0.035;
+    const base = 0.13 + w * 0.05;
     const v = base * (0.18 + 0.82 * h) * 255;
     iCol.data[o] = v * 0.9; iCol.data[o + 1] = v * 0.95; iCol.data[o + 2] = v * 1.04; iCol.data[o + 3] = h * 255;
     const rough = THREE.MathUtils.lerp(0.95, 0.04 + Math.pow(w, 2.2) * 0.6, h);
@@ -93,7 +93,7 @@ const shader = {
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.012;
-      float lod = mix(rough * 2.6 + 0.5, 0.15, puddle);
+      float lod = mix(rough * 3.2 + 0.8, 0.25, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
@@ -105,7 +105,7 @@ const shader = {
       float d = length(vWorld.xz - uPoolCenter);
       vec3 light = uAmbient * 0.1 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.55;
       float fade = exp(-max(vWorld.z - uFadeZ, 0.0) * uFadeK);
-      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * uStrength * mix(0.35, 1.0, fade) * mix(0.55, 1.0, solid);
+      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * uStrength * mix(0.35, 1.0, fade) * mix(0.3, 1.0, solid);
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
