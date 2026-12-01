@@ -20,3 +20,43 @@ Best so far: none yet
 - 2026-12-01 "some actions can have sounds i think but leave for last that is after all tasks after all 18 hours" | open, scheduled after the 18h floor
 
 ---
+
+## Round 01
+
+Time: 17:40 to 18:12 UTC | total elapsed 0.5h
+Usage: not readable
+Focus: S01 hall, build from scratch, because nothing existed.
+
+Changes:
+- Next.js 16 + R3F 9 + three 0.187 scaffold, still harness (`cook/scripts/stills.mjs`, swiftshader WebGL2, ~2 min per still), color check.
+- Hall: lathe wall + dome, 12 swept steel ribs, ring beams, oculus. Concrete046 (ambientCG CC0).
+- Floor: code-made perforated plates + ambientCG wet roughness; custom planar reflector shader (additive reflection, vertical streak blur, fresnel). drei MeshReflectorMaterial was dropped because it multiplies the reflection into a dark albedo.
+- Merkle tree: 7 rounded blocks + connector bars with an edge-mask shader (amber edges); lens shift for straight verticals; beam cone shader; haze cards.
+
+Stills: `cook/stills/r01/` | Side by side: `cook/compare/r01/S01.jpg` (intermediate attempts S01b to S01h kept in compare/r01)
+
+Scores, eyeballed: critic median (2 critics, opus + sonnet), no calibration yet
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 64 | 52 | 60 | 39 | 34 | n/a | first |
+
+Raw critic scores: A 60/48/58/38/32, B 68/55/62/40/35
+Own score (logged, never decides): 70/60/72/55/50
+
+Measured (command and result):
+- color check S01 vs R01: saturation mean delta +0.060 (worst +0.171), brightness mean delta -0.030 (worst -0.092)
+- render: 125 s per still at 1672x941 in swiftshader (software GL, not representative of GPU frame time)
+
+Not checked this round:
+- realtime frame time on a GPU (no GPU in this container)
+- S02 to S06 (not built yet)
+
+Top gaps from critics:
+1. S01 walls: smooth grey, need board-formed panels, tie holes, staining, darker toward the sides.
+2. S01 floor: too matte and too blurry; needs sharp mirror edges, wet sheen, specular streaks, puddle variation.
+3. S01 oculus and beam: blown-out disc and a hard tube; needs a soft cone, a cool recessed oculus, haze filling the dome. Blocks need brushed faces, thicker gold bevels, thicker connectors.
+
+Progress note sent: 18:13
+Stop check: bar no | floor no | stills approved no | final checked no -> next round
+Next focus: S01 materials and detail (walls, floor, blocks), then light (oculus, beam, haze).
