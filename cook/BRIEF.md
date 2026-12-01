@@ -11,5 +11,6 @@ Time: floor 18h of build rounds after the plan is approved. Started: not yet (wa
 Approval: user override of Cook "never ask": NOTHING gets built until the user approves the written/visual plan. After approval: autonomous rounds, stills sent every round.
 Skills: cook + anthropic-skills:frontend-design (gpt-taste requested but not installed).
 Deliverable: the site in this repo, pushed to claude/stoic-davinci-cvovrj. Deploy to Vercel only after user OK.
+Decisions (user, 2026-12-01): accent sodium amber #FFB224. No photo. Screenshots of live project sites allowed (cook/assets/shots). Links: github.com/prajapatisparsh, linkedin.com/in/prajapatisparsh, x.com/SparshP420. Phone stays off the site. bherubakshmithaiwala.com is down (Cloudflare 530), so no screenshot.
 Permissions: download CC0/free-licensed assets yes, push to branch yes, publish/deploy no (ask).
 User's words: "it should be really fucking great in UI", "research the fuck out of the internet. We want the best out of the best", "360 styl", "dont build anything without taking approval from me or explaining to me what u are building", "first look everywhere only then fall back to code based assets".
