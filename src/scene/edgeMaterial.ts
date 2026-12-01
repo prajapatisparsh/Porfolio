@@ -27,6 +27,11 @@ export function makeEdgeMaterial(opts: {
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
 varying vec3 vLocal; uniform vec3 uHalf; uniform float uEdge; uniform float uGlow; uniform float uHeat; uniform vec3 uAmber;
+float mh(vec3 p){ p=fract(p*0.3183099+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float mn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(mh(i),mh(i+vec3(1,0,0)),f.x),mix(mh(i+vec3(0,1,0)),mh(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(mh(i+vec3(0,0,1)),mh(i+vec3(1,0,1)),f.x),mix(mh(i+vec3(0,1,1)),mh(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float crackle(vec3 p){ float a = mn(p*9.0)*0.35 + mn(p*27.0)*0.35 + mn(p*61.0)*0.3; float ridge = 1.0 - abs(mn(p*13.0)*2.0-1.0); return a*0.85 + pow(ridge, 10.0)*0.35; }
 float edgeMask(){ vec3 d = uHalf - abs(vLocal); float mn=min(d.x,min(d.y,d.z)); float mx=max(d.x,max(d.y,d.z)); float mid=d.x+d.y+d.z-mn-mx;
   return 1.0 - smoothstep(uEdge*0.55, uEdge, mid); }`)
       .replace("#include <color_fragment>", `#include <color_fragment>
@@ -38,13 +43,8 @@ metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-#ifdef USE_ROUGHNESSMAP
-  float crack = texture2D(roughnessMap, vRoughnessMapUv * 2.3).g;
-#else
-  float crack = 0.5;
-#endif
-float molten = smoothstep(0.35, 0.75, crack);
-totalEmissiveRadiance += uAmber * uGlow * eM + vec3(1.0, 0.27, 0.035) * uHeat * (0.35 + 1.5 * molten * molten + 2.2 * eM);`);
+float molten = smoothstep(0.25, 0.85, crackle(vLocal));
+totalEmissiveRadiance += uAmber * uGlow * eM + vec3(1.0, 0.26, 0.03) * uHeat * (0.42 + 1.2 * molten * molten + 2.0 * eM);`);
   };
   return m;
 }

@@ -13,6 +13,9 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   const liveExhibit = useHall((s) => s.exhibit);
   const liveTampered = useHall((s) => s.tampered);
   const leaf = useHall((s) => s.leaf);
+  const linked = useHall((s) => s.linked);
+  const exportAt = useHall((s) => s.exportAt);
+  const seam = useRef<THREE.Mesh>(null!);
   const dive = useHall((s) => s.dive);
   const exhibit = forced ? forced.exhibit : dive > 0.03 ? -1 : liveExhibit;
   const tampered = forced ? !!forced.tampered : liveTampered;
@@ -29,12 +32,19 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
       r.current.visible = v > 0.002;
       r.current.position.y = (1 - v) * -5.2;
     });
+    // glowing seam in the floor while an exhibit sinks or rises
+    const moving = Math.max(...rise.current.map((v) => v * (1 - v) * 4));
+    if (seam.current) { (seam.current.material as THREE.MeshBasicMaterial).opacity = Math.min(1, moving * 1.4); seam.current.visible = moving > 0.01; }
   });
   return (
     <>
       <group ref={refs[0]}><Merkle position={[0, -0.06, 1.0]} tampered={tampered} leaf={leaf} still={still} /></group>
-      <group ref={refs[1]} position={[0, 0, 0.6]}><Pipes still={still} /></group>
-      <group ref={refs[2]} position={[1.2, 0, -0.8]}><GlassWall /></group>
+      <group ref={refs[1]} position={[0, 0, 0.6]}><Pipes still={still} connected={!forced && linked} /></group>
+      <group ref={refs[2]} position={[1.2, 0, -0.8]}><GlassWall flashAt={forced ? 0 : exportAt} /></group>
+      <mesh ref={seam} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0.6]} visible={false}>
+        <ringGeometry args={[4.6, 4.64, 160]} />
+        <meshBasicMaterial color={new THREE.Color("#dbe8ff").multiplyScalar(2.2)} transparent opacity={0} toneMapped={false} />
+      </mesh>
     </>
   );
 }

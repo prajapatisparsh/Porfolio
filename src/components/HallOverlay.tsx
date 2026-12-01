@@ -11,6 +11,8 @@ const EXHIBITS = [
 
 export function HallOverlay() {
   const exhibit = useHall((s) => s.exhibit);
+  const linked = useHall((s) => s.linked);
+  const exports = useHall((s) => s.exports);
   const [text, setText] = useState(RECORDS[0]);
   const [signed, setSigned] = useState<Tree | null>(null);
   const [live, setLive] = useState<Tree | null>(null);
@@ -58,8 +60,11 @@ export function HallOverlay() {
           <i className={failed && exhibit === 0 ? "dot dot-fail" : "dot"} />
           {exhibit === 0
             ? failed ? <>Verification failed · root mismatch</> : <>Root {signed ? short(signed.root) : "…"} · verified</>
-            : exhibit === 1 ? <>Sync paused at chunk 412 · log intact</> : <>Export denied · audit row written</>}
+            : exhibit === 1 ? (linked ? <>Resumed from chunk 412 · duplicates 0</> : <>Link cut at chunk 412 · checkpoint kept</>)
+            : exports > 0 ? <>Denied · audit row {4811 + exports} · after-hours flag</> : <>Analyst role · export of 5,000 rows at 23:40</>}
         </p>
+        {exhibit === 1 && <button className="btn" onClick={() => hall.set({ linked: !linked })}>{linked ? "Cut the link" : "Reconnect"}</button>}
+        {exhibit === 2 && <button className="btn" onClick={() => hall.set({ exportAt: performance.now(), exports: exports + 1 })}>Try the export</button>}
         {exhibit === 0 && failed && <button className="btn" onClick={() => setText(RECORDS[0])}>Undo</button>}
         <div className="panel-nav">
           <button className="btn" onClick={() => go(-1)} aria-label="Previous exhibit">←</button>

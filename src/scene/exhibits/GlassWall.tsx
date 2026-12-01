@@ -1,15 +1,20 @@
 "use client";
 import * as THREE from "three";
 import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
 import { makeGlass } from "../glass";
 
 // Exhibit 3: a permission boundary. A long row of thin vertical glass plates; the one that blocked
 // an unauthorized export glows red-amber around a small slot.
-export function GlassWall({ blocked = 24, count = 46 }: { blocked?: number; count?: number }) {
+export function GlassWall({ blocked = 24, count = 46, flashAt = 0 }: { blocked?: number; count?: number; flashAt?: number }) {
   const glass = useMemo(() => makeGlass("#cbd9e8", 1.0, 0.16), []);
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.22 }), []);
   const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5a2a", emissive: "#ff4d1f", emissiveIntensity: 2.4, toneMapped: true }), []);
   const base = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3a424b", metalness: 0.9, roughness: 0.3 }), []);
+  useFrame(() => {
+    const t = flashAt ? (performance.now() - flashAt) / 1000 : 9;
+    hot.emissiveIntensity = 2.4 + (t < 1.2 ? Math.max(0, 1 - t / 1.2) * 9 * (0.6 + 0.4 * Math.sin(t * 40)) : 0);
+  });
   const H = 3.1, W = 0.5, T = 0.04, STEP = 0.3;
   const x0 = -((count - 1) * STEP) / 2;
   return (
