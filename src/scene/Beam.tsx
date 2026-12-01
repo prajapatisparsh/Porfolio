@@ -1,0 +1,47 @@
+"use client";
+import * as THREE from "three";
+import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import { HALL } from "./shots";
+
+// Volumetric-looking light shaft: an open cone with a view-dependent soft falloff and drifting 3D noise for dust and haze.
+const vert = /* glsl */ `
+varying vec3 vWorld; varying vec3 vNormalW; varying float vH;
+void main(){ vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; vNormalW = normalize(mat3(modelMatrix)*normal);
+  vH = uv.y; gl_Position = projectionMatrix * viewMatrix * w; }`;
+const frag = /* glsl */ `
+uniform float uTime; uniform vec3 uColor; uniform float uIntensity;
+varying vec3 vWorld; varying vec3 vNormalW; varying float vH;
+float hash(vec3 p){ p=fract(p*0.3183099+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float noise(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
+  return mix(mix(mix(hash(i+vec3(0,0,0)),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*noise(p); p*=2.03; a*=0.5; } return s; }
+void main(){
+  vec3 V = normalize(cameraPosition - vWorld);
+  float facing = abs(dot(normalize(vNormalW), V));
+  float core = pow(facing, 2.2);
+  float h = vH; // 0 at floor, 1 at oculus
+  float fall = smoothstep(0.0, 0.45, h) * (0.45 + 0.55*h*h);
+  float dust = fbm(vWorld*vec3(1.3,0.45,1.3) + vec3(0.0, -uTime*0.05, uTime*0.02));
+  float grain = smoothstep(0.62, 0.9, noise(vWorld*9.0 + vec3(0.0,-uTime*0.25,0.0)));
+  float a = core * fall * (0.55 + 0.75*dust) + core*grain*0.12*h;
+  gl_FragColor = vec4(uColor * a * uIntensity, 1.0);
+}`;
+
+export function Beam({ still = false }: { still?: boolean }) {
+  const mat = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uTime: { value: 3.0 }, uColor: { value: new THREE.Color("#8eaad0") }, uIntensity: { value: 0.3 } },
+  }), []);
+  useFrame((_, dt) => { if (!still) mat.uniforms.uTime.value += dt; });
+  const h = HALL.top + 0.5;
+  return (
+    <group position={[0, 0, -0.4]}>
+      <mesh position={[0, h / 2, 0]} material={mat}>
+        <cylinderGeometry args={[HALL.oculus * 0.98, HALL.oculus * 1.45, h, 64, 1, true]} />
+      </mesh>
+
+    </group>
+  );
+}

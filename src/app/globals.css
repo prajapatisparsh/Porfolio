@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+:root {
+  --void: #07090c; --hull: #0d1117; --line: #1c2430; --dim: #6b7686; --fg: #e7ebf0; --amber: #ffb224;
+  color-scheme: dark;
+}
+html, body { background: var(--void); color: var(--fg); }
+body { font-family: var(--font-body), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }

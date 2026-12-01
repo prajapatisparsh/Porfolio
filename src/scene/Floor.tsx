@@ -1,0 +1,125 @@
+"use client";
+import * as THREE from "three";
+import { useMemo } from "react";
+import { useTexture } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
+
+// Perforated steel plates, made in code. One tile = 2m x 2m = 4 plates of 1m.
+// Holes every 125mm on a staggered grid; seams between plates. The wetness comes from an ambientCG roughness scan.
+const PX = 1024, TILE_M = 2, HOLE_SP = 0.125, HOLE_R = 0.011, SEAM = 0.004;
+
+function buildMaps(wet: HTMLImageElement) {
+  const m2px = PX / TILE_M;
+  const height = new Float32Array(PX * PX).fill(1);
+  const holeR = HOLE_R * m2px, sp = HOLE_SP * m2px, seam = SEAM * m2px;
+  for (let gy = 0; gy * sp < PX + sp; gy++) {
+    for (let gx = 0; gx * sp < PX + sp; gx++) {
+      const cx = gx * sp + (gy % 2 ? sp / 2 : 0) + sp / 4, cy = gy * sp + sp / 2;
+      const r = Math.ceil(holeR + 2);
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
+        const px = Math.round(cx + x), py = Math.round(cy + y);
+        if (px < 0 || py < 0 || px >= PX || py >= PX) continue;
+        const d = Math.hypot(px - cx, py - cy);
+        const h = THREE.MathUtils.smoothstep(d, holeR - 0.8, holeR + 1.2);
+        const i = py * PX + px; height[i] = Math.min(height[i], h);
+      }
+    }
+  }
+  const half = PX / 2;
+  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
+    const dx = Math.min(Math.abs(x - half), x, PX - 1 - x), dy = Math.min(Math.abs(y - half), y, PX - 1 - y);
+    const ds = Math.min(dx, dy);
+    if (ds < seam + 2) { const i = y * PX + x; height[i] = Math.min(height[i], THREE.MathUtils.smoothstep(ds, seam * 0.5, seam + 1.5) * 0.85 + 0.15); }
+  }
+  // wet roughness scan, sampled into the same tile
+  const c0 = document.createElement("canvas"); c0.width = c0.height = PX;
+  const g0 = c0.getContext("2d")!; g0.drawImage(wet, 0, 0, PX, PX);
+  const wetData = g0.getImageData(0, 0, PX, PX).data;
+
+  const mk = () => { const c = document.createElement("canvas"); c.width = c.height = PX; return c; };
+  const cCol = mk(), cNor = mk(), cRou = mk();
+  const iCol = cCol.getContext("2d")!.createImageData(PX, PX), iNor = cNor.getContext("2d")!.createImageData(PX, PX), iRou = cRou.getContext("2d")!.createImageData(PX, PX);
+  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
+    const i = y * PX + x, o = i * 4;
+    const h = height[i];
+    const hl = height[y * PX + ((x + PX - 1) % PX)], hr = height[y * PX + ((x + 1) % PX)];
+    const hu = height[((y + PX - 1) % PX) * PX + x], hd = height[((y + 1) % PX) * PX + x];
+    const nx = (hl - hr) * 2.2, ny = (hd - hu) * 2.2, nz = 1;
+    const len = Math.hypot(nx, ny, nz);
+    iNor.data[o] = (nx / len * 0.5 + 0.5) * 255; iNor.data[o + 1] = (ny / len * 0.5 + 0.5) * 255; iNor.data[o + 2] = (nz / len * 0.5 + 0.5) * 255; iNor.data[o + 3] = 255;
+    const w = wetData[o] / 255;
+    const base = 0.16 + w * 0.05;
+    const v = base * (0.18 + 0.82 * h) * 255;
+    iCol.data[o] = v * 0.86; iCol.data[o + 1] = v * 0.93; iCol.data[o + 2] = v * 1.08; iCol.data[o + 3] = 255;
+    const rough = THREE.MathUtils.lerp(0.95, 0.08 + Math.pow(w, 1.6) * 0.55, h);
+    iRou.data[o] = iRou.data[o + 1] = iRou.data[o + 2] = rough * 255; iRou.data[o + 3] = 255;
+  }
+  cCol.getContext("2d")!.putImageData(iCol, 0, 0); cNor.getContext("2d")!.putImageData(iNor, 0, 0); cRou.getContext("2d")!.putImageData(iRou, 0, 0);
+  const tex = (c: HTMLCanvasElement, srgb: boolean) => {
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t;
+  };
+  return { color: tex(cCol, true), normal: tex(cNor, false), rough: tex(cRou, false) };
+}
+
+
+// Wet floor: base plate color lit by a soft ambient and the beam pool, plus a planar reflection that is
+// added (not multiplied), blurred into vertical streaks by roughness, and stronger at grazing angles.
+const shader = {
+  name: "WetFloor",
+  uniforms: {
+    color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
+    tColor: { value: null }, tRough: { value: null }, tNormal: { value: null },
+    uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
+    uPool: { value: new THREE.Color("#a9c3e6") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
+    uStrength: { value: 1.0 }, uStreak: { value: 0.022 }, uRadius: { value: 10 },
+  },
+  vertexShader: /* glsl */ `
+    uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
+    void main(){ vUv2 = uv; vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; vProj = textureMatrix * vec4(position,1.0);
+      gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse, tColor, tRough, tNormal; uniform vec2 uRepeat; uniform vec3 uAmbient, uPool; uniform vec2 uPoolCenter;
+    uniform float uPoolRadius, uStrength, uStreak;
+    varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
+    void main(){
+      vec2 uv = vUv2 * uRepeat;
+      vec3 nrm = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
+      float rough = texture2D(tRough, uv).r;
+      vec3 albedo = texture2D(tColor, uv).rgb;
+      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.012;
+      float lod = rough * 0.7;
+      vec3 refl = vec3(0.0); float ws = 0.0;
+      float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
+      for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
+        refl += textureLod(tDiffuse, p + vec2(o * 0.004, o * uStreak * (0.25 + rough)), lod).rgb * w; ws += w; }
+      refl /= ws;
+      vec3 V = normalize(cameraPosition - vWorld);
+      float fres = 0.06 + 0.94 * pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
+      float wet = clamp(1.0 - rough * 1.1, 0.0, 1.0);
+      float d = length(vWorld.xz - uPoolCenter);
+      vec3 light = uAmbient * 0.14 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.55;
+      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.25 + 0.75 * wet) * uStrength;
+      gl_FragColor = vec4(col, 1.0);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+};
+
+export function Floor({ radius = 10, resolution = 1024, strength = 2.0 }: { radius?: number; resolution?: number; strength?: number }) {
+  const wet = useTexture("/tex/wet_rough.jpg");
+  const reflector = useMemo(() => {
+    const m = buildMaps(wet.image as HTMLImageElement);
+    const r = new Reflector(new THREE.CircleGeometry(radius, 96), { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 4 });
+    const rt = r.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
+    const u = (r.material as THREE.ShaderMaterial).uniforms;
+    u.tColor.value = m.color; u.tRough.value = m.rough; u.tNormal.value = m.normal;
+    const rep = (radius * 2) / TILE_M; u.uRepeat.value = new THREE.Vector2(rep, rep);
+    u.uRadius.value = radius;
+    r.rotation.x = -Math.PI / 2;
+    return r;
+  }, [wet, radius, resolution]);
+  useFrame(() => { ((reflector.material as THREE.ShaderMaterial).uniforms.uStrength.value = strength); });
+  return <primitive object={reflector} />;
+}
