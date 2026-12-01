@@ -1,0 +1,15 @@
+# Brief: Sparsh Prajapati portfolio
+
+Target: a single-page portfolio that shows off top-tier UI and backend skill. Stack: Next.js + TS, React Three Fiber, three.js WebGPU/TSL with WebGL2 fallback, GSAP + ScrollTrigger + SplitText, Lenis, Tailwind.
+Concept: D hybrid: an immersive 3D opening (360° environment you can drag to orbit, a + c) that dives through the stack layers, then Autopilot-grade editorial case studies, HUD throughout.
+References: cook/refs (bricelab.dev, aegis-experiment.vercel.app, launch.joinautopilot.com) + own research (cook/RESEARCH.md). Same quality, own style. Never copy one element 1:1.
+Bar: composition 9, light 9, color 9, materials 9, detail near/far 9, motion 9 (out of 10; references ~8.5). Perf: 60fps desktop, smooth on mid phones, keyboard + reduced-motion support.
+Calibration offset: none yet.
+Rules: assets: search the internet first (X, Reddit, HN, CC0 libraries), code-made only as fallback; credit everything. No sound. Dark. HUD mono labels allowed, only in the HUD. Slop bans: purple gradients, glowing orbs, generic AI look, beige, random serif, decorative particles without meaning. No backend services for now.
+Content: resume PDF (Sparsh_Prajapati_Resume_2pg_updated.pdf). Job hunting is secondary; the main goal is to show skills.
+Time: floor 18h of build rounds after the plan is approved. Started: not yet (waiting on plan approval).
+Approval: user override of Cook "never ask": NOTHING gets built until the user approves the written/visual plan. After approval: autonomous rounds, stills sent every round.
+Skills: cook + anthropic-skills:frontend-design (gpt-taste requested but not installed).
+Deliverable: the site in this repo, pushed to claude/stoic-davinci-cvovrj. Deploy to Vercel only after user OK.
+Permissions: download CC0/free-licensed assets yes, push to branch yes, publish/deploy no (ask).
+User's words: "it should be really fucking great in UI", "research the fuck out of the internet. We want the best out of the best", "360 styl", "dont build anything without taking approval from me or explaining to me what u are building", "first look everywhere only then fall back to code based assets".

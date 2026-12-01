@@ -20,3 +20,13 @@
 
 ## Access notes
 - Codrops and Awwwards block automated fetches (403/502). Did not bypass. Info taken from search results.
+
+## Asset sources (free, licensed)
+- CC0: Poly Haven (HDRI/textures/models), ambientCG (PBR, perforated metal etc.), Kenney + Quaternius (models, Kenney Sci-Fi UI pack), OpenHDRI, ShareTextures, OpenGameArt 8-color HUD kit (CC0).
+- Matcaps: nidorx/matcaps (check per-file license). Shaders: Shadertoy is mostly CC BY-NC-SA, so use only for learning; write our own.
+- Fonts: Fontshare (Cabinet Grotesk, Clash Display, Satoshi, General Sans; free commercial), Google Fonts (OFL), Geist Mono (OFL).
+- HN thread on ShareTextures: CC0 nuance, Quaternius/Kenney recommended.
+
+## More portfolios
+- Awwwards SOTD Nov 2026: Arc's Portfolio (Arc Marumo, Dev award). Samsy Gen-02 (WebGL/WebGPU/GSAP). Mathis Biabiany new portfolio. Bruno Simon (WebGPU world).
+- Codrops 2026: Mathias Adolfsson (curved carousel, barrel gallery), Giulio cyberpunk cinematic portfolio, Samsy portfolio turned game.

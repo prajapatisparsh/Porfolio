@@ -1,0 +1,419 @@
+<title>Sparsh/OS Build Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single long scroll, HUD frame around the page; storyboard frames in a 2-column grid that stacks on phones. */
+:root{
+  --void:#07090c; --hull:#0d1117; --line:#1c2430; --dim:#6b7686; --fg:#e7ebf0;
+  --amber:#ffb224; --amber-dim:#7a5615; --ice:#8fd8ff; --red:#ff4b3e;
+  --display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --body:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--void);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px;}
+.wrap{max-width:1120px;margin:0 auto}
+a{color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.hud{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.hud b{color:var(--fg);font-weight:500}
+.hud .on{color:var(--amber)}
+
+/* top bar */
+.bar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-block:20px;border-bottom:1px solid var(--line)}
+
+/* hero */
+.hero{position:relative;padding-block:72px 56px}
+.hero h1{font-family:var(--display);font-weight:800;font-stretch:125%;font-variation-settings:"wdth" 125;
+  font-size:clamp(40px,8.5vw,112px);line-height:.92;letter-spacing:-.02em;margin:18px 0 24px;text-wrap:balance}
+.hero h1 span{display:block;font-stretch:62%;font-variation-settings:"wdth" 62;font-weight:300;color:var(--dim)}
+.hero p{max-width:62ch;color:#c4cbd5;font-size:18px;margin:0}
+.corner{position:absolute;width:14px;height:14px;border-color:var(--dim);border-style:solid}
+.c1{top:44px;left:0;border-width:1px 0 0 1px}.c2{top:44px;right:0;border-width:1px 1px 0 0}
+.c3{bottom:28px;left:0;border-width:0 0 1px 1px}.c4{bottom:28px;right:0;border-width:0 1px 1px 0}
+
+section{padding-block:56px;border-top:1px solid var(--line)}
+h2{font-family:var(--display);font-weight:700;font-stretch:100%;font-size:clamp(28px,4.2vw,44px);line-height:1.05;margin:10px 0 18px;letter-spacing:-.01em;text-wrap:balance}
+h3{font-family:var(--display);font-weight:650;font-size:20px;margin:0 0 6px;letter-spacing:0}
+.lede{max-width:68ch;color:#c4cbd5;margin:0 0 28px}
+
+/* takeaways */
+.takes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.takes div{background:var(--void);padding:20px;min-width:0}
+.takes p{margin:6px 0 0;color:#b6bec9;font-size:15px}
+
+/* storyboard */
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+@media (max-width:760px){.board{grid-template-columns:minmax(0,1fr)}}
+.frame{min-width:0}
+.screen{position:relative;aspect-ratio:16/9;max-width:100%;background:radial-gradient(120% 90% at 50% 0%,#121924 0%,var(--void) 70%);border:1px solid var(--line);overflow:hidden}
+.screen svg{position:absolute;inset:0;width:100%;height:100%}
+.tag{display:flex;justify-content:space-between;gap:8px;margin:12px 0 4px}
+.frame p{margin:4px 0;color:#b6bec9;font-size:15px}
+.frame .proves{color:var(--fg)}
+.frame .proves::before{content:"Shows: ";color:var(--amber);font-family:var(--mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* look */
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:28px}
+.sw{border:1px solid var(--line);padding:10px;min-width:0}
+.sw i{display:block;height:56px;margin-bottom:8px;border:1px solid #ffffff14}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 28px}
+.choice{font-family:var(--mono);font-size:12px;border:1px solid var(--line);background:var(--hull);color:var(--fg);padding:8px 12px;cursor:pointer}
+.choice[aria-pressed="true"]{border-color:var(--pick,var(--amber));color:var(--pick,var(--amber))}
+.specimen{border:1px solid var(--line);padding:24px;overflow:hidden}
+.flex{font-family:var(--display);font-size:clamp(36px,7vw,88px);line-height:1;font-weight:700;color:var(--pick,var(--amber));
+  animation:breathe 5s ease-in-out infinite alternate;white-space:nowrap}
+@keyframes breathe{from{font-variation-settings:"wdth" 62;font-weight:300}to{font-variation-settings:"wdth" 125;font-weight:850}}
+@media (prefers-reduced-motion:reduce){.flex{animation:none;font-variation-settings:"wdth" 110}}
+.typerow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-top:20px}
+.typerow div{min-width:0}
+
+/* tables / lists */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.cols>div{min-width:0}
+ul.clean{list-style:none;padding:0;margin:0}
+ul.clean li{padding:10px 0;border-bottom:1px solid var(--line);color:#c4cbd5;font-size:15px}
+ul.clean li b{color:var(--fg);font-weight:600}
+.scroller{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+td{color:#c4cbd5}
+.ask{border:1px solid var(--amber-dim);background:linear-gradient(180deg,#ffb2240d,transparent);padding:24px}
+.ask ol{margin:0;padding-left:22px}
+.ask li{margin:10px 0;color:#d5dbe3}
+.foot{margin-top:40px}
+</style>
+
+<div class="wrap">
+  <div class="bar hud">
+    <span><b>Sparsh/OS</b> · build plan v1</span>
+    <span>Status: <span class="on">waiting for your approval</span></span>
+    <span id="clock">IST --:--:--</span>
+  </div>
+
+  <header class="hero">
+    <i class="corner c1"></i><i class="corner c2"></i><i class="corner c3"></i><i class="corner c4"></i>
+    <div class="hud">Concept D · 360° hall + dive + editorial case studies</div>
+    <h1>From pixel<span>to proof, in one dive.</span></h1>
+    <p>You open the page standing inside a dark 360° hall you can drag to look around. In the middle floats the Core, a sculpture built from your own consent ledger: a Merkle tree of hash blocks. Scrolling drops the camera down a shaft through every layer you build, interface to edge to services to data to cryptographic proof. Then the page opens into case studies with live demos of the real things you shipped. The UI shows your frontend skills, and the dive shows that you build everything underneath.</p>
+  </header>
+
+  <section>
+    <div class="hud">What the research says</div>
+    <h2>Six things the best sites do, and how we use them</h2>
+    <div class="takes">
+      <div><h3>An entry ritual</h3><p>Bricelab makes you hold to enter, and it works because the waiting is part of the show. We use a hold-to-boot gesture, with Enter or a single click for keyboard users and anyone in a hurry.</p></div>
+      <div><h3>One world, not sections</h3><p>Brice, Aegis and Bruno Simon keep you inside a single scene. Our hall and shaft are one continuous camera path, so you never feel a "next section" cut.</p></div>
+      <div><h3>A HUD that is alive</h3><p>Live cursor coordinates, a local clock and chapter rails make a site feel like an instrument. Ours shows camera yaw in degrees, depth in the stack, and IST time in Gurugram.</p></div>
+      <div><h3>Editorial polish where it matters</h3><p>Autopilot proves that pinned mockups, huge type and real numbers beat 3D for telling a product story. The case studies switch to that mode.</p></div>
+      <div><h3>WebGPU with a fallback</h3><p>Only about 3 of 32 big three.js sites actually ship WebGPU. Brice and Aegis use three.js WebGPU + TSL, which also compiles to WebGL2. We do the same, so it runs everywhere.</p></div>
+      <div><h3>Accessibility is the tiebreaker</h3><p>A third of portfolios on Reddit review threads fail keyboard navigation. Ours has full keyboard access, reduced-motion mode and readable text without the 3D.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="hud">Storyboard · single page, top to bottom</div>
+    <h2>What you will see, frame by frame</h2>
+    <p class="lede">These are wireframes, not the final look. Each frame lists what happens, how you interact with it, and which of your skills it shows.</p>
+    <div class="board">
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <g stroke="#6b7686" stroke-width=".6" fill="none"><path d="M8 18V8h10M302 8h10v10M8 162v10h10M312 162v10h-10"/></g>
+          <g fill="#ffb224">
+            <circle cx="160" cy="58" r="1.6"/><circle cx="140" cy="74" r="1.3"/><circle cx="180" cy="74" r="1.3"/>
+            <circle cx="130" cy="90" r="1.1"/><circle cx="150" cy="90" r="1.1"/><circle cx="170" cy="90" r="1.1"/><circle cx="190" cy="90" r="1.1"/>
+          </g>
+          <g stroke="#ffb224" stroke-width=".5" stroke-dasharray="1.5 2"><path d="M160 58L140 74M160 58L180 74M140 74L130 90M140 74L150 90M180 74L170 90M180 74L190 90"/></g>
+          <circle cx="160" cy="76" r="34" stroke="#1c2430" stroke-width="2" fill="none"/>
+          <circle cx="160" cy="76" r="34" stroke="#ffb224" stroke-width="2" fill="none" stroke-dasharray="130 214" transform="rotate(-90 160 76)"/>
+          <text x="160" y="132" fill="#e7ebf0" font-family="monospace" font-size="6" text-anchor="middle" letter-spacing="1">HOLD TO BOOT</text>
+          <text x="160" y="142" fill="#6b7686" font-family="monospace" font-size="5" text-anchor="middle">OR PRESS ENTER · 61%</text>
+        </svg></div>
+        <div class="tag hud"><b>00 · Boot</b><span>~3 s</span></div>
+        <p>A dotted wireframe Merkle tree assembles while assets load. Holding the mouse or space bar fills the ring, and on release the tree solidifies into the Core.</p>
+        <p class="proves">Loading orchestration, input design, accessible fallback.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <defs><linearGradient id="shaft" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8fd8ff" stop-opacity=".18"/><stop offset="1" stop-color="#8fd8ff" stop-opacity="0"/></linearGradient></defs>
+          <path d="M130 0h60l30 150H100z" fill="url(#shaft)"/>
+          <g stroke="#1c2430" stroke-width=".6"><path d="M0 128h320M0 140h320M0 156h320M0 176h320M160 120L20 180M160 120L300 180M160 120L90 180M160 120L230 180"/></g>
+          <g stroke="#2a3443" stroke-width=".8" fill="none"><path d="M20 30v100M60 22v108M260 22v108M300 30v100"/></g>
+          <g fill="#0d1117" stroke="#ffb224" stroke-width=".7">
+            <rect x="152" y="44" width="16" height="10"/><rect x="138" y="62" width="14" height="9"/><rect x="168" y="62" width="14" height="9"/>
+            <rect x="128" y="80" width="11" height="8"/><rect x="146" y="80" width="11" height="8"/><rect x="163" y="80" width="11" height="8"/><rect x="181" y="80" width="11" height="8"/>
+          </g>
+          <ellipse cx="160" cy="126" rx="46" ry="4" fill="#ffb224" opacity=".12"/>
+          <text x="14" y="160" fill="#e7ebf0" font-family="sans-serif" font-weight="800" font-size="15">SPARSH PRAJAPATI</text>
+          <text x="14" y="170" fill="#6b7686" font-family="monospace" font-size="5">FULL-STACK ENGINEER · UI → INFRA</text>
+          <text x="306" y="14" fill="#6b7686" font-family="monospace" font-size="5" text-anchor="end">YAW 214° · DRAG TO LOOK AROUND</text>
+          <text x="14" y="14" fill="#6b7686" font-family="monospace" font-size="5">IST 20:35:08 · GURUGRAM</text>
+        </svg></div>
+        <div class="tag hud"><b>01 · The Hall</b><span>360° · drag</span></div>
+        <p>A cylindrical dark hall with a reflective perforated floor, fog and a beam of light. Drag anywhere to orbit a full 360° with inertia; left alone it drifts slowly. The Core's blocks show real SHA-256 hashes and shift when you hover them.</p>
+        <p class="proves">3D, shaders, real-time lighting, camera work.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <g fill="none" stroke-width=".8">
+            <ellipse cx="150" cy="30" rx="90" ry="10" stroke="#8fd8ff" opacity=".7"/>
+            <ellipse cx="150" cy="62" rx="90" ry="10" stroke="#2a3443"/>
+            <ellipse cx="150" cy="94" rx="90" ry="10" stroke="#2a3443"/>
+            <ellipse cx="150" cy="126" rx="90" ry="10" stroke="#2a3443"/>
+            <ellipse cx="150" cy="158" rx="90" ry="10" stroke="#ffb224"/>
+          </g>
+          <g fill="#8fd8ff" opacity=".7"><rect x="110" y="22" width="22" height="12"/><rect x="150" y="18" width="30" height="14"/></g>
+          <g fill="#e7ebf0"><circle cx="100" cy="62" r="1.5"/><circle cx="130" cy="58" r="1.5"/><circle cx="170" cy="66" r="1.5"/><circle cx="200" cy="60" r="1.5"/></g>
+          <g stroke="#ffb224" stroke-width=".5"><path d="M100 62L130 58L170 66L200 60"/></g>
+          <g fill="#6b7686"><circle cx="120" cy="96" r="3"/><circle cx="160" cy="90" r="3"/><circle cx="190" cy="98" r="3"/></g>
+          <g fill="#6b7686" opacity=".8"><circle cx="100" cy="126" r=".8"/><circle cx="108" cy="124" r=".8"/><circle cx="118" cy="128" r=".8"/><circle cx="130" cy="125" r=".8"/><circle cx="142" cy="127" r=".8"/><circle cx="156" cy="124" r=".8"/><circle cx="170" cy="128" r=".8"/><circle cx="184" cy="125" r=".8"/><circle cx="196" cy="127" r=".8"/></g>
+          <rect x="143" y="150" width="14" height="10" fill="#0d1117" stroke="#ffb224"/>
+          <g fill="#6b7686" font-family="monospace" font-size="5">
+            <text x="252" y="32">INTERFACE</text><text x="252" y="64">EDGE</text><text x="252" y="96">SERVICES</text><text x="252" y="128">DATA</text><text x="252" y="160" fill="#ffb224">PROOF</text>
+          </g>
+          <path d="M312 20v150" stroke="#1c2430"/><path d="M312 20v120" stroke="#ffb224"/>
+        </svg></div>
+        <div class="tag hud"><b>02 · The Dive</b><span>scroll-driven</span></div>
+        <p>Scrolling drops the camera down a shaft through five rings: Interface (floating glass UI panels), Edge (Cloudflare Worker nodes with request pulses), Services (agents in orbit), Data (a point cloud standing in for 37M rows) and Proof (the Merkle root is sealed and anchored). The right rail shows how deep you are.</p>
+        <p class="proves">Your whole skills list, shown as working systems instead of logo soup.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <text x="16" y="34" fill="#e7ebf0" font-family="sans-serif" font-weight="800" font-size="14">PrivacySuraksha</text>
+          <text x="16" y="46" fill="#6b7686" font-family="sans-serif" font-size="6">DPDP Act compliance, end to end</text>
+          <g font-family="sans-serif" font-weight="700" fill="#ffb224" font-size="12"><text x="16" y="80">11.8 KB</text><text x="16" y="104">22 langs</text><text x="16" y="128">SHA-256</text></g>
+          <g font-family="monospace" fill="#6b7686" font-size="4.5"><text x="16" y="87">CONSENT WIDGET</text><text x="16" y="111">INDIAN LANGUAGES</text><text x="16" y="135">→ ED25519 → BITCOIN</text></g>
+          <rect x="150" y="20" width="156" height="140" fill="#0d1117" stroke="#2a3443"/>
+          <path d="M150 30h156" stroke="#2a3443"/><g fill="#2a3443"><circle cx="156" cy="25" r="1.5"/><circle cx="161" cy="25" r="1.5"/><circle cx="166" cy="25" r="1.5"/></g>
+          <rect x="160" y="112" width="136" height="38" fill="#121924" stroke="#ffb224" stroke-width=".6"/>
+          <text x="166" y="124" fill="#e7ebf0" font-family="sans-serif" font-size="6">हम कुकीज़ का उपयोग करते हैं</text>
+          <rect x="166" y="132" width="40" height="10" fill="#ffb224"/><rect x="210" y="132" width="40" height="10" fill="none" stroke="#6b7686"/>
+          <g stroke="#2a3443"><path d="M160 44h90M160 54h120M160 64h70"/></g>
+        </svg></div>
+        <div class="tag hud"><b>03 · PrivacySuraksha</b><span>pinned · 3 live demos</span></div>
+        <p>An Autopilot-grade case study with a browser mockup pinned on the right while the story scrolls. Three demos run for real in the browser:</p>
+        <p><b>Consent widget</b> switching between real Indian scripts and blocking a fake tracker until you accept. <b>Ledger verifier</b>: type anything, watch SHA-256 recompute up the tree to a new root. <b>PII masker</b>: a PAN and Aadhaar get masked as you type.</p>
+        <p class="proves">Product UI, security engineering, systems thinking.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <g fill="#6b7686" opacity=".55">
+            <circle cx="40" cy="40" r=".9"/><circle cx="52" cy="70" r=".9"/><circle cx="64" cy="52" r=".9"/><circle cx="30" cy="96" r=".9"/><circle cx="70" cy="110" r=".9"/><circle cx="48" cy="130" r=".9"/><circle cx="82" cy="84" r=".9"/><circle cx="90" cy="140" r=".9"/><circle cx="24" cy="66" r=".9"/><circle cx="96" cy="36" r=".9"/>
+          </g>
+          <path d="M110 90h30" stroke="#6b7686" stroke-dasharray="2 2"/>
+          <g><circle cx="175" cy="60" r="16" fill="#ff4b3e" opacity=".18"/><circle cx="175" cy="60" r="16" fill="none" stroke="#ff4b3e" stroke-width=".6"/>
+          <circle cx="215" cy="100" r="22" fill="#ffb224" opacity=".14"/><circle cx="215" cy="100" r="22" fill="none" stroke="#ffb224" stroke-width=".6"/>
+          <circle cx="170" cy="130" r="14" fill="#8fd8ff" opacity=".12"/><circle cx="170" cy="130" r="14" fill="none" stroke="#8fd8ff" stroke-width=".6"/></g>
+          <g font-family="monospace" font-size="5" fill="#e7ebf0"><text x="166" y="62">HOT</text><text x="204" y="102">MEDIUM</text><text x="161" y="132">COLD</text></g>
+          <g fill="none" stroke="#2a3443"><rect x="252" y="30" width="54" height="10"/><rect x="256" y="44" width="46" height="10"/><rect x="260" y="58" width="38" height="10"/><rect x="264" y="72" width="30" height="10"/></g>
+          <text x="279" y="37" fill="#ffb224" font-family="monospace" font-size="4.5" text-anchor="middle">CMO</text>
+          <text x="279" y="96" fill="#6b7686" font-family="monospace" font-size="4.5" text-anchor="middle">12 ROLES</text>
+          <text x="16" y="168" fill="#6b7686" font-family="monospace" font-size="5">~37M ROWS · SQL SERVER → POSTGRES · CHUNKED SYNC</text>
+        </svg></div>
+        <div class="tag hud"><b>04 · CRM Intelligence</b><span>scroll + hover</span></div>
+        <p>A cloud of points (the CRM rows) streams through a sync pipe and sorts itself into Hot, Medium and Cold clusters. Next to it a 12-step access ladder runs from field sales officer up to CMO; hover a role to see what it can see. The client stays unnamed, as on your resume.</p>
+        <p class="proves">Data engineering, scoring logic, role-based access at scale.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <g fill="#0d1117" stroke="#2a3443">
+            <rect x="16" y="40" width="44" height="20"/><rect x="76" y="40" width="44" height="20"/><rect x="136" y="40" width="44" height="20"/><rect x="196" y="40" width="44" height="20"/><rect x="256" y="40" width="48" height="20" stroke="#ffb224"/>
+          </g>
+          <g font-family="monospace" font-size="5" fill="#e7ebf0" text-anchor="middle"><text x="38" y="52">S3</text><text x="98" y="52">PREFECT</text><text x="158" y="52">LLM CHECK</text><text x="218" y="52">QDRANT</text><text x="280" y="52" fill="#ffb224">WIN 64%</text></g>
+          <g stroke="#ffb224" stroke-width=".6"><path d="M60 50h16M120 50h16M180 50h16M240 50h16"/></g>
+          <g fill="none" stroke="#8fd8ff" stroke-width=".5" opacity=".7"><path d="M90 120L140 100L200 118L160 150Z M140 100L160 150"/></g>
+          <g fill="#121924" stroke="#8fd8ff" stroke-width=".7"><circle cx="90" cy="120" r="8"/><circle cx="140" cy="100" r="8"/><circle cx="200" cy="118" r="8"/><circle cx="160" cy="150" r="8"/></g>
+          <g font-family="monospace" font-size="4" fill="#e7ebf0" text-anchor="middle"><text x="90" y="122">PM</text><text x="140" y="102">LEAD</text><text x="200" y="120">QA</text><text x="160" y="152">COACH</text></g>
+          <text x="16" y="168" fill="#6b7686" font-family="monospace" font-size="5">TENDER PIPELINE · AI FACTORY (6+ AGENTS)</text>
+        </svg></div>
+        <div class="tag hud"><b>05 · AI Systems</b><span>animated graphs</span></div>
+        <p>The tender pipeline runs as a living flow: a document drops from S3, gets checked against the eligibility list (Yes / No / Missing), and is matched against past bids to produce a win probability and price. Below it the AI Factory's agents pass messages, and the Coach agent visibly rewrites a rule after a failed review.</p>
+        <p class="proves">Agentic AI, RAG, orchestration, LLM integration.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <g fill="none" stroke="#2a3443"><rect x="16" y="20" width="140" height="90"/><rect x="166" y="20" width="138" height="42"/><rect x="166" y="68" width="138" height="42"/></g>
+          <g font-family="monospace" font-size="4.5" fill="#6b7686"><text x="24" y="32">RBAC · LINK BELL</text><text x="174" y="32">MONITORS · UPTIME</text><text x="174" y="80">REPO EVALUATOR</text></g>
+          <g>
+            <rect x="60" y="40" width="10" height="8" fill="#ffb224"/><rect x="76" y="40" width="10" height="8" fill="#ffb224"/><rect x="92" y="40" width="10" height="8" fill="none" stroke="#6b7686"/><rect x="108" y="40" width="10" height="8" fill="none" stroke="#6b7686"/>
+            <rect x="60" y="54" width="10" height="8" fill="#ffb224"/><rect x="76" y="54" width="10" height="8" fill="none" stroke="#6b7686"/><rect x="92" y="54" width="10" height="8" fill="none" stroke="#6b7686"/><rect x="108" y="54" width="10" height="8" fill="#ffb224"/>
+            <rect x="60" y="68" width="10" height="8" fill="#ffb224"/><rect x="76" y="68" width="10" height="8" fill="#ffb224"/><rect x="92" y="68" width="10" height="8" fill="#ffb224"/><rect x="108" y="68" width="10" height="8" fill="#ffb224"/>
+          </g>
+          <path d="M174 50l10-4 8 2 10-6 10 3 10-1 10 4 10-3 10 2 12-3" stroke="#8fd8ff" fill="none" stroke-width=".7"/>
+          <g fill="#121924" stroke="#2a3443"><rect x="16" y="122" width="66" height="44"/><rect x="88" y="122" width="66" height="44"/><rect x="160" y="122" width="66" height="44"/><rect x="232" y="122" width="72" height="44"/></g>
+          <g font-family="monospace" font-size="4.5" fill="#6b7686"><text x="20" y="162">BRANDTABLE</text><text x="92" y="162">DEENE</text><text x="164" y="162">BHERU BAKSH</text><text x="236" y="162">TECHVANTA</text></g>
+        </svg></div>
+        <div class="tag hud"><b>06 · More builds</b><span>interactive grid</span></div>
+        <p>A tight grid: a working RBAC matrix from Link Bell (toggle View / Edit / Delete / Export and watch the audit log write a row), an uptime and SSL ticker for Monitors, the Incident platform and Repo Evaluator. Under that, a strip of your client sites with real screenshots that open live previews on hover.</p>
+        <p class="proves">Range: fintech, SaaS tooling, client sites that went live.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <path d="M16 96H304" stroke="#2a3443"/><path d="M16 96H240" stroke="#ffb224"/>
+          <g fill="#07090c" stroke="#ffb224"><circle cx="40" cy="96" r="4"/><circle cx="120" cy="96" r="4"/><circle cx="190" cy="96" r="4"/><circle cx="240" cy="96" r="5" fill="#ffb224"/></g>
+          <g font-family="monospace" font-size="5" fill="#6b7686" text-anchor="middle"><text x="40" y="84">2022</text><text x="120" y="84">2024</text><text x="190" y="84">2025</text><text x="240" y="84" fill="#ffb224">NOW</text></g>
+          <g font-family="sans-serif" font-size="6.5" fill="#e7ebf0" text-anchor="middle"><text x="40" y="112">NCERT</text><text x="120" y="112">DRDO</text><text x="190" y="112">CDAC</text><text x="240" y="112">Cloudzent</text></g>
+          <path d="M98 140q22-30 44 0" stroke="#8fd8ff" fill="none" stroke-dasharray="2 2"/><circle cx="120" cy="125" r="2" fill="#8fd8ff"/>
+          <text x="120" y="156" fill="#6b7686" font-family="monospace" font-size="5" text-anchor="middle">LINK BUDGET 45 → 3 MIN</text>
+        </svg></div>
+        <div class="tag hud"><b>07 · Signal path</b><span>experience</span></div>
+        <p>Your experience as one signal line that lights up as you scroll: NCERT (2022), DRDO (2024, with a small satellite link animation for the 45 to 3 minute speed-up), CDAC (2025), Cloudzent (now).</p>
+        <p class="proves">Track record with real numbers.</p>
+      </div>
+
+      <div class="frame">
+        <div class="screen"><svg viewBox="0 0 320 180" aria-hidden="true">
+          <g stroke="#1c2430" stroke-width=".6"><path d="M0 150h320M160 140L20 180M160 140L300 180"/></g>
+          <g fill="#0d1117" stroke="#ffb224" stroke-width=".6" opacity=".6"><rect x="152" y="104" width="16" height="10"/><rect x="138" y="120" width="14" height="9"/><rect x="168" y="120" width="14" height="9"/></g>
+          <text x="160" y="58" fill="#e7ebf0" font-family="sans-serif" font-weight="800" font-size="20" text-anchor="middle">Let's build it.</text>
+          <text x="160" y="76" fill="#ffb224" font-family="monospace" font-size="6" text-anchor="middle">EMAIL · GITHUB · LINKEDIN · RESUME.PDF</text>
+          <text x="16" y="172" fill="#6b7686" font-family="monospace" font-size="5">IST 20:41 · ALL SYSTEMS NOMINAL</text>
+        </svg></div>
+        <div class="tag hud"><b>08 · Contact</b><span>camera returns</span></div>
+        <p>The camera rises back into the hall where the trip started, and the Core dims. One big line, copyable email, GitHub, LinkedIn and a resume download.</p>
+        <p class="proves">A clean ending that ties the loop together.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section>
+    <div class="hud">Look and feel</div>
+    <h2>Dark like a machine room, one warm signal color</h2>
+    <p class="lede">The neutrals are blue-black, like an unlit server hall. The accent is a sodium amber, the color of warning lamps and of the Bitcoin anchor your ledger writes to. It runs through the whole site and nothing else competes with it. Pick an accent below to preview it here.</p>
+    <div class="swatches">
+      <div class="sw"><i style="background:#07090c"></i><span class="hud">Void #07090C</span></div>
+      <div class="sw"><i style="background:#0d1117"></i><span class="hud">Hull #0D1117</span></div>
+      <div class="sw"><i style="background:#1c2430"></i><span class="hud">Line #1C2430</span></div>
+      <div class="sw"><i style="background:#e7ebf0"></i><span class="hud">Text #E7EBF0</span></div>
+      <div class="sw"><i id="accentSw" style="background:#ffb224"></i><span class="hud" id="accentName">Accent #FFB224</span></div>
+    </div>
+    <div class="choices" role="group" aria-label="Accent color">
+      <button class="choice" aria-pressed="true" data-c="#ffb224" data-n="Sodium amber">Sodium amber (my pick)</button>
+      <button class="choice" aria-pressed="false" data-c="#8fd8ff" data-n="Ice">Ice blue</button>
+      <button class="choice" aria-pressed="false" data-c="#ff4b3e" data-n="Signal red">Signal red</button>
+      <button class="choice" aria-pressed="false" data-c="#e7ebf0" data-n="Mono">No accent, pure mono</button>
+    </div>
+    <div class="specimen">
+      <div class="flex">SPARSH PRAJAPATI</div>
+      <div class="typerow">
+        <div><div class="hud">Display · Archivo variable</div><p style="margin:6px 0 0;color:#c4cbd5">Its width axis runs from 62 to 125, and the site animates it: headlines stretch as the camera speeds up and compress when it stops. That type motion becomes our signature.</p></div>
+        <div><div class="hud">Body · Geist</div><p style="margin:6px 0 0;color:#c4cbd5">A clean engineering sans for paragraphs and UI. Readable at small sizes and on phones.</p></div>
+        <div><div class="hud">HUD only · Geist Mono</div><p style="margin:6px 0 0;color:#c4cbd5">Small uppercase mono, used only for the instrument layer: coordinates, clocks, labels.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="hud">Motion rules</div>
+    <h2>How things move</h2>
+    <div class="cols">
+      <ul class="clean">
+        <li><b>One camera, one path.</b> All 3D is a single scene. Scroll scrubs the camera along a spline; nothing hard-cuts.</li>
+        <li><b>Easing.</b> Fast out, slow settle (expo-out, about 0.9 to 1.4 s) for reveals. Drag uses inertia with damping so it feels physical.</li>
+        <li><b>Type.</b> Headlines reveal line by line with SplitText masks, and width animates with speed.</li>
+      </ul>
+      <ul class="clean">
+        <li><b>Meaningful particles only.</b> Points are data (rows, requests, hashes), never decoration.</li>
+        <li><b>Reduced motion.</b> The camera jumps between still framings and demos stay usable.</li>
+        <li><b>Budget.</b> 60 fps on a laptop with integrated graphics. Phones get fewer points, baked lighting and the same layout.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="hud">Build and assets</div>
+    <h2>Stack, and where every asset comes from</h2>
+    <div class="cols" style="margin-bottom:28px">
+      <ul class="clean">
+        <li><b>Next.js + TypeScript</b>, static export, deployable to Vercel.</li>
+        <li><b>React Three Fiber + three.js WebGPU/TSL</b>, with automatic WebGL2 fallback.</li>
+        <li><b>GSAP + ScrollTrigger + SplitText</b> for scroll and type. All GSAP plugins are free now.</li>
+        <li><b>Lenis</b> smooth scroll, <b>Tailwind</b> for the editorial sections.</li>
+        <li><b>Context7</b> for current three.js, R3F and GSAP docs while building.</li>
+      </ul>
+      <ul class="clean">
+        <li><b>Real SHA-256</b> through the browser's WebCrypto in the ledger demo: real hashes, not fakes.</li>
+        <li><b>Keyboard</b> access for every interaction, and a text layer that reads fine without WebGL.</li>
+        <li><b>Performance</b> checked every round: frame time, load size, Lighthouse.</li>
+        <li><b>Contact details</b>: email, GitHub and LinkedIn only; your phone number stays off the site.</li>
+      </ul>
+    </div>
+    <div class="scroller">
+      <table>
+        <thead><tr><th>Asset</th><th>Source found</th><th>License</th><th>Fallback</th></tr></thead>
+        <tbody>
+          <tr><td>Reflections and lighting (HDRI)</td><td>Poly Haven / OpenHDRI dark industrial interiors</td><td>CC0</td><td>Code-made gradient environment</td></tr>
+          <tr><td>Perforated metal floor, concrete walls</td><td>ambientCG and ShareTextures PBR sets</td><td>CC0</td><td>Procedural TSL pattern</td></tr>
+          <tr><td>Shaded materials (matcaps)</td><td>nidorx/matcaps library</td><td>Per file, check each</td><td>Baked in Blender from our own scene</td></tr>
+          <tr><td>Server racks, cables, props</td><td>Poly Haven, Quaternius, Kenney, Sketchfab CC0</td><td>CC0 (Sketchfab only CC0 ones)</td><td>Modeled in code with instancing</td></tr>
+          <tr><td>HUD details</td><td>Kenney Sci-Fi UI pack, OpenGameArt HUD kit</td><td>CC0</td><td>SVG drawn by hand</td></tr>
+          <tr><td>Fonts</td><td>Archivo, Geist, Geist Mono</td><td>SIL Open Font License</td><td>None needed</td></tr>
+          <tr><td>Project visuals</td><td>Screenshots of your live sites (linkbell.co, monitors, brandtable.co and others)</td><td>Your own work</td><td>Recreated UI panels</td></tr>
+          <tr><td>The Core, data points, hash blocks</td><td>Made in code: it is your data, so it should be ours</td><td>Ours</td><td>None</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="hud">How the 18 hours run</div>
+    <h2>The cook loop, after you approve</h2>
+    <div class="cols">
+      <ul class="clean">
+        <li><b>Round 0:</b> scaffold, a fixed camera for every frame above, and a still renderer. You get the first stills.</li>
+        <li><b>Hall and Core first.</b> I make the opening exceptional before moving down the page.</li>
+        <li><b>Each round:</b> fix the weakest frame, render stills, put them next to the references, and have fresh reviewers with no context score them.</li>
+      </ul>
+      <ul class="clean">
+        <li><b>The bar:</b> 9/10 on composition, light, color, materials, detail and motion. The references sit at about 8.5.</li>
+        <li><b>You get stills after every round</b> and your feedback beats the reviewers'. I keep working while you sleep.</li>
+        <li><b>Nothing deploys</b> until you say so. Work goes to the <span class="hud">claude/stoic-davinci-cvovrj</span> branch.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="ask">
+      <div class="hud on">Needed from you before I build</div>
+      <h2 style="margin-top:8px">Approve, or tell me what to change</h2>
+      <ol>
+        <li><b>The concept:</b> hall, Core, dive and case studies. Approve, or change any frame.</li>
+        <li><b>Accent:</b> sodium amber (my pick), ice blue, signal red, or pure mono.</li>
+        <li><b>A photo of you:</b> yes or no. My default is no photo, which keeps it about the work.</li>
+        <li><b>Project visuals:</b> may I screenshot your live sites (linkbell.co, monitors.cloudzent.com, the client sites)? Are there screenshots of PrivacySuraksha, the CRM or the tender pipeline you're allowed to show? If not, I build realistic look-alike panels without client data.</li>
+        <li><b>Your links:</b> confirm the GitHub (prajapatisparsh) and LinkedIn (sparsh-prajapati) handles. Is there an X account?</li>
+      </ol>
+    </div>
+    <p class="hud foot">Sources: bricelab.dev, aegis-experiment.vercel.app, launch.joinautopilot.com, Codrops (Nov 2026), Awwwards annual awards 2025, dappasol.com three.js survey 2026, Reddit portfolio review write-ups.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var clock=document.getElementById('clock');
+  function tick(){try{clock.textContent='IST '+new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata'});}catch(e){clock.textContent='IST';}}
+  tick();setInterval(tick,1000);
+  var btns=document.querySelectorAll('.choice');
+  btns.forEach(function(b){b.addEventListener('click',function(){
+    btns.forEach(function(x){x.setAttribute('aria-pressed','false')});
+    b.setAttribute('aria-pressed','true');
+    document.documentElement.style.setProperty('--pick',b.dataset.c);
+    document.getElementById('accentSw').style.background=b.dataset.c;
+    document.getElementById('accentName').textContent=b.dataset.n+' '+b.dataset.c.toUpperCase();
+  });});
+})();
+</script>
