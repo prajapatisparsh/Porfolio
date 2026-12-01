@@ -22,7 +22,7 @@ const vert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = 
 function Card({ pos, scale, amount, seed, still }: { pos: [number, number, number]; scale: [number, number]; amount: number; seed: number; still: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 5 }, uColor: { value: new THREE.Color("#7f9cc4") }, uAmount: { value: amount }, uSeed: { value: seed } },
+    uniforms: { uTime: { value: 5 }, uColor: { value: new THREE.Color("#8796aa") }, uAmount: { value: amount }, uSeed: { value: seed } },
   }), [amount, seed]);
   useFrame(({ camera }, dt) => { if (!still) mat.uniforms.uTime.value += dt; });
   return (
@@ -35,9 +35,12 @@ function Card({ pos, scale, amount, seed, still }: { pos: [number, number, numbe
 export function Haze({ still = false }: { still?: boolean }) {
   return (
     <group>
-      <Card pos={[0, 2.6, -1.2]} scale={[9, 6]} amount={0.3} seed={1.3} still={still} />
-      <Card pos={[-0.6, 2.0, -0.8]} scale={[6, 3.2]} amount={0.12} seed={7.1} still={still} />
+      <Card pos={[0, 2.8, -1.4]} scale={[6, 6]} amount={0.22} seed={1.3} still={still} />
+      
       <Card pos={[0.8, 3.6, -2.2]} scale={[8, 5]} amount={0.32} seed={3.7} still={still} />
+      <Card pos={[0, 4.6, -1.0]} scale={[12, 3.5]} amount={0.22} seed={9.2} still={still} />
+      <Card pos={[-4.5, 2.5, -3.5]} scale={[7, 5]} amount={0.07} seed={5.5} still={still} />
+      <Card pos={[4.5, 2.5, -3.5]} scale={[7, 5]} amount={0.07} seed={2.2} still={still} />
     </group>
   );
 }

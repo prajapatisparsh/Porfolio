@@ -49,10 +49,10 @@ function buildMaps(wet: HTMLImageElement) {
     const len = Math.hypot(nx, ny, nz);
     iNor.data[o] = (nx / len * 0.5 + 0.5) * 255; iNor.data[o + 1] = (ny / len * 0.5 + 0.5) * 255; iNor.data[o + 2] = (nz / len * 0.5 + 0.5) * 255; iNor.data[o + 3] = 255;
     const w = wetData[o] / 255;
-    const base = 0.16 + w * 0.05;
+    const base = 0.13 + w * 0.05;
     const v = base * (0.18 + 0.82 * h) * 255;
     iCol.data[o] = v * 0.86; iCol.data[o + 1] = v * 0.93; iCol.data[o + 2] = v * 1.08; iCol.data[o + 3] = 255;
-    const rough = THREE.MathUtils.lerp(0.95, 0.08 + Math.pow(w, 1.6) * 0.55, h);
+    const rough = THREE.MathUtils.lerp(0.95, 0.04 + Math.pow(w, 2.2) * 0.6, h);
     iRou.data[o] = iRou.data[o + 1] = iRou.data[o + 2] = rough * 255; iRou.data[o + 3] = 255;
   }
   cCol.getContext("2d")!.putImageData(iCol, 0, 0); cNor.getContext("2d")!.putImageData(iNor, 0, 0); cRou.getContext("2d")!.putImageData(iRou, 0, 0);
@@ -73,7 +73,7 @@ const shader = {
     tColor: { value: null }, tRough: { value: null }, tNormal: { value: null },
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
     uPool: { value: new THREE.Color("#a9c3e6") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
-    uStrength: { value: 1.0 }, uStreak: { value: 0.022 }, uRadius: { value: 10 },
+    uStrength: { value: 1.0 }, uStreak: { value: 0.008 }, uRadius: { value: 10 },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -89,7 +89,7 @@ const shader = {
       float rough = texture2D(tRough, uv).r;
       vec3 albedo = texture2D(tColor, uv).rgb;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.012;
-      float lod = rough * 0.7;
+      float lod = rough * 0.35;
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
@@ -99,7 +99,7 @@ const shader = {
       float fres = 0.06 + 0.94 * pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
       float wet = clamp(1.0 - rough * 1.1, 0.0, 1.0);
       float d = length(vWorld.xz - uPoolCenter);
-      vec3 light = uAmbient * 0.14 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.55;
+      vec3 light = uAmbient * 0.1 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.55;
       vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.25 + 0.75 * wet) * uStrength;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>

@@ -43,20 +43,31 @@ function ribGeometry(theta: number, inset: number, w: number, d: number) {
 }
 
 export function HallShell() {
-  const [col, nor, rou] = useTexture(["/tex/concrete_color.jpg", "/tex/concrete_normal.jpg", "/tex/concrete_rough.jpg"]);
+  const [col, nor, rou, wcol, wnor] = useTexture(["/tex/concrete_color.jpg", "/tex/concrete_normal.jpg", "/tex/concrete_rough.jpg", "/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
   useMemo(() => {
     for (const t of [col, nor, rou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 1.6); t.anisotropy = 8; }
     col.colorSpace = THREE.SRGBColorSpace; nor.colorSpace = THREE.NoColorSpace;
-  }, [col, nor, rou]);
+    for (const t of [wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, 1.5); t.anisotropy = 8; }
+    wcol.colorSpace = THREE.SRGBColorSpace; wnor.colorSpace = THREE.NoColorSpace;
+  }, [col, nor, rou, wcol, wnor]);
   const wallGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(0, 2), 128), []);
   const domeGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(1), 128), []);
-  const ribs = useMemo(() => Array.from({ length: 12 }, (_, i) => ribGeometry((i / 12) * Math.PI * 2 + Math.PI / 12, 0.02, 0.13, 0.2)), []);
-  const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: "#5b6672", metalness: 0.9, roughness: 0.22, envMapIntensity: 2.2 }), []);
+  const ribs = useMemo(() => Array.from({ length: 12 }, (_, i) => ribGeometry((i / 12) * Math.PI * 2 + Math.PI / 12, 0.02, 0.2, 0.32)), []);
+  const steel = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({ color: "#4f5964", metalness: 0.95, roughness: 0.24, envMapIntensity: 1.25 });
+    // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target
+    m.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        float rimF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 4.0);
+        totalEmissiveRadiance += vec3(0.55, 0.66, 0.8) * rimF * 0.32;`);
+    };
+    return m;
+  }, []);
   const concrete = useMemo(() => new THREE.MeshStandardMaterial({
-    map: col, normalMap: nor, roughnessMap: rou, color: "#7a838d", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.7, emissiveMap: col, emissive: new THREE.Color("#141a21"),
-    normalScale: new THREE.Vector2(2.2, 2.2),
-  }), [col, nor, rou]);
-  const dome = useMemo(() => new THREE.MeshStandardMaterial({ map: col, normalMap: nor, color: "#2c333b", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.4 }), [col, nor]);
+    map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.6, emissiveMap: wcol, emissive: new THREE.Color("#1b1f25"),
+    normalScale: new THREE.Vector2(1.6, 1.6),
+  }), [wcol, wnor, rou]);
+  const dome = useMemo(() => new THREE.MeshStandardMaterial({ map: col, normalMap: nor, color: "#20262d", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.25 }), [col, nor]);
   return (
     <group>
       <mesh geometry={wallGeo} material={concrete} receiveShadow />
@@ -65,6 +76,10 @@ export function HallShell() {
       <mesh position={[0, HALL.top + 0.08, 0]}>
         <cylinderGeometry args={[HALL.oculus + 0.05, HALL.oculus + 0.05, 0.22, 96, 1, true]} />
         <meshStandardMaterial color="#58616b" roughness={0.95} side={THREE.BackSide} />
+      </mesh>
+      <mesh position={[0, HALL.top - 0.03, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[HALL.oculus + 0.04, HALL.oculus + 0.42, 96]} />
+        <meshStandardMaterial color="#4b545e" roughness={0.9} side={THREE.DoubleSide} map={col} />
       </mesh>
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
       {[HALL.wallHeight + 0.02, HALL.wallHeight + 0.75].map((y, i) => {
@@ -83,7 +98,7 @@ export function HallShell() {
       </mesh>
       <mesh position={[0, HALL.top + 0.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <circleGeometry args={[HALL.oculus, 64]} />
-        <meshBasicMaterial color={new THREE.Color("#cfe4ff").multiplyScalar(4)} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={new THREE.Color("#b9d4f2").multiplyScalar(1.9)} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );

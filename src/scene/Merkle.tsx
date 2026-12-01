@@ -18,11 +18,11 @@ export const TREE = {
   ],
 };
 
-function Bar({ from, to, t = 0.055, rough, normal }: { from: [number, number]; to: [number, number]; t?: number; rough: THREE.Texture; normal: THREE.Texture }) {
+function Bar({ from, to, t = 0.085, rough, normal }: { from: [number, number]; to: [number, number]; t?: number; rough: THREE.Texture; normal: THREE.Texture }) {
   const [x0, y0] = from, [x1, y1] = to;
   const w = Math.max(Math.abs(x1 - x0), t), h = Math.max(Math.abs(y1 - y0), t);
   const half = new THREE.Vector3(w / 2, h / 2, t / 2);
-  const mat = useMemo(() => makeEdgeMaterial({ half, edge: t * 0.42, glow: 0.45, roughnessMap: rough, normalMap: normal }), [w, h, t, rough, normal]);
+  const mat = useMemo(() => makeEdgeMaterial({ half, edge: t * 0.3, glow: 0.5, roughnessMap: rough, normalMap: normal }), [w, h, t, rough, normal]);
   return (
     <mesh position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={mat} castShadow>
       <boxGeometry args={[w, h, t]} />
@@ -31,13 +31,13 @@ function Bar({ from, to, t = 0.055, rough, normal }: { from: [number, number]; t
 }
 
 export function Merkle({ position = [0, 0, 0] as [number, number, number] }) {
-  const [rough, normal] = useTexture(["/tex/metal_rough.jpg", "/tex/metal_normal.jpg"]);
+  const [rough, normal] = useTexture(["/tex/brushed_rough.jpg", "/tex/brushed_normal.jpg"]);
   useMemo(() => {
-    for (const t of [rough, normal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.6, 0.6); }
+    for (const t of [rough, normal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); }
     normal.colorSpace = THREE.NoColorSpace;
   }, [rough, normal]);
   const mats = useMemo(
-    () => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.03, glow: 0.55, roughnessMap: rough, normalMap: normal })),
+    () => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.046, glow: 0.6, roughnessMap: rough, normalMap: normal })),
     [rough, normal]
   );
   const N = Object.fromEntries(TREE.nodes.map((n) => [n.id, n]));
@@ -54,7 +54,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number] }) {
   return (
     <group position={position} scale={0.86}>
       {TREE.nodes.map((n, i) => (
-        <RoundedBox key={n.id} args={[n.w, n.h, TREE.depth]} radius={0.028} smoothness={2} position={[n.x, n.y, 0]} material={mats[i]} castShadow receiveShadow />
+        <RoundedBox key={n.id} args={[n.w, n.h, TREE.depth]} radius={0.045} smoothness={1} position={[n.x, n.y, 0]} material={mats[i]} castShadow receiveShadow />
       ))}
       {bars.map((b, i) => <Bar key={i} {...b} rough={rough} normal={normal} />)}
     </group>

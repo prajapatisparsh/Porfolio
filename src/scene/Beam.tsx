@@ -20,9 +20,9 @@ float fbm(vec3 p){ float a=0.5, s=0.0; for(int i=0;i<4;i++){ s+=a*noise(p); p*=2
 void main(){
   vec3 V = normalize(cameraPosition - vWorld);
   float facing = abs(dot(normalize(vNormalW), V));
-  float core = pow(facing, 2.2);
+  float core = pow(facing, 1.6);
   float h = vH; // 0 at floor, 1 at oculus
-  float fall = smoothstep(0.0, 0.45, h) * (0.45 + 0.55*h*h);
+  float fall = smoothstep(0.0, 0.5, h) * (0.5 + 0.5*h) * (1.0 - 0.85*smoothstep(0.78, 1.0, h));
   float dust = fbm(vWorld*vec3(1.3,0.45,1.3) + vec3(0.0, -uTime*0.05, uTime*0.02));
   float grain = smoothstep(0.62, 0.9, noise(vWorld*9.0 + vec3(0.0,-uTime*0.25,0.0)));
   float a = core * fall * (0.55 + 0.75*dust) + core*grain*0.12*h;
@@ -32,14 +32,14 @@ void main(){
 export function Beam({ still = false }: { still?: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-    uniforms: { uTime: { value: 3.0 }, uColor: { value: new THREE.Color("#8eaad0") }, uIntensity: { value: 0.3 } },
+    uniforms: { uTime: { value: 3.0 }, uColor: { value: new THREE.Color("#8eaad0") }, uIntensity: { value: 0.22 } },
   }), []);
   useFrame((_, dt) => { if (!still) mat.uniforms.uTime.value += dt; });
   const h = HALL.top + 0.5;
   return (
     <group position={[0, 0, -0.4]}>
       <mesh position={[0, h / 2, 0]} material={mat}>
-        <cylinderGeometry args={[HALL.oculus * 0.98, HALL.oculus * 1.45, h, 64, 1, true]} />
+        <cylinderGeometry args={[HALL.oculus * 0.98, HALL.oculus * 1.8, h, 64, 1, true]} />
       </mesh>
 
     </group>

@@ -7,9 +7,9 @@ export function makeEdgeMaterial(opts: {
   roughnessMap?: THREE.Texture | null; normalMap?: THREE.Texture | null;
 }) {
   const m = new THREE.MeshStandardMaterial({
-    color: opts.base ?? "#454b53", roughness: 0.66, metalness: 0.35,
+    color: opts.base ?? "#5c6168", roughness: 1.0, metalness: 0.3,
     roughnessMap: opts.roughnessMap ?? null, normalMap: opts.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.35, 0.35), envMapIntensity: 1.1,
+    normalScale: new THREE.Vector2(0.5, 0.5), envMapIntensity: 0.7,
   });
   const uniforms = {
     uHalf: { value: opts.half.clone() },
@@ -36,7 +36,7 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.35,0.12,0.02), uHeat*(1.0-eM)*0.
       .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
 metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-roughnessFactor = mix(roughnessFactor, 0.28, eM);`)
+roughnessFactor = mix(roughnessFactor, 0.22, eM);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 totalEmissiveRadiance += uAmber * (uGlow * eM + uHeat * (0.9 + 1.6*eM));`);
   };
