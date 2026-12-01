@@ -229,3 +229,19 @@ Time: 00:40 to 01:25 UTC | elapsed 7.75h
 Changes: exhibit 2 Reconnect/Cut (pipes flow), exhibit 3 Try the export (plate flash + audit count), floor seam glow during exhibit switch; procedural molten crackle (texture reuse looked tiled); S03 camera closer; lit bar glow halved (junction flare); per-batch static server (`cook/scripts/render.sh`) after the dev server hit the 2h background cap.
 Interaction test (Playwright, live): switch, reconnect, export, tamper all work, no page errors. `scratchpad/ui2/x.jpg`.
 Critics: running (scene A/B + one UI jury critic).
+Round 11 critic medians: S01 76/64/66/59/54 · S02 60/62/64/49/50 · S03 66/60/66/53/51 · S04 64/62/65/49/53. Color dropped: critics read the grade as neutral grey vs the reference's cool steel blue (saturation matched, hue did not).
+UI jury (fresh, Awwwards rubric, 8.5 = SOTD): design 7.0, usability 6.0, creativity 8.0, content 7.0. Top items: hero text too small/low contrast over the scene, copy collides with reflections, dive captions illegible and the anchor ending weak, 3D-to-sections handoff looks like a generic dark template, inverted heading hierarchy, three different ambers, stock headlines, weak failed-proof feedback, loader sits low.
+
+## Round 12
+
+Time: 01:25 to 02:30 UTC | elapsed 8.8h
+Changes: cool steel-blue grade (beam, haze, fog, hemisphere, spot, pool, wall bounce); S02 camera closer; S04 camera down the row; molten glow smoother with fine scratch noise; hydration mismatch fixed (SyncDemo stamped initial log rows with Date); site content now server-rendered (static HTML has the sections) + skip link; hero: bottom scrim, record text clamp(28,3.1vw,46), panel 14px, 38px buttons, hash diff "expected vs computed" on failure, Undo is primary; dive captions on panels with amber rule; loader centered and label 13px #9ca3af; 3D amber unified toward #ffb224; README. Sections builder resumed with the UI jury's section items.
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 76 | 70 | 77 | 60 | 57 |
+| S02 | 57 | 64 | 72 | 48 | 51 |
+| S03 | 64 | 60 | 64 | 53 | 55 |
+| S04 | 54 | 59 | 73 | 50 | 47 |
+Raw A: 72/68/74/60/58, 58/60/66/40/52, 68/58/55/48/54, 52/56/68/42/48. Raw B: 80/72/80/60/55, 55/68/78/55/50, 60/62/72/58/55, 55/62/78/58/45.
+Measured color r12: S01 sat +0.092 bri -0.016; S02 sat +0.016 bri +0.012; S03 sat +0.031 bri +0.021; S04 sat +0.013 bri -0.006.
+Staged for r13: S02 camera between r11/r12 (oculus back in frame), S04 longer lens + 70 thinner fins on a visible plinth.
