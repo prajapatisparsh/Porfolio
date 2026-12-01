@@ -73,7 +73,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     const L = N[leaf] ?? N.l0;
     if (leafRef.current) {
       const s = THREE.MathUtils.smoothstep(k, 0, 0.3);
-      leafRef.current.position.set(L.x + 0.1 * s * Math.sign(L.x || -1), L.y - 0.3 * s, 0.25 * s);
+      leafRef.current.position.set(L.x + 0.1 * s * Math.sign(L.x || -1), L.y - 0.4 * s, 0.25 * s);
       leafRef.current.rotation.set(0, 0.35 * s, -0.32 * s * Math.sign(L.x || -1));
     }
     // light the path bottom-up, one level at a time
@@ -99,6 +99,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
         <RoundedBox key={n.id} ref={n.id === leaf ? leafRef : n.id === "root" ? root : undefined} args={[n.w, n.h, TREE.depth]} radius={0.045} smoothness={1}
           position={[n.x, n.y, 0]} material={nodeMats[i]} castShadow receiveShadow />
       ))}
+      {tampered && <pointLight position={[N[leaf]?.x ?? -3.4, 0.35, 0.6]} intensity={5} distance={3.2} decay={1.6} color="#ff8a1c" />}
       <RoundedBox ref={fork} args={[N.root.w, N.root.h, TREE.depth]} radius={0.045} smoothness={1} position={[N.root.x, N.root.y, 0]} material={forkMat} visible={false} />
       {bars.map((b, i) => {
         const t = 0.085, [x0, y0] = b.from, [x1, y1] = b.to;

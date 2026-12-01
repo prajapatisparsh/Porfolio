@@ -72,8 +72,8 @@ const shader = {
     color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
     tColor: { value: null }, tRough: { value: null }, tNormal: { value: null },
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
-    uPool: { value: new THREE.Color("#a9c3e6") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
-    uStrength: { value: 1.0 }, uStreak: { value: 0.008 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
+    uPool: { value: new THREE.Color("#b0bccb") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
+    uStrength: { value: 1.0 }, uStreak: { value: 0.03 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -89,15 +89,15 @@ const shader = {
       if (length(vWorld.xz) < uHole) discard;
       vec2 uv = vUv2 * uRepeat;
       vec3 nrm = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
-      float puddle = smoothstep(0.38, 0.72, n2(vWorld.xz*0.42) * 0.65 + n2(vWorld.xz*1.3) * 0.35);
+      float puddle = smoothstep(0.42, 0.62, n2(vWorld.xz*0.38) * 0.6 + n2(vWorld.xz*1.6) * 0.4);
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.012;
-      float lod = rough * 1.6;
+      float lod = rough * 3.2 + (1.0 - puddle) * 0.8;
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
-        refl += textureLod(tDiffuse, p + vec2(o * 0.004, o * uStreak * (0.25 + rough)), lod).rgb * w; ws += w; }
+        refl += textureLod(tDiffuse, p + vec2(o * 0.003, o * uStreak * (0.15 + rough * 1.4)), lod).rgb * w; ws += w; }
       refl /= ws;
       vec3 V = normalize(cameraPosition - vWorld);
       float fres = 0.06 + 0.94 * pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
@@ -105,7 +105,7 @@ const shader = {
       float d = length(vWorld.xz - uPoolCenter);
       vec3 light = uAmbient * 0.1 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.55;
       float fade = exp(-max(vWorld.z - uFadeZ, 0.0) * uFadeK);
-      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * uStrength * mix(0.35, 1.0, fade) * mix(0.04, 1.0, solid);
+      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * uStrength * mix(0.35, 1.0, fade) * mix(0.55, 1.0, solid);
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -118,7 +118,7 @@ export function Floor({ radius = 10, resolution = 1024, strength = 2.0, hole = 0
   const reflector = useMemo(() => {
     const m = buildMaps(wet.image as HTMLImageElement);
     const geo = new THREE.CircleGeometry(radius, 128);
-    const r = new Reflector(geo, { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 4 });
+    const r = new Reflector(geo, { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 0 });
     const rt = r.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     const u = (r.material as THREE.ShaderMaterial).uniforms;
     u.tColor.value = m.color; u.tRough.value = m.rough; u.tNormal.value = m.normal;

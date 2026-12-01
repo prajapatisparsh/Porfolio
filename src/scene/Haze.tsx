@@ -22,7 +22,7 @@ const vert = /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = 
 function Card({ pos, scale, amount, seed, still }: { pos: [number, number, number]; scale: [number, number]; amount: number; seed: number; still: boolean }) {
   const mat = useMemo(() => new THREE.ShaderMaterial({
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 5 }, uColor: { value: new THREE.Color("#7d97b8") }, uAmount: { value: amount }, uSeed: { value: seed } },
+    uniforms: { uTime: { value: 5 }, uColor: { value: new THREE.Color("#8d98a6") }, uAmount: { value: amount }, uSeed: { value: seed } },
   }), [amount, seed]);
   useFrame(({ camera }, dt) => { if (!still) mat.uniforms.uTime.value += dt; });
   return (

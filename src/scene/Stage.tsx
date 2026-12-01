@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
-import { EffectComposer, Bloom, Vignette, Noise, SMAA, BrightnessContrast } from "@react-three/postprocessing";
+import { EffectComposer, Bloom, Vignette, Noise, SMAA, BrightnessContrast, HueSaturation } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import { HallShell } from "./HallShell";
 import { Floor } from "./Floor";
@@ -47,8 +47,13 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     if (!drag.current) { yaw.current += vel.current; vel.current *= Math.pow(0.04, dt); idle.current += dt; if (!reduced && idle.current > 3) yaw.current += Math.sin(idle.current * 0.15) * 0.0006; }
     const base = SHOTS.S01, r = Math.hypot(base.pos[0], base.pos[2]);
     const c = camera as THREE.PerspectiveCamera;
+    // keep the horizontal field of view of the 16:9 target on any screen; portrait screens step back instead of going fisheye
+    const aspect = c.aspect || 16 / 9, hf = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(base.fov / 2)) * (16 / 9));
+    const fov = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(hf / 2) / aspect));
+    const wantFov = Math.min(fov, 72); const back = fov > 72 ? Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(36)) : 1;
+    if (Math.abs(c.fov - wantFov) > 0.01) { c.fov = wantFov; c.updateProjectionMatrix(); }
     const d = hall.get().dive;
-    const pa = new THREE.Vector3(Math.sin(yaw.current) * r, base.pos[1], Math.cos(yaw.current) * r), ta = new THREE.Vector3(0, base.target[1], 0);
+    const rr = Math.min(r * back, 9.2); const pa = new THREE.Vector3(Math.sin(yaw.current) * rr, base.pos[1], Math.cos(yaw.current) * rr), ta = new THREE.Vector3(0, base.target[1], 0);
     const a = THREE.MathUtils.smoothstep(d, 0.05, 0.38), b = THREE.MathUtils.smoothstep(d, 0.38, 1);
     const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);
     const pc = new THREE.Vector3(0, -SHAFT.depth + 4.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
@@ -82,10 +87,9 @@ function Lights() {
     <>
       <primitive object={target} />
       <spotLight ref={spot} position={[0, 7.8, -0.6]} target={target} angle={0.36} penumbra={1} intensity={90} distance={22} decay={1.6}
-        color="#bcd3f2" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
+        color="#c6d0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
       <pointLight position={[0, 6.5, -6]} intensity={14} distance={16} decay={1.5} color="#6d88ad" />
       <hemisphereLight args={["#555b63", "#0e1115", 1.25]} />
-      <pointLight position={[0, 1.2, -1.2]} intensity={6} distance={9} decay={1.2} color="#b8c8de" />
       <directionalLight position={[0.5, 2.2, 9]} intensity={0.55} color="#c9d3df" />
       <pointLight position={[-6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
       <pointLight position={[6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
@@ -104,8 +108,8 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       frameloop={active ? "always" : "never"}
       style={{ position: "absolute", inset: 0 }}
     >
-      <color attach="background" args={["#05070a"]} />
-      <fogExp2 attach="fog" args={["#16191e", 0.022]} />
+      <color attach="background" args={["#0b0c0e"]} />
+      <fogExp2 attach="fog" args={["#1b2129", 0.026]} />
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>
@@ -121,9 +125,10 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       <EffectComposer multisampling={0}>
         <SMAA />
         <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.15} intensity={0.55} radius={0.6} />
-        <BrightnessContrast brightness={-0.015} contrast={0.08} />
+        <BrightnessContrast brightness={0.03} contrast={0.05} />
+        <HueSaturation saturation={-0.08} />
         <Noise opacity={0.035} blendFunction={BlendFunction.OVERLAY} />
-        <Vignette offset={0.22} darkness={0.85} />
+        <Vignette offset={0.25} darkness={0.66} />
       </EffectComposer>
     </Canvas>
   );

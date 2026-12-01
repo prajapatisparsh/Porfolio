@@ -38,7 +38,13 @@ metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-totalEmissiveRadiance += uAmber * (uGlow * eM + uHeat * (0.9 + 1.6*eM));`);
+#ifdef USE_ROUGHNESSMAP
+  float crack = texture2D(roughnessMap, vRoughnessMapUv * 2.3).g;
+#else
+  float crack = 0.5;
+#endif
+float molten = smoothstep(0.35, 0.75, crack);
+totalEmissiveRadiance += uAmber * (uGlow * eM + uHeat * (0.25 + 1.1 * molten + 2.2 * eM));`);
   };
   return m;
 }

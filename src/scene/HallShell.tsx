@@ -17,7 +17,7 @@ function profile(steps = 40, stopAt = 0) {
 
 // Sweep a rectangular section (w along tangent-normal plane) along a curve in the r-y plane at angle theta.
 function ribGeometry(theta: number, inset: number, w: number, d: number) {
-  const prof = profile(48, 0.6);
+  const prof = profile(48, 2.1);
   const pos: number[] = [], idx: number[] = [];
   const dir = new THREE.Vector3(Math.cos(theta), 0, Math.sin(theta));
   const side = new THREE.Vector3(-Math.sin(theta), 0, Math.cos(theta));
@@ -52,7 +52,7 @@ export function HallShell() {
   }, [col, nor, rou, wcol, wnor]);
   const wallGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(0, 2), 128), []);
   const domeGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(1), 128), []);
-  const ribs = useMemo(() => Array.from({ length: 12 }, (_, i) => ribGeometry((i / 12) * Math.PI * 2 + Math.PI / 12, 0.02, 0.2, 0.32)), []);
+  const ribs = useMemo(() => Array.from({ length: 12 }, (_, i) => ribGeometry((i / 12) * Math.PI * 2 + Math.PI / 12, 0.02, 0.26, 0.36)), []);
   const steel = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: "#4f5964", metalness: 0.95, roughness: 0.3, envMapIntensity: 1.0 });
     // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target
@@ -68,7 +68,7 @@ export function HallShell() {
     map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.6, emissiveMap: wcol, emissive: new THREE.Color("#1b1f25"),
     normalScale: new THREE.Vector2(1.6, 1.6),
   }), [wcol, wnor, rou]);
-  const dome = useMemo(() => new THREE.MeshStandardMaterial({ map: col, normalMap: nor, color: "#20262d", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.25 }), [col, nor]);
+  const dome = useMemo(() => new THREE.MeshStandardMaterial({ map: col, normalMap: nor, color: "#323a43", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.35 }), [col, nor]);
   return (
     <group>
       <mesh geometry={wallGeo} material={concrete} receiveShadow />
@@ -79,8 +79,8 @@ export function HallShell() {
         <meshStandardMaterial color="#4b545e" roughness={0.9} side={THREE.DoubleSide} map={col} />
       </mesh>
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
-      {[HALL.wallHeight + 0.02, HALL.wallHeight + 0.75].map((y, i) => {
-        const prof = profile(400); const p = prof.find((v) => v.y >= y) ?? prof[prof.length - 1];
+      {[HALL.wallHeight + 0.02, HALL.wallHeight + 0.75, -1].map((y, i) => {
+        const prof = profile(400); const p = y < 0 ? new THREE.Vector2(HALL.oculus + 2.1, prof.find((v) => v.x <= HALL.oculus + 2.1)?.y ?? HALL.top) : prof.find((v) => v.y >= y) ?? prof[prof.length - 1];
         return (
           <mesh key={i} position={[0, p.y, 0]} rotation={[Math.PI / 2, 0, 0]} material={steel}>
             <torusGeometry args={[p.x - 0.12, 0.07, 6, 160]} />
@@ -89,13 +89,14 @@ export function HallShell() {
       })}
       {/* oculus ring and sky */}
 
+      <pointLight position={[0, HALL.top - 0.6, 0]} intensity={5} distance={4.5} decay={1.4} color="#c3cdd9" />
       <mesh position={[0, HALL.top + 0.35, 0]}>
         <cylinderGeometry args={[HALL.oculus, HALL.oculus, 0.7, 64, 1, true]} />
-        <meshStandardMaterial color="#56606c" roughness={0.9} side={THREE.BackSide} emissive="#9fb7d6" emissiveIntensity={0.12} />
+        <meshStandardMaterial color="#56606c" roughness={0.9} side={THREE.BackSide} emissive="#9fb7d6" emissiveIntensity={0.3} />
       </mesh>
       <mesh position={[0, HALL.top + 0.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <circleGeometry args={[HALL.oculus, 64]} />
-        <meshBasicMaterial color={new THREE.Color("#b9d4f2").multiplyScalar(1.9)} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={new THREE.Color("#c8d4e2").multiplyScalar(1.9)} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
