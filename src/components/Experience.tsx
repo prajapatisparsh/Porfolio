@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Sections } from "@/components/sections/Sections";
 import { HallOverlay } from "@/components/HallOverlay";
 import { VignetteLayer } from "@/vignettes/VignetteLayer";
+import { DiveLabels } from "@/components/DiveLabels";
+import { hall, useHall } from "@/lib/store";
 import { VignettePreview } from "@/vignettes/Preview";
 
 const Stage = dynamic(() => import("@/scene/Stage").then((m) => m.Stage), { ssr: false });
@@ -14,11 +16,19 @@ export function Experience() {
   const [mode, setMode] = useState<Mode | null>(null);
   const [hero, setHero] = useState<HTMLElement | null>(null);
   const [active, setActive] = useState(true);
+  const [wrap, setWrap] = useState<HTMLElement | null>(null);
+  const dive = useHall((s) => s.dive);
   useEffect(() => {
-    if (!hero) return;
+    if (!wrap) return;
     const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { threshold: 0 });
-    io.observe(hero); return () => io.disconnect();
-  }, [hero]);
+    io.observe(wrap);
+    const onScroll = () => {
+      const r = wrap.getBoundingClientRect(), total = r.height - window.innerHeight;
+      hall.set({ dive: Math.min(1, Math.max(0, -r.top / Math.max(1, total))) });
+    };
+    onScroll(); window.addEventListener("scroll", onScroll, { passive: true }); window.addEventListener("resize", onScroll);
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+  }, [wrap]);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     if (q.get("shot")) setMode({ kind: "still", shot: q.get("shot")! });
@@ -32,10 +42,13 @@ export function Experience() {
   if (mode.kind === "vignettes") return <VignettePreview />;
   return (
     <>
-      <section ref={setHero} aria-label="The hall" style={{ position: "relative", height: "100svh", overflow: "hidden" }}>
-        <div style={{ position: "absolute", inset: 0 }}><Stage shotId="S01" active={active} dragEl={hero} /></div>
-        <HallOverlay />
-      </section>
+      <div ref={setWrap} style={{ position: "relative", height: "420svh" }}>
+        <section ref={setHero} aria-label="The hall" style={{ position: "sticky", top: 0, height: "100svh", overflow: "hidden" }}>
+          <div style={{ position: "absolute", inset: 0 }}><Stage shotId="S01" active={active} dragEl={hero} /></div>
+          <div style={{ opacity: Math.max(0, 1 - dive * 12), visibility: dive > 0.12 ? "hidden" : "visible" }}><HallOverlay /></div>
+          <DiveLabels />
+        </section>
+      </div>
       <Sections />
       <VignetteLayer />
     </>

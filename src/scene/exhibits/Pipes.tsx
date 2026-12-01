@@ -6,7 +6,7 @@ import { makeGlass } from "../glass";
 
 // Exhibit 2: a chunked SQL Server -> Postgres sync, as two glass pipes with a break between them.
 // Amber chunks travel along the left pipe and queue at the cut. When reconnected they flow through.
-const R = 0.29, LEN = 4.7, GAP = 0.3, Y = 1.05;
+const R = 0.3, LEN = 5.3, GAP = 0.3, Y = 1.0;
 
 function Stand({ x }: { x: number }) {
   const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: "#6a737d", metalness: 0.95, roughness: 0.28, envMapIntensity: 1.6 }), []);
@@ -54,7 +54,7 @@ export function Pipes({ connected = false, still = false }: { connected?: boolea
           <mesh key={i} material={chunk}><boxGeometry args={[S, S, S * 0.9]} /></mesh>
         ))}
       </group>
-      {[-4.0, -0.9, 0.9, 4.0].map((x) => <Stand key={x} x={x} />)}
+      {[-4.5, -1.0, 1.0, 4.5].map((x) => <Stand key={x} x={x} />)}
     </group>
   );
 }

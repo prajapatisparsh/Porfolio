@@ -51,11 +51,16 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     const pa = new THREE.Vector3(Math.sin(yaw.current) * r, base.pos[1], Math.cos(yaw.current) * r), ta = new THREE.Vector3(0, base.target[1], 0);
     const a = THREE.MathUtils.smoothstep(d, 0.05, 0.38), b = THREE.MathUtils.smoothstep(d, 0.38, 1);
     const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);
-    const pc = new THREE.Vector3(0, -SHAFT.depth + 2.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
+    const pc = new THREE.Vector3(0, -SHAFT.depth + 4.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
     const p = pa.lerp(pb, a).lerp(pc, b), t = ta.lerp(tb, a).lerp(tc, b);
     c.position.copy(p); c.lookAt(t);
   });
   return null;
+}
+
+function HazeLive({ still }: { still: boolean }) {
+  const dive = useHall((s) => s.dive);
+  return <group visible={still || dive < 0.2}><Haze still={still} /></group>;
 }
 
 function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
@@ -100,7 +105,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#05070a"]} />
-      <fogExp2 attach="fog" args={["#16191e", 0.03]} />
+      <fogExp2 attach="fog" args={["#16191e", 0.022]} />
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>
@@ -110,7 +115,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
         <ShaftLive still={still} shot={shot} />
         <Beam still={still} />
         <Exhibits still={still} forced={still ? { exhibit: shot.exhibit, tampered: shot.state === "tampered" } : undefined} />
-        <Haze still={still} />
+        {(still || true) && <HazeLive still={still} />}
         <ReadySignal />
       </Suspense>
       <EffectComposer multisampling={0}>

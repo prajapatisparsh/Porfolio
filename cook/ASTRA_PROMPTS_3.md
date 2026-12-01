@@ -19,3 +19,6 @@ U04 hero overlay on the hall (desktop) and U05 mobile triptych. Text as sent in 
 - 3D chat: loader dotted wireframe tree (R08a) + exhibit change mid-transition (R08b).
 - New chat: outside critic prompt for the side-by-side images.
 User feedback 19:15: "the text at bottom left in the desktop image is looking goofy as hell" -> replaced the slogan headline with the editable record sentence (hero = first demo).
+
+## Code prompts (20:20 UTC), new coding chats
+A Loader.tsx (dotted tree loader, progress API), B beamMaterial.ts (volumetric god rays), C seamMaterial.ts (exhibit switch floor seam). Integration targets: src/components/Loader.tsx, src/scene/beamMaterial.ts, src/scene/seamMaterial.ts.
