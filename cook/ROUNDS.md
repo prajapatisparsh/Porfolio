@@ -143,3 +143,41 @@ Decisions:
 - 19:30 Floor opens as an iris via shader discard instead of sliding lids (lids read as dark discs on the floor).
 - 19:35 Hero headline replaced by editable record sentence (user feedback 19:15).
 Astra deliveries 19:40: loader target (dotted wireframe tree, R08a), hero redo + failed state (U04b), exhibit-change transition frame (R08b, used only for the glowing floor seam idea).
+
+## Round 05
+
+Time: 19:55 to 20:55 UTC | elapsed 3.25h
+Focus: Astra critic gaps on S02/S04 framing + iris floor + dive wiring.
+Changes: iris floor opening via shader discard; S04 camera along the fin row; S02 bigger pipes; continuous tamper path; scroll-driven dive (420svh pinned hall) with per-ring layer captions; beam/haze fade during dive; aspect-aware live FOV; phone-free resume.pdf (PyMuPDF redaction, verified no digits or tel: link remain).
+Site capture: `cook/stills/r05site/sheet.jpg` (hero, iris, mid-dive, anchor, sections).
+
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 75 | 63 | 71 | 56 | 50 |
+| S02 | 52 | 58 | 61 | 44 | 43 |
+| S03 | 61 | 57 | 61 | 47 | 49 |
+| S04 | 67 | 59 | 69 | 53 | 51 |
+Raw A: S01 72/64/70/56/54 S02 48/55/52/38/44 S03 60/56/54/42/50 S04 68/58/66/48/52. Raw B: S01 78/62/72/55/45 S02 55/60/70/50/42 S03 62/58/68/52/48 S04 65/60/72/58/50.
+Weakest (both critics): floor reads mirror-sharp with perforations printed over the reflection.
+
+## Round 06
+
+Time: 20:55 to 21:45 UTC | elapsed 4.1h
+Focus: floor material (both critics, all shots).
+Changes: found that reflection mip levels never generated (multisampled render target) so roughness blur was a no-op; set multisample 0, blur now real; puddle mask; perforation mask softened (0.55 floor instead of 0.04); ribs end at a ring at r=3.1; lit oculus throat; molten heat texture; neutral black lift and vignette eased (S01 corners were HSV-saturated blue-black).
+Measured color (final r06): S01 sat +0.010 bri -0.015; S02 sat -0.081 bri +0.011; S03 sat -0.053 bri +0.023; S04 sat -0.095 bri +0.047.
+
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 76 | 62 | 70 | 57 | 52 |
+| S02 | 64 | 56 | 65 | 50 | 47 |
+| S03 | 70 | 56 | 58 | 48 | 47 |
+| S04 | 68 | 56 | 63 | 49 | 53 |
+Raw A: S01 72/55/62/58/52 S02 60/50/58/48/45 S03 68/52/50/45/48 S04 62/50/55/45/50. Raw B: S01 80/68/78/55/52 S02 68/62/72/52/48 S03 72/60/66/50/45 S04 74/62/70/52/55.
+Weakest: materials (floor wet/mirror vs dry grey; glass reads frosted) and ceiling reads as a flat spoked disc.
+
+## Round 07
+
+Time: 21:45 to 22:10 UTC | elapsed 4.5h
+Changes: vaulted dome (wall 3.3m, superellipse rise to 5.8m) so ribs read as arches; floor albedo darker, puddles larger, sharper in puddles; thicker blocks (depth 0.78, bevel 0.06); deeper orange molten heat; tamper path glow reduced (white flare at junction); glass edges less neon, thinner hot frame; credits page; OG image + favicon + metadata.
+Critics: running.
