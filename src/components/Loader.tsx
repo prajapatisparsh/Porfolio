@@ -36,7 +36,7 @@ export function Loader({ ready }: { ready: boolean }) {
       const dpr = Math.min(2, window.devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight;
       if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
       const g = c.getContext("2d")!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-      const s = Math.min(W * 0.95, H * 1.4) * 0.62, ox = W / 2, oy = H * 0.46 - s * 0.12;
+      const s = Math.min(W * 0.95, H * 1.4) * 0.62, ox = W / 2, oy = H * 0.42 - s * 0.14;
       // faint perforated floor
       for (let r = 0; r < 14; r++) for (let k = -30; k <= 30; k++) {
         const z = 1 + r * 0.22, x = ox + (k * 0.03 * s) / z, y = oy + s * 0.42 + (r * r * 0.9 + r * 6) * (s / 900);
@@ -60,7 +60,7 @@ export function Loader({ ready }: { ready: boolean }) {
   return (
     <div role="status" aria-live="polite" aria-label={`Loading the hall, ${pct} percent`} style={{ position: "fixed", inset: 0, zIndex: 50, background: "#07090c", transition: "opacity .7s ease", opacity: ready && pct >= 100 ? 0 : 1, pointerEvents: ready ? "none" : "auto" }}>
       <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-      <p style={{ position: "absolute", left: 0, right: 0, bottom: "18%", textAlign: "center", margin: 0, fontFamily: "var(--font-mono), monospace", fontSize: 12, color: "#6b7686" }}>Loading the ledger · {pct}%</p>
+      <p style={{ position: "absolute", left: 0, right: 0, bottom: "24%", textAlign: "center", margin: 0, fontFamily: "var(--font-mono), monospace", fontSize: 13, color: "#9ca3af" }}>Loading the ledger · {pct}%</p>
     </div>
   );
 }

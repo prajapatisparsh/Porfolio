@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { piiRows } from "@/content/site";
+import { StatusDot } from "./ui";
 
 // Verhoeff checksum, the scheme Aadhaar numbers use.
 const D = [
@@ -25,7 +26,13 @@ function verhoeffValid(num: string) {
   return c === 0;
 }
 const fmtAadhaar = (n: string) => n.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3");
-const inr = (n: number) => "₹" + n.toLocaleString("en-IN");
+// Indian digit grouping (12,40,000), written out so server and client render identically.
+const inr = (n: number) => {
+  const s = String(Math.round(n));
+  if (s.length <= 3) return "₹" + s;
+  const head = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");
+  return "₹" + head + "," + s.slice(-3);
+};
 
 const PAN_RE = /^[A-Z]{5}\d{4}[A-Z]$/;
 
@@ -99,7 +106,7 @@ export function PiiScan() {
   return (
     <div className="pii" role="group" aria-label="PII discovery demo">
       <div className="pii-head">
-        <p className="sx-meta">customers.csv · 4 rows</p>
+        <p className="sx-meta sx-panel-title"><StatusDot state={phase === "scanning" ? "live" : "idle"} />scanner / customers.csv · 4 rows</p>
         <div className="pii-actions">
           {phase === "done" && (
             <button type="button" className="sx-textbtn" onClick={reset}>

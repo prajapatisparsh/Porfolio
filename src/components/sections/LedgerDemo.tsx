@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ledgerRecords } from "@/content/site";
+import { StatusDot } from "./ui";
 
 const enc = new TextEncoder();
 async function sha256(s: string) {
@@ -50,6 +51,11 @@ export function LedgerDemo() {
 
   return (
     <div className="lg" role="group" aria-label="Tamper-evidence demo">
+      <p className="sx-panel-bar mono">
+        <StatusDot state={!now ? "idle" : match ? "idle" : "fail"} />
+        ledger / 2026-11-30 · 4 events
+      </p>
+      <div className="lg-inner">
       <div className="lg-tree" aria-hidden="true">
         <div className="lg-level lg-root">
           <span className="lg-node" data-bad={bad(now?.root, signed?.root)}>
@@ -103,6 +109,7 @@ export function LedgerDemo() {
               ? "Roots match. The ledger is intact."
               : "Roots differ. Record cs_0143 was changed after signing."}
       </p>
+      </div>
     </div>
   );
 }

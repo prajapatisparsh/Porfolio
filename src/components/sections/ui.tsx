@@ -28,7 +28,7 @@ export function Stats({ items, label }: { items: Stat[]; label: string }) {
   return (
     <dl className="sx-stats" aria-label={label} data-reveal>
       {items.map((s) => (
-        <div key={s.caption} className="sx-stat">
+        <div key={s.caption} className="sx-stat" data-text={s.count === undefined}>
           <dt className="sx-stat-cap">{s.caption}</dt>
           <dd className="sx-stat-val">
             {s.count !== undefined ? (
@@ -81,12 +81,18 @@ export function Switch({ checked, onChange, label, disabled }: { checked: boolea
 }
 
 /** Small window chrome used by the demos. */
-export function Window({ title, children, className = "", label }: { title: ReactNode; children: ReactNode; className?: string; label?: string }) {
+export function StatusDot({ state = "idle" }: { state?: "idle" | "live" | "fail" }) {
+  return <span className="sx-status" data-state={state} aria-hidden="true" />;
+}
+
+/** Instrument-panel chrome, matching the hall's overlay panel. */
+export function Window({ title, children, className = "", label, state, aside }: { title: ReactNode; children: ReactNode; className?: string; label?: string; state?: "idle" | "live" | "fail"; aside?: ReactNode }) {
   return (
     <div className={`sx-window ${className}`} role="group" aria-label={label}>
       <div className="sx-window-bar">
-        <span className="sx-dots" aria-hidden="true"><i /><i /><i /></span>
+        <StatusDot state={state} />
         <span className="sx-window-title">{title}</span>
+        {aside && <span className="sx-window-aside">{aside}</span>}
       </div>
       {children}
     </div>

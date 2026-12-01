@@ -33,14 +33,15 @@ export const trackers = [
 
 export const privacy = {
   kicker: "PrivacySuraksha",
-  headline: ["Privacy", "by design."],
+  headline: ["Consent you", "can prove."],
   lede:
     "A DPDP Act compliance platform for Indian businesses. I am its primary developer: the consent widget on the page, the scanners that find personal data, and the ledger that proves what happened.",
   stats: [
     { value: "11.8 KB", count: 11.8, decimals: 1, suffix: " KB", caption: "Consent widget" },
     { value: "22", count: 22, suffix: "", caption: "Indian languages" },
-    { value: "SHA-256 → Ed25519\n→ Bitcoin", caption: "Proof chain" },
+    { value: "1 ledger root", caption: "per day, signed" },
   ] satisfies Stat[],
+  proof: "SHA-256 → Ed25519 → Bitcoin",
   url: "https://privacysuraksha.com",
   widget:
     "One script tag on any site. It renders inside a Shadow DOM so the host page's CSS can't break it, emits Google Consent Mode v2 signals, and honours Global Privacy Control before the visitor clicks anything.",
@@ -91,7 +92,7 @@ export const crm = {
   lede:
     "Built for a publicly listed Indian steel manufacturer. Their sales history lived in SQL Server. I built the layer that syncs it into PostgreSQL, scores every lead, and gives each of 12 roles the view it needs.",
   stats: [
-    { value: "~37M", count: 37, prefix: "~", suffix: "M", caption: "rows synced" },
+    { value: "SQL Server → Postgres", caption: "chunked sync, resumable" },
     { value: "12 roles", count: 12, suffix: " roles", caption: "field officer to CMO" },
     { value: "LLM insights", caption: "with rule-based fallback" },
   ] satisfies Stat[],
@@ -132,7 +133,8 @@ export type WorkRow = {
   name: string;
   line: string;
   tech: string[];
-  year: string;
+  year?: string;
+  preview?: "stages" | "checklist" | "agents" | "score";
   href?: string;
   hrefLabel?: string;
   image?: string;
@@ -146,7 +148,6 @@ export const work: WorkRow[] = [
     name: "Link Bell",
     line: "Loan CRM with RBAC across 15+ modules and an audit log that masks PAN, Aadhaar and salary. Flags mass exports and after-hours access.",
     tech: ["Next.js 16", "Fastify", "PostgreSQL"],
-    year: "2025–26",
     href: "https://linkbell.co",
     hrefLabel: "linkbell.co",
     image: "/shots/linkbell.jpg",
@@ -157,9 +158,9 @@ export const work: WorkRow[] = [
     name: "Domain, SSL & Uptime Monitor",
     line: "Watches domains, certificates and uptime. RDAP lookup engine, scheduled alerts, JWT admin panel.",
     tech: ["Node", "BullMQ", "RDAP", "JWT"],
-    year: "2025–26",
     href: "https://monitors.cloudzent.com",
     hrefLabel: "monitors.cloudzent.com",
+    image: "/shots/monitors.jpg",
     vignette: "pulse",
   },
   {
@@ -167,14 +168,14 @@ export const work: WorkRow[] = [
     name: "Incident Reporting & Evidence",
     line: "Incident intake with evidence uploads through S3 presigned URLs, multi-stage review by role, and SSO.",
     tech: ["Next.js 16", "React 19", "Supabase", "S3"],
-    year: "2025–26",
+    preview: "stages",
   },
   {
     id: "tender",
     name: "AI Tender Bid Intelligence",
     line: "Reads a tender, answers its checklist Yes, No or Missing, matches it to past bids, and estimates win probability and price.",
     tech: ["Python", "Prefect", "FastAPI", "OpenAI", "Qdrant", "MariaDB", "S3", "Docker"],
-    year: "2025–26",
+    preview: "checklist",
     detail: "tender",
   },
   {
@@ -182,6 +183,7 @@ export const work: WorkRow[] = [
     name: "AI Factory",
     line: "Six agents run a software team: PM, Tech Lead, QA and more. A Coach agent rewrites their rules from evaluation feedback.",
     tech: ["Python", "Streamlit", "Groq", "Gemini"],
+    preview: "agents",
     year: "2026",
     href: "https://github.com/prajapatisparsh/AI-factory",
     hrefLabel: "GitHub",
@@ -193,6 +195,7 @@ export const work: WorkRow[] = [
     name: "GitHub Repo Evaluator",
     line: "Scores a repository on structure, activity and quality signals pulled from the GitHub API.",
     tech: ["Next.js", "Prisma", "TypeScript", "GitHub API"],
+    preview: "score",
     year: "2025",
     href: "https://github.com/prajapatisparsh/github-repo-evaluator",
     hrefLabel: "GitHub",

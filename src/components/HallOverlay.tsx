@@ -46,7 +46,12 @@ export function HallOverlay() {
           <textarea id="record-0" ref={area} rows={2} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)}
             aria-describedby="record-hash record-hint" />
           <p id="record-hash" className="record-hash">sha-256 {live ? short(live.leaves[0]) : "…"}</p>
-          <p id="record-hint" className="record-hint">{EXHIBITS[0].hint}</p>
+          {failed && live && signed ? (
+            <p className="record-diff" aria-live="polite">
+              <span>root expected {short(signed.root)}</span>
+              <span>root computed <b>{short(live.root)}</b></span>
+            </p>
+          ) : <p id="record-hint" className="record-hint">{EXHIBITS[0].hint}</p>}
         </div>
       ) : (
         <div className="record">
@@ -65,7 +70,7 @@ export function HallOverlay() {
         </p>
         {exhibit === 1 && <button className="btn" onClick={() => hall.set({ linked: !linked })}>{linked ? "Cut the link" : "Reconnect"}</button>}
         {exhibit === 2 && <button className="btn" onClick={() => hall.set({ exportAt: performance.now(), exports: exports + 1 })}>Try the export</button>}
-        {exhibit === 0 && failed && <button className="btn" onClick={() => setText(RECORDS[0])}>Undo</button>}
+        {exhibit === 0 && failed && <button className="btn btn-primary" onClick={() => setText(RECORDS[0])}>Undo the edit</button>}
         <div className="panel-nav">
           <button className="btn" onClick={() => go(-1)} aria-label="Previous exhibit">←</button>
           <span>{exhibit + 1} of 3 · {EXHIBITS[exhibit].name}</span>

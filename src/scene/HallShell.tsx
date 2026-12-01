@@ -65,7 +65,7 @@ export function HallShell() {
     return m;
   }, []);
   const concrete = useMemo(() => new THREE.MeshStandardMaterial({
-    map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.6, emissiveMap: wcol, emissive: new THREE.Color("#1b1f25"),
+    map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.6, emissiveMap: wcol, emissive: new THREE.Color("#182230"),
     normalScale: new THREE.Vector2(1.6, 1.6),
   }), [wcol, wnor, rou]);
   const dome = useMemo(() => new THREE.MeshStandardMaterial({ map: col, normalMap: nor, color: "#323a43", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.35 }), [col, nor]);

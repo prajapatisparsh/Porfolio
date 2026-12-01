@@ -15,7 +15,8 @@ const stamp = () => {
   const p = (n: number, w = 2) => String(n).padStart(w, "0");
   return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}`;
 };
-const fmt = (n: number) => n.toLocaleString("en-US");
+// Deterministic grouping (no locale lookup) so SSR and hydration match.
+const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 export function SyncDemo() {
   const [committed, setCommitted] = useState(START - 1); // last committed chunk
@@ -24,8 +25,8 @@ export function SyncDemo() {
   const [resumedAt, setResumedAt] = useState(0);
   const [dupes] = useState(0);
   const [log, setLog] = useState<Log[]>(() =>
-    [START - 3, START - 2, START - 1].map((c) => ({
-      t: stamp(),
+    [START - 3, START - 2, START - 1].map((c, i) => ({
+      t: ["09:14:02.118", "09:14:03.402", "09:14:04.655"][i],
       msg: `chunk ${c} committed · rows ${fmt((c - 1) * CHUNK_ROWS + 1)}–${fmt(c * CHUNK_ROWS)}`,
       kind: "ok" as const,
     })),

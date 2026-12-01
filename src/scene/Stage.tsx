@@ -92,9 +92,9 @@ function Lights() {
     <>
       <primitive object={target} />
       <spotLight ref={spot} position={[0, 7.8, -0.6]} target={target} angle={0.36} penumbra={1} intensity={90} distance={22} decay={1.6}
-        color="#c6d0dc" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
+        color="#bcd0e6" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
       <pointLight position={[0, 6.5, -6]} intensity={14} distance={16} decay={1.5} color="#6d88ad" />
-      <hemisphereLight args={["#555b63", "#0e1115", 1.25]} />
+      <hemisphereLight args={["#4f6075", "#0e1218", 1.3]} />
       <directionalLight position={[0.5, 2.2, 9]} intensity={0.55} color="#c9d3df" />
       <pointLight position={[-6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
       <pointLight position={[6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
@@ -114,8 +114,8 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       frameloop={active ? "always" : "never"}
       style={{ position: "absolute", inset: 0 }}
     >
-      <color attach="background" args={["#0b0c0e"]} />
-      <fogExp2 attach="fog" args={["#1b2129", 0.026]} />
+      <color attach="background" args={["#0a0e13"]} />
+      <fogExp2 attach="fog" args={["#17212c", 0.026]} />
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>

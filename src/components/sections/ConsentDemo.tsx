@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { consentLocales, trackers } from "@/content/site";
-import { Switch } from "./ui";
+import { StatusDot, Switch } from "./ui";
 
 export type Decision = "pending" | "accepted" | "rejected";
 
@@ -65,7 +65,8 @@ export function ConsentDemo({ lang, setLang, decision, decide, on }: Props) {
     <div className="cs">
       <div className="cs-browser" role="group" aria-label="Consent widget demo">
         <div className="cs-bar">
-          <span className="sx-dots" aria-hidden="true"><i /><i /><i /></span>
+          <StatusDot state={decision === "accepted" ? "live" : "idle"} />
+          <span className="sx-window-title cs-bar-title">widget preview</span>
           <span className="cs-url">
             <svg width="9" height="11" viewBox="0 0 9 11" aria-hidden="true"><rect x="0.5" y="4.5" width="8" height="6" rx="1" fill="none" stroke="currentColor" /><path d="M2.3 4.5V3a2.2 2.2 0 0 1 4.4 0v1.5" fill="none" stroke="currentColor" /></svg>
             shop.example.in

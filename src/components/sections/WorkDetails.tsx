@@ -200,7 +200,7 @@ export function RuleDiff() {
   return (
     <div className="diff">
       <div className="diff-head">
-        <p className="mono">agents/qa/rules.md</p>
+        <p className="mono sx-panel-title"><span className="sx-status" aria-hidden="true" />agents/qa/rules.md</p>
         <p className="mono diff-score">
           eval <s>6.1</s> → <b>8.4</b> / 10
         </p>

@@ -72,7 +72,7 @@ const shader = {
     color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
     tColor: { value: null }, tRough: { value: null }, tNormal: { value: null },
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
-    uPool: { value: new THREE.Color("#b0bccb") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
+    uPool: { value: new THREE.Color("#a3bcd8") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
     uStrength: { value: 1.0 }, uStreak: { value: 0.03 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
   },
   vertexShader: /* glsl */ `

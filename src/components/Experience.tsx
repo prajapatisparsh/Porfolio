@@ -15,13 +15,13 @@ const Stage = dynamic(() => import("@/scene/Stage").then((m) => m.Stage), { ssr:
 type Mode = { kind: "still"; shot: string } | { kind: "sections" } | { kind: "vignettes" } | { kind: "site" };
 
 export function Experience() {
-  const [mode, setMode] = useState<Mode | null>(null);
+  const [mode, setMode] = useState<Mode>({ kind: "site" });
   const [hero, setHero] = useState<HTMLElement | null>(null);
   const [active, setActive] = useState(true);
   const [wrap, setWrap] = useState<HTMLElement | null>(null);
   const dive = useHall((s) => s.dive);
   const [ready, setReady] = useState(false);
-  useEffect(() => { if (mode?.kind !== "site") return; const t = setInterval(() => { if (window.__ready) { setReady(true); clearInterval(t); } }, 150); const cap = setTimeout(() => setReady(true), 20000); return () => { clearInterval(t); clearTimeout(cap); }; }, [mode]);
+  useEffect(() => { if (mode.kind !== "site") return; const t = setInterval(() => { if (window.__ready) { setReady(true); clearInterval(t); } }, 150); const cap = setTimeout(() => setReady(true), 20000); return () => { clearInterval(t); clearTimeout(cap); }; }, [mode]);
   useEffect(() => {
     if (!wrap) return;
     const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { threshold: 0 });
@@ -38,14 +38,13 @@ export function Experience() {
     if (q.get("shot")) setMode({ kind: "still", shot: q.get("shot")! });
     else if (q.get("sections") === "1") setMode({ kind: "sections" });
     else if (q.get("vignettes") === "1") setMode({ kind: "vignettes" });
-    else setMode({ kind: "site" });
   }, []);
-  if (!mode) return null;
   if (mode.kind === "still") return <main style={{ position: "fixed", inset: 0 }}><Stage shotId={mode.shot} still /></main>;
   if (mode.kind === "sections") return <><Sections /><VignetteLayer /></>;
   if (mode.kind === "vignettes") return <VignettePreview />;
   return (
     <>
+      <a className="skip-link" href="#privacysuraksha">Skip to the work</a>
       <div ref={setWrap} style={{ position: "relative", height: "420svh" }}>
         <section ref={setHero} aria-label="The hall" style={{ position: "sticky", top: 0, height: "100svh", overflow: "hidden" }}>
           <div style={{ position: "absolute", inset: 0 }}><Stage shotId="S01" active={active} dragEl={hero} /></div>

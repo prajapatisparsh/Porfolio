@@ -16,7 +16,7 @@ export function makeEdgeMaterial(opts: {
     uEdge: { value: opts.edge ?? 0.035 },
     uGlow: { value: opts.glow ?? 1.6 },
     uHeat: { value: 0 },
-    uAmber: { value: new THREE.Color("#ff9e1f") },
+    uAmber: { value: new THREE.Color("#ffaa24") },
   };
   m.userData.uniforms = uniforms;
   m.onBeforeCompile = (s) => {
@@ -43,7 +43,7 @@ metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-float molten = smoothstep(0.25, 0.85, crackle(vLocal));
+float molten = 0.62 + 0.38 * smoothstep(0.2, 0.9, mn(vLocal * 70.0) * 0.6 + mn(vLocal * vec3(140.0, 9.0, 140.0)) * 0.4);
 totalEmissiveRadiance += uAmber * uGlow * eM + vec3(1.0, 0.26, 0.03) * uHeat * (0.42 + 1.2 * molten * molten + 2.0 * eM);`);
   };
   return m;
