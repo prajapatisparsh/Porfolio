@@ -7,7 +7,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 // Perforated steel plates, made in code. One tile = 2m x 2m = 4 plates of 1m.
 // Holes every 125mm on a staggered grid; seams between plates. The wetness comes from an ambientCG roughness scan.
-const PX = 1024, TILE_M = 2, HOLE_SP = 0.125, HOLE_R = 0.011, SEAM = 0.004;
+const PX = 1024, TILE_M = 2, HOLE_SP = 0.1, HOLE_R = 0.016, SEAM = 0.005;
 
 function buildMaps(wet: HTMLImageElement) {
   const m2px = PX / TILE_M;
@@ -51,7 +51,7 @@ function buildMaps(wet: HTMLImageElement) {
     const w = wetData[o] / 255;
     const base = 0.13 + w * 0.05;
     const v = base * (0.18 + 0.82 * h) * 255;
-    iCol.data[o] = v * 0.86; iCol.data[o + 1] = v * 0.93; iCol.data[o + 2] = v * 1.08; iCol.data[o + 3] = 255;
+    iCol.data[o] = v * 0.9; iCol.data[o + 1] = v * 0.95; iCol.data[o + 2] = v * 1.04; iCol.data[o + 3] = h * 255;
     const rough = THREE.MathUtils.lerp(0.95, 0.04 + Math.pow(w, 2.2) * 0.6, h);
     iRou.data[o] = iRou.data[o + 1] = iRou.data[o + 2] = rough * 255; iRou.data[o + 3] = 255;
   }
@@ -73,7 +73,7 @@ const shader = {
     tColor: { value: null }, tRough: { value: null }, tNormal: { value: null },
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
     uPool: { value: new THREE.Color("#a9c3e6") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
-    uStrength: { value: 1.0 }, uStreak: { value: 0.008 }, uRadius: { value: 10 },
+    uStrength: { value: 1.0 }, uStreak: { value: 0.008 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -81,15 +81,18 @@ const shader = {
       gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse, tColor, tRough, tNormal; uniform vec2 uRepeat; uniform vec3 uAmbient, uPool; uniform vec2 uPoolCenter;
-    uniform float uPoolRadius, uStrength, uStreak;
+    uniform float uPoolRadius, uStrength, uStreak, uFadeZ, uFadeK;
+    float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+    float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
     varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
     void main(){
       vec2 uv = vUv2 * uRepeat;
       vec3 nrm = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
-      float rough = texture2D(tRough, uv).r;
-      vec3 albedo = texture2D(tColor, uv).rgb;
+      float puddle = smoothstep(0.38, 0.72, n2(vWorld.xz*0.42) * 0.65 + n2(vWorld.xz*1.3) * 0.35);
+      float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
+      vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.012;
-      float lod = rough * 0.35;
+      float lod = rough * 1.6;
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
@@ -100,7 +103,8 @@ const shader = {
       float wet = clamp(1.0 - rough * 1.1, 0.0, 1.0);
       float d = length(vWorld.xz - uPoolCenter);
       vec3 light = uAmbient * 0.1 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.55;
-      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.25 + 0.75 * wet) * uStrength;
+      float fade = exp(-max(vWorld.z - uFadeZ, 0.0) * uFadeK);
+      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * uStrength * mix(0.35, 1.0, fade) * mix(0.04, 1.0, solid);
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

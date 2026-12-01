@@ -9,7 +9,7 @@ export function makeEdgeMaterial(opts: {
   const m = new THREE.MeshStandardMaterial({
     color: opts.base ?? "#5c6168", roughness: 1.0, metalness: 0.3,
     roughnessMap: opts.roughnessMap ?? null, normalMap: opts.normalMap ?? null,
-    normalScale: new THREE.Vector2(0.5, 0.5), envMapIntensity: 0.7,
+    normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 0.9,
   });
   const uniforms = {
     uHalf: { value: opts.half.clone() },
@@ -31,12 +31,12 @@ float edgeMask(){ vec3 d = uHalf - abs(vLocal); float mn=min(d.x,min(d.y,d.z)); 
   return 1.0 - smoothstep(uEdge*0.55, uEdge, mid); }`)
       .replace("#include <color_fragment>", `#include <color_fragment>
 float eM = edgeMask();
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,0.62,0.22), eM);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,0.66,0.26), eM);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.35,0.12,0.02), uHeat*(1.0-eM)*0.6);`)
       .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
 metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-roughnessFactor = mix(roughnessFactor, 0.22, eM);`)
+roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 totalEmissiveRadiance += uAmber * (uGlow * eM + uHeat * (0.9 + 1.6*eM));`);
   };

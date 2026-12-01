@@ -10,3 +10,6 @@ Right side: a dashboard panel showing a data sync between two databases (SQL Ser
 Same design system again. Desktop 1440x900, two stacked parts.
 Top: "More work" project index as a clean table-like list with 1px separators. Each row: project name (large), one-line description, tech in small grey text, and a year on the right. Rows: Link Bell (loan CRM with role-based access and audit masking), Domain SSL & Uptime Monitor, Incident Reporting Platform, Tender Bid Intelligence (AI pipeline), AI Factory (self-improving multi-agent generator), GitHub Repo Evaluator. One row is hovered: it expands slightly and shows a small screenshot thumbnail on the right.
 Bottom: footer/contact. A very large line "Let's build something precise." Below it an email address in large text with a small "Copy" button, links to GitHub, LinkedIn and X, and a "Resume (PDF)" link. Small grey line at the very bottom: "Gurugram, India". Generous whitespace, 1px lines, amber used only once (the Copy button). No emoji, no purple, no gradients.
+
+## Batch 4 (18:55 UTC), UI chat
+U04 hero overlay on the hall (desktop) and U05 mobile triptych. Text as sent in chat.

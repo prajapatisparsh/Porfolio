@@ -99,3 +99,20 @@ Next focus: S01 floor reflection falloff + ceiling + trim; then start S07 (shaft
 
 User inbox update:
 - 18:22 R07a/R07b shaft + U01 UI frame received in chat (no files). Logged as S07/U01 targets.
+
+## Round 03
+
+Time: 18:28 to 18:45 UTC | total elapsed 1.1h
+Focus: S01 floor falloff, ceiling, trim (round 2 gaps).
+Changes: reflection fades with distance in front of the tree + puddle mask; ribs stopped at mid-dome; collar removed; oculus smaller; trim less emissive; tree scaled to 0.8.
+Stills: `cook/stills/r03/` | Side by side: `cook/compare/r03/S01.jpg`
+
+| Shot | Comp | Light | Color | Materials | Detail | Motion | vs last round |
+|---|---|---|---|---|---|---|---|
+| S01 | 58 | 55 | 65 | 48 | 40 | n/a | -7 -4 -3 +1 -9 (regression) |
+
+Raw: A 55/50/58/45/35, B 62/60/72/50/45. Measured: saturation +0.114, brightness -0.060.
+Regression cause (my read + critics): ribs stopping mid-dome left a flat black ceiling disc; tree shrank 6%; floor still reads as a clean mirror because perforations do not interrupt the reflection.
+Decision: revert rib stop and tree scale to round 2 values; keep the reflection falloff.
+Parallel: sections builder subagent started 18:47 on src/components/sections/**, src/content/**, src/styles/sections.css (U01-U03 + path, stack, contact).
+Next focus: floor perforations that mask the reflection, broken reflections in dry areas, arches overhead, haze bluer.

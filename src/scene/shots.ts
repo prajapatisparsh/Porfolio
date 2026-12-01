@@ -8,4 +8,4 @@ export const SHOTS: Record<string, Shot> = {
   S04: { id: "S04", pos: [-3.2, 0.9, 8.6], target: [1.5, 2.3, 0], fov: 50, exhibit: 2 },
 };
 
-export const HALL = { radius: 9.5, wallHeight: 4.4, top: 5.65, oculus: 1.15 };
+export const HALL = { radius: 9.5, wallHeight: 4.4, top: 5.65, oculus: 0.98 };

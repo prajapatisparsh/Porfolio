@@ -17,7 +17,7 @@ function profile(steps = 40, stopAt = 0) {
 
 // Sweep a rectangular section (w along tangent-normal plane) along a curve in the r-y plane at angle theta.
 function ribGeometry(theta: number, inset: number, w: number, d: number) {
-  const prof = profile(48, 0.75);
+  const prof = profile(48, 0.6);
   const pos: number[] = [], idx: number[] = [];
   const dir = new THREE.Vector3(Math.cos(theta), 0, Math.sin(theta));
   const side = new THREE.Vector3(-Math.sin(theta), 0, Math.cos(theta));
@@ -54,12 +54,13 @@ export function HallShell() {
   const domeGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(1), 128), []);
   const ribs = useMemo(() => Array.from({ length: 12 }, (_, i) => ribGeometry((i / 12) * Math.PI * 2 + Math.PI / 12, 0.02, 0.2, 0.32)), []);
   const steel = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ color: "#4f5964", metalness: 0.95, roughness: 0.24, envMapIntensity: 1.25 });
+    const m = new THREE.MeshStandardMaterial({ color: "#4f5964", metalness: 0.95, roughness: 0.3, envMapIntensity: 1.0 });
     // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target
     m.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWorldY = (modelMatrix * vec4(transformed, 1.0)).y;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         float rimF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 4.0);
-        totalEmissiveRadiance += vec3(0.55, 0.66, 0.8) * rimF * 0.32;`);
+        totalEmissiveRadiance += vec3(0.55, 0.66, 0.8) * rimF * 0.32 * (1.0 - smoothstep(4.2, 5.4, vWorldY));`);
     };
     return m;
   }, []);
@@ -73,10 +74,6 @@ export function HallShell() {
       <mesh geometry={wallGeo} material={concrete} receiveShadow />
       <mesh geometry={domeGeo} material={dome} />
       {/* concrete collar around the oculus */}
-      <mesh position={[0, HALL.top + 0.08, 0]}>
-        <cylinderGeometry args={[HALL.oculus + 0.05, HALL.oculus + 0.05, 0.22, 96, 1, true]} />
-        <meshStandardMaterial color="#58616b" roughness={0.95} side={THREE.BackSide} />
-      </mesh>
       <mesh position={[0, HALL.top - 0.03, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <ringGeometry args={[HALL.oculus + 0.04, HALL.oculus + 0.42, 96]} />
         <meshStandardMaterial color="#4b545e" roughness={0.9} side={THREE.DoubleSide} map={col} />
