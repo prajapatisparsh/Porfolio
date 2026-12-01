@@ -117,3 +117,29 @@ Regression cause (my read + critics): ribs stopping mid-dome left a flat black c
 Decision: revert rib stop and tree scale to round 2 values; keep the reflection falloff.
 Parallel: sections builder subagent started 18:47 on src/components/sections/**, src/content/**, src/styles/sections.css (U01-U03 + path, stack, contact).
 Next focus: floor perforations that mask the reflection, broken reflections in dry areas, arches overhead, haze bluer.
+
+## Round 04
+
+Time: 18:45 to 19:55 UTC | total elapsed 2.25h
+Focus: breadth after S01 depth: all exhibits (S02 pipes, S03 tampered, S04 glass wall), shaft S07, hero overlay, interaction; parallel builders for sections and vignettes.
+Changes:
+- Floor perforations mask the reflection; dry areas blur more (round 3 gap).
+- Exhibits: Pipes (glass, amber chunks queued at the cut), GlassWall (louvered fins, one blocked plate), Merkle tamper animation (leaf heats and tips, path lights bottom-up, recomputed root forks away). One exhibit on the plinth at a time; switching sinks/raises.
+- Shaft: concrete shaft under the plinth, 5 rings (deepest amber), bolted collar, platform block; dive camera path driven by store.dive.
+- Hero overlay: editable record sentence with real SHA-256 Merkle root (WebCrypto); failed/verified status; exhibit switcher; drag-to-orbit with inertia (horizontal only, touch-action pan-y).
+- Sections builder delivered 6 sections + demos (consent widget 10 scripts, PII scan with Verhoeff-valid fake Aadhaar, ledger, CRM sync cut/resume, lead scores + LLM fallback, 12-role ladder, work index with RBAC/tender/AI-factory details, path, stack, contact). Vignette builder delivered 8 vignettes on one shared canvas (drei View), off-screen pause, reduced-motion still.
+Stills: `cook/stills/r04/` | Side by side: `cook/compare/r04/all.jpg`, `cook/compare/r04/S02S04.jpg`
+
+External critic (Astra, different model, via user, on the first r04 sheet before S02/S04 fixes), eyeballed:
+| Shot | Comp | Light | Color | Materials | Detail |
+|---|---|---|---|---|---|
+| S01 | 89 | 53 | 72 | 47 | 52 |
+| S02 (pre-fix) | 55 | 43 | 57 | 31 | 39 |
+| S03 | 73 | 46 | 55 | 34 | 42 |
+| S04 (pre-fix) | 24 | 33 | 46 | 29 | 37 |
+Astra gaps adopted: S01 reflections should break into streaks with a silver center aisle, wider oculus glow feeding several soft shafts, bevels metallic not uniform neon; S02 8 separate cubes at the inner end, assembly ~88% of width, hollow bore legible; S03 continuous bright path core, fork and fallen leaf closer; S04 camera at the near end looking along the array, fins transmissive with thin polished edges, no red bloom.
+Not checked: GPU frame time; full-page site render with the 3D hero (swiftshader too slow for scroll capture, pending).
+Decisions:
+- 19:30 Floor opens as an iris via shader discard instead of sliding lids (lids read as dark discs on the floor).
+- 19:35 Hero headline replaced by editable record sentence (user feedback 19:15).
+Astra deliveries 19:40: loader target (dotted wireframe tree, R08a), hero redo + failed state (U04b), exhibit-change transition frame (R08b, used only for the glowing floor seam idea).
