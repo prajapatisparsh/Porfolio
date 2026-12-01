@@ -13,9 +13,14 @@ function Stand({ x }: { x: number }) {
   const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: "#6a737d", metalness: 0.95, roughness: 0.28, envMapIntensity: 1.6 }), []);
   return (
     <group position={[x, 0, 0]}>
-      <mesh material={steel} position={[0, (Y - R) / 2, 0]}><boxGeometry args={[0.07, Y - R, 0.07]} /></mesh>
-      <mesh material={steel} position={[0, 0.012, 0]}><boxGeometry args={[0.36, 0.024, 0.2]} /></mesh>
-      <mesh material={steel} position={[0, Y - R - 0.02, 0]} rotation={[0, 0, 0]}><torusGeometry args={[R + 0.02, 0.025, 6, 24, Math.PI]} /></mesh>
+      <mesh material={steel} position={[0, (Y - R) / 2 - 0.05, 0]}><boxGeometry args={[0.07, Y - R - 0.1, 0.07]} /></mesh>
+      <mesh material={steel} position={[0, 0.014, 0]}><boxGeometry args={[0.42, 0.028, 0.28]} /></mesh>
+      {/* Y cradle: two arms rising from the post to hold the pipe */}
+      {[-1, 1].map((s) => (
+        <mesh key={s} material={steel} position={[0, Y - R * 0.55, s * R * 0.55]} rotation={[s * 0.62, 0, 0]}>
+          <boxGeometry args={[0.05, R * 1.05, 0.04]} />
+        </mesh>
+      ))}
     </group>
   );
 }

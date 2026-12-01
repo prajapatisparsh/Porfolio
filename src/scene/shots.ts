@@ -6,7 +6,7 @@ export const SHOTS: Record<string, Shot> = {
   S02: { id: "S02", pos: [0.35, 1.0, 7.4], target: [0.35, 1.0, 0], fov: 56, exhibit: 1, shift: 0.25 },
   S03: { id: "S03", pos: [0.5, 0.7, 7.1], target: [0.3, 1.55, 0.8], fov: 54, exhibit: 0, shift: 0.1, state: "tampered" },
   S07: { id: "S07", pos: [0.0, 3.4, 0.9], target: [0, -9, 0], fov: 62, exhibit: -1, state: "open" },
-  S04: { id: "S04", pos: [-2.9, 0.95, 7.4], target: [4.6, 1.7, -0.2], fov: 54, exhibit: 2, shift: 0.14 },
+  S04: { id: "S04", pos: [-2.9, 0.95, 7.4], target: [5.0, 1.7, 1.9], fov: 54, exhibit: 2, shift: 0.14 },
 };
 
 export const HALL = { radius: 9.5, wallHeight: 3.3, top: 5.8, oculus: 1.0 };
