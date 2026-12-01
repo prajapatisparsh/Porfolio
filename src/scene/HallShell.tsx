@@ -47,7 +47,7 @@ export function HallShell() {
   useMemo(() => {
     for (const t of [col, nor, rou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 1.6); t.anisotropy = 8; }
     col.colorSpace = THREE.SRGBColorSpace; nor.colorSpace = THREE.NoColorSpace;
-    for (const t of [wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(12, 1.5); t.anisotropy = 8; }
+    for (const t of [wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 1.15); t.anisotropy = 8; }
     wcol.colorSpace = THREE.SRGBColorSpace; wnor.colorSpace = THREE.NoColorSpace;
   }, [col, nor, rou, wcol, wnor]);
   const wallGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(0, 2), 128), []);

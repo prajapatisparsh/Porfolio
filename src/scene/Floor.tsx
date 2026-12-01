@@ -45,7 +45,7 @@ function buildMaps(wet: HTMLImageElement) {
     const h = height[i];
     const hl = height[y * PX + ((x + PX - 1) % PX)], hr = height[y * PX + ((x + 1) % PX)];
     const hu = height[((y + PX - 1) % PX) * PX + x], hd = height[((y + 1) % PX) * PX + x];
-    const nx = (hl - hr) * 2.2, ny = (hd - hu) * 2.2, nz = 1;
+    const nx = (hl - hr) * 3.4, ny = (hd - hu) * 3.4, nz = 1;
     const len = Math.hypot(nx, ny, nz);
     iNor.data[o] = (nx / len * 0.5 + 0.5) * 255; iNor.data[o + 1] = (ny / len * 0.5 + 0.5) * 255; iNor.data[o + 2] = (nz / len * 0.5 + 0.5) * 255; iNor.data[o + 3] = 255;
     const w = wetData[o] / 255;
@@ -92,7 +92,7 @@ const shader = {
       float puddle = smoothstep(0.3, 0.52, n2(vWorld.xz*0.33) * 0.55 + n2(vWorld.xz*1.4) * 0.3 + n2(vWorld.xz*5.0) * 0.15);
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
-      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.012;
+      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02;
       float lod = mix(rough * 3.2 + 0.8, 0.25, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
@@ -112,7 +112,7 @@ const shader = {
     }`,
 };
 
-export function Floor({ radius = 10, resolution = 1024, strength = 2.0, hole = 0 }: { radius?: number; resolution?: number; strength?: number; hole?: number }) {
+export function Floor({ radius = 10, resolution = 1024, strength = 2.5, hole = 0 }: { radius?: number; resolution?: number; strength?: number; hole?: number }) {
   const holeRef = useRef(hole); holeRef.current = hole;
   const wet = useTexture("/tex/wet_rough.jpg");
   const reflector = useMemo(() => {

@@ -6,7 +6,7 @@ import { makeGlass } from "../glass";
 // Exhibit 3: a permission boundary. A long row of thin vertical glass plates; the one that blocked
 // an unauthorized export glows red-amber around a small slot.
 export function GlassWall({ blocked = 24, count = 46 }: { blocked?: number; count?: number }) {
-  const glass = useMemo(() => makeGlass("#cbd9e8", 0.7, 0.06), []);
+  const glass = useMemo(() => makeGlass("#cbd9e8", 1.0, 0.16), []);
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.22 }), []);
   const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5a2a", emissive: "#ff4d1f", emissiveIntensity: 2.4, toneMapped: true }), []);
   const base = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3a424b", metalness: 0.9, roughness: 0.3 }), []);
