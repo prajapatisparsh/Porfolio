@@ -73,7 +73,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     const L = N[leaf] ?? N.l0;
     if (leafRef.current) {
       const s = THREE.MathUtils.smoothstep(k, 0, 0.3);
-      leafRef.current.position.set(L.x - 0.25 * s * Math.sign(L.x || -1), L.y - 0.32 * s, 0.25 * s);
+      leafRef.current.position.set(L.x + 0.1 * s * Math.sign(L.x || -1), L.y - 0.3 * s, 0.25 * s);
       leafRef.current.rotation.set(0, 0.35 * s, -0.32 * s * Math.sign(L.x || -1));
     }
     // light the path bottom-up, one level at a time
@@ -81,13 +81,13 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       const lit = b.path.includes(leaf);
       const level = b.from[1] < 1.6 ? 0 : 1;
       const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = 0.4 + on * 3.2;
+      barMats[i].userData.uniforms.uGlow.value = 0.4 + on * 2.0; barMats[i].userData.uniforms.uHeat.value = on * 1.1;
     });
     // the recomputed root splits away from the signed root
     const f = THREE.MathUtils.smoothstep(k, 0.6, 1);
     if (fork.current) {
       fork.current.visible = f > 0.001;
-      fork.current.position.set(N.root.x + 2.9 * f, N.root.y + 0.75 * f, 0.3 * f);
+      fork.current.position.set(N.root.x + 2.25 * f, N.root.y + 0.5 * f, 0.3 * f);
       fork.current.rotation.set(0, -0.2 * f, 0.12 * f);
       forkMat.userData.uniforms.uHeat.value = f;
     }

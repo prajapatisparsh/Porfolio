@@ -61,7 +61,7 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
 function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const dive = useHall((s) => s.dive);
   const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
-  return <Shaft open={open} />;
+  return <><Floor radius={9.5} resolution={still ? 1024 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
 }
 
 function ReadySignal() {
@@ -107,7 +107,6 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
         <Environment files="/env/hall.jpg" environmentIntensity={0.8} />
         <Lights />
         <HallShell />
-        <Floor radius={9.5} resolution={still ? 1024 : 512} hole={SHAFT.r} />
         <ShaftLive still={still} shot={shot} />
         <Beam still={still} />
         <Exhibits still={still} forced={still ? { exhibit: shot.exhibit, tampered: shot.state === "tampered" } : undefined} />

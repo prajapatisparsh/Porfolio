@@ -22,20 +22,16 @@ export function Shaft({ open = 0 }: { open?: number }) {
   const ringCold = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#dbe8ff").multiplyScalar(2.4), toneMapped: false }), []);
   const ringAmber = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffb224").multiplyScalar(2.2), toneMapped: false }), []);
   const block = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(0.45, 0.14, 0.25), edge: 0.03, glow: 1.2 }), []);
-  const lidL = useRef<THREE.Mesh>(null!), lidR = useRef<THREE.Mesh>(null!);
-  useFrame(() => {
-    const s = THREE.MathUtils.smoothstep(open, 0, 1) * (SHAFT.r + 0.2);
-    lidL.current.position.x = -s; lidR.current.position.x = s;
-  });
+  const collar = useRef<THREE.Group>(null!);
+  useFrame(() => { const v = THREE.MathUtils.smoothstep(open, 0, 0.6); collar.current.visible = v > 0.01; collar.current.scale.set(1, v, 1); });
   const bolts = useMemo(() => Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2), []);
   return (
     <group>
-      {/* lids (two halves of a disc), flush with the floor */}
-      <mesh ref={lidL} material={lidMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}><circleGeometry args={[SHAFT.r, 48, Math.PI / 2, Math.PI]} /></mesh>
-      <mesh ref={lidR} material={lidMat} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.004, 0]}><circleGeometry args={[SHAFT.r, 48, -Math.PI / 2, Math.PI]} /></mesh>
-      {/* bolted collar */}
+      {/* bolted collar, rises out of the floor as the iris opens */}
+      <group ref={collar}>
       <mesh material={steel} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0]}><ringGeometry args={[SHAFT.r, SHAFT.r + 0.28, 96]} /></mesh>
       {bolts.map((a) => <mesh key={a} material={steel} position={[Math.cos(a) * (SHAFT.r + 0.14), 0.03, Math.sin(a) * (SHAFT.r + 0.14)]}><cylinderGeometry args={[0.035, 0.035, 0.03, 8]} /></mesh>)}
+      </group>
       {/* shaft */}
       <mesh material={wall} position={[0, -SHAFT.depth / 2, 0]}><cylinderGeometry args={[SHAFT.r, SHAFT.r, SHAFT.depth, 64, 1, true]} /></mesh>
       {Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2).map((a) => (

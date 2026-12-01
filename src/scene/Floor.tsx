@@ -1,6 +1,6 @@
 "use client";
 import * as THREE from "three";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
@@ -73,7 +73,7 @@ const shader = {
     tColor: { value: null }, tRough: { value: null }, tNormal: { value: null },
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
     uPool: { value: new THREE.Color("#a9c3e6") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
-    uStrength: { value: 1.0 }, uStreak: { value: 0.008 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 },
+    uStrength: { value: 1.0 }, uStreak: { value: 0.008 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -81,11 +81,12 @@ const shader = {
       gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse, tColor, tRough, tNormal; uniform vec2 uRepeat; uniform vec3 uAmbient, uPool; uniform vec2 uPoolCenter;
-    uniform float uPoolRadius, uStrength, uStreak, uFadeZ, uFadeK;
+    uniform float uPoolRadius, uStrength, uStreak, uFadeZ, uFadeK, uHole;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
     float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
     varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
     void main(){
+      if (length(vWorld.xz) < uHole) discard;
       vec2 uv = vUv2 * uRepeat;
       vec3 nrm = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
       float puddle = smoothstep(0.38, 0.72, n2(vWorld.xz*0.42) * 0.65 + n2(vWorld.xz*1.3) * 0.35);
@@ -112,11 +113,11 @@ const shader = {
 };
 
 export function Floor({ radius = 10, resolution = 1024, strength = 2.0, hole = 0 }: { radius?: number; resolution?: number; strength?: number; hole?: number }) {
+  const holeRef = useRef(hole); holeRef.current = hole;
   const wet = useTexture("/tex/wet_rough.jpg");
   const reflector = useMemo(() => {
     const m = buildMaps(wet.image as HTMLImageElement);
-    const geo = hole > 0 ? new THREE.RingGeometry(hole + 0.27, radius, 128, 2) : new THREE.CircleGeometry(radius, 96);
-    if (hole > 0) { const uv = geo.attributes.uv as THREE.BufferAttribute; const pos = geo.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, pos.getX(i) / (radius * 2) + 0.5, pos.getY(i) / (radius * 2) + 0.5); }
+    const geo = new THREE.CircleGeometry(radius, 128);
     const r = new Reflector(geo, { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 4 });
     const rt = r.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     const u = (r.material as THREE.ShaderMaterial).uniforms;
@@ -125,7 +126,7 @@ export function Floor({ radius = 10, resolution = 1024, strength = 2.0, hole = 0
     u.uRadius.value = radius;
     r.rotation.x = -Math.PI / 2;
     return r;
-  }, [wet, radius, resolution, hole]);
-  useFrame(() => { ((reflector.material as THREE.ShaderMaterial).uniforms.uStrength.value = strength); });
+  }, [wet, radius, resolution]);
+  useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength; u.uHole.value = holeRef.current; });
   return <primitive object={reflector} />;
 }

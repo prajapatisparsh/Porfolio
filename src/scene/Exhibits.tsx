@@ -32,7 +32,7 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
     <>
       <group ref={refs[0]}><Merkle position={[0, -0.06, 1.0]} tampered={tampered} leaf={leaf} still={still} /></group>
       <group ref={refs[1]} position={[0, 0, 0.6]}><Pipes still={still} /></group>
-      <group ref={refs[2]} position={[0, 0, 0.4]}><GlassWall /></group>
+      <group ref={refs[2]} position={[1.2, 0, -0.8]}><GlassWall /></group>
     </>
   );
 }
