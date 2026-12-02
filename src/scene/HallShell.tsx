@@ -38,7 +38,8 @@ function archGeometry(axis: "x" | "z", c: number, w: number, d: number, inset: n
     for (const [a, b] of [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]] as const) { const v = toW(p[0] + nu * b, p[1] + ny * b, a); pos.push(v.x, v.y, v.z); }
   }
   for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b = i * 4 + ((k + 1) % 4); idx.push(a, a + 4, b, b, a + 4, b + 4); }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const g0 = new THREE.BufferGeometry(); g0.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g0.setIndex(idx);
+  const g = g0.toNonIndexed(); g.computeVertexNormals(); // flat faces: a machined box section, not a round pipe
   return g;
 }
 const ARCH_C = [2.75, 5.3, 7.55];
@@ -53,7 +54,7 @@ export function HallShell() {
   }, [col, nor, rou, wcol, wnor]);
   const wallGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(0, 2), 28), []);
   const domeGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(1), 28), []);
-  const ribs = useMemo(() => ARCH_C.flatMap((c) => [archGeometry("z", -c, 0.3, 0.34, 0.12), archGeometry("z", c, 0.3, 0.34, 0.12), archGeometry("x", -c, 0.3, 0.34, 0.12), archGeometry("x", c, 0.3, 0.34, 0.12)]), []);
+  const ribs = useMemo(() => ARCH_C.flatMap((c) => [archGeometry("z", -c, 0.24, 0.3, 0.12), archGeometry("z", c, 0.24, 0.3, 0.12), archGeometry("x", -c, 0.24, 0.3, 0.12), archGeometry("x", c, 0.24, 0.3, 0.12)]), []);
   const steel = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: "#4f5964", metalness: 0.95, roughness: 0.3, envMapIntensity: 1.0 });
     // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target

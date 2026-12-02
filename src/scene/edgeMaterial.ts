@@ -5,9 +5,10 @@ import * as THREE from "three";
 export function makeEdgeMaterial(opts: {
   half: THREE.Vector3; edge?: number; glow?: number; base?: THREE.ColorRepresentation;
   roughnessMap?: THREE.Texture | null; normalMap?: THREE.Texture | null;
+  metalness?: number; roughness?: number; amber?: THREE.ColorRepresentation; core?: THREE.ColorRepresentation; coreGlow?: number; edgeTint?: "gold" | "cold";
 }) {
   const m = new THREE.MeshStandardMaterial({
-    color: opts.base ?? "#5c6168", roughness: 1.0, metalness: 0.3,
+    color: opts.base ?? "#5c6168", roughness: opts.roughness ?? 1.0, metalness: opts.metalness ?? 0.3,
     roughnessMap: opts.roughnessMap ?? null, normalMap: opts.normalMap ?? null,
     normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 0.9,
   });
@@ -16,7 +17,10 @@ export function makeEdgeMaterial(opts: {
     uEdge: { value: opts.edge ?? 0.035 },
     uGlow: { value: opts.glow ?? 1.6 },
     uHeat: { value: 0 },
-    uAmber: { value: new THREE.Color("#ffaa24") },
+    uAmber: { value: new THREE.Color(opts.amber ?? "#ffaa24") },
+    uCore: { value: new THREE.Color(opts.core ?? "#000000") },
+    uCoreGlow: { value: opts.coreGlow ?? 0 },
+    uCold: { value: opts.edgeTint === "cold" ? 1 : 0 },
   };
   m.userData.uniforms = uniforms;
   m.onBeforeCompile = (s) => {
@@ -26,7 +30,7 @@ export function makeEdgeMaterial(opts: {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-varying vec3 vLocal; uniform vec3 uHalf; uniform float uEdge; uniform float uGlow; uniform float uHeat; uniform vec3 uAmber;
+varying vec3 vLocal; uniform vec3 uHalf; uniform float uEdge; uniform float uGlow; uniform float uHeat; uniform vec3 uAmber; uniform vec3 uCore; uniform float uCoreGlow; uniform float uCold;
 float mh(vec3 p){ p=fract(p*0.3183099+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float mn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
   return mix(mix(mix(mh(i),mh(i+vec3(1,0,0)),f.x),mix(mh(i+vec3(0,1,0)),mh(i+vec3(1,1,0)),f.x),f.y),
@@ -36,15 +40,23 @@ float edgeMask(){ vec3 d = uHalf - abs(vLocal); float mn=min(d.x,min(d.y,d.z)); 
   return 1.0 - smoothstep(uEdge*0.55, uEdge, mid); }`)
       .replace("#include <color_fragment>", `#include <color_fragment>
 float eM = edgeMask();
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0,0.66,0.26), eM);
+vec3 edgeCol = mix(vec3(1.0,0.66,0.26), mix(vec3(0.42,0.27,0.12), vec3(0.78,0.83,0.9), smoothstep(-0.2, 0.6, vLocal.y / uHalf.y)), uCold);
+diffuseColor.rgb = mix(diffuseColor.rgb, edgeCol, eM);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03,0.012,0.005), uHeat*(1.0-eM));`)
       .replace("#include <metalnessmap_fragment>", `#include <metalnessmap_fragment>
 metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-float molten = 0.62 + 0.38 * smoothstep(0.2, 0.9, mn(vLocal * 70.0) * 0.6 + mn(vLocal * vec3(140.0, 9.0, 140.0)) * 0.4);
-totalEmissiveRadiance += uAmber * uGlow * eM + vec3(1.0, 0.26, 0.03) * uHeat * (0.42 + 1.2 * molten * molten + 2.0 * eM);`);
+float turb = mn(vLocal * 6.0) * 0.5 + mn(vLocal * 19.0) * 0.3 + mn(vLocal * 57.0) * 0.2;
+vec2 rq = abs(vLocal.xy) / uHalf.xy; float rim = smoothstep(0.35, 1.0, max(pow(rq.x, 1.6), rq.y));
+float speck = pow(mn(vLocal * 220.0), 9.0) * 6.0;
+float inner = (0.08 + 0.55 * rim) * (0.45 + 0.9 * turb) + speck * (0.3 + rim);
+vec3 hotEdge = mix(vec3(1.0, 0.52, 0.12), vec3(1.0, 0.86, 0.55), 0.6);
+float nc = mn(vLocal * 9.0 + 3.0);
+totalEmissiveRadiance += uAmber * uGlow * eM
+  + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
+  + uHeat * ((1.0 - eM) * vec3(0.62, 0.2, 0.02) * inner + eM * hotEdge * 4.2);`);
   };
   return m;
 }

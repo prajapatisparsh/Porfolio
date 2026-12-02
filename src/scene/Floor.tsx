@@ -92,7 +92,7 @@ const shader = {
       float puddle = smoothstep(0.3, 0.52, n2(vWorld.xz*0.33) * 0.55 + n2(vWorld.xz*1.4) * 0.3 + n2(vWorld.xz*5.0) * 0.15);
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
-      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*1.7), n2(vWorld.xz*1.7 + 7.3)) - 0.5) * 0.014;
+      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*0.6), n2(vWorld.xz*0.6 + 7.3)) - 0.5) * vec2(0.004, 0.007);
       float lod = mix(rough * 3.6 + 1.6, 0.9, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
