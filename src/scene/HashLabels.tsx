@@ -19,8 +19,8 @@ export function NodeLabel({ id, w, tampered }: { id: string; w: number; tampered
   if (narrow) return null;
   return (
     <group position={[-w / 2 + 0.16, 0, TREE.depth / 2 + 0.004]}>
-      <Text font={FONT} fontSize={0.085} anchorX="left" anchorY="bottom" position={[0, 0.04, 0]} color="#8d97a5">{NAMES[id]}</Text>
-      <Text font={FONT} fontSize={0.12} anchorX="left" anchorY="top" color={hot ? "#ffb06a" : "#d9c08a"}>{short(v)}</Text>
+      <Text font={FONT} fontSize={0.085} sdfGlyphSize={128} anchorX="left" anchorY="bottom" position={[0, 0.04, 0]} color="#8d97a5">{NAMES[id]}</Text>
+      <Text font={FONT} fontSize={0.13} sdfGlyphSize={128} anchorX="left" anchorY="top" color={hot ? "#ffb06a" : "#d9c08a"}>{short(v)}</Text>
     </group>
   );
 }
