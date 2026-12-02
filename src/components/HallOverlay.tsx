@@ -31,6 +31,8 @@ function LeafLeader({ from }: { from: React.RefObject<HTMLElement | null> }) {
 }
 import { RECORDS, buildTree, short, type Tree } from "@/lib/merkle";
 import { hall, useHall } from "@/lib/store";
+import { play } from "@/lib/sound";
+import { SoundToggle } from "@/components/SoundToggle";
 
 const EXHIBITS = [
   { name: "Consent ledger", tab: "Ledger", hint: "Change one letter. Watch the proof fail." },
@@ -58,6 +60,11 @@ export function HallOverlay() {
     });
     return () => { alive = false; };
   }, [text, signed]);
+  const wasFailed = useRef(false);
+  useEffect(() => {
+    const f = !!signed && !!live && live.root !== signed.root;
+    if (f !== wasFailed.current) { play(f ? "fail" : "verify"); wasFailed.current = f; }
+  }, [live, signed]);
   useEffect(() => { const a = area.current; if (a) { a.style.height = "auto"; a.style.height = a.scrollHeight + "px"; } }, [text]);
   // re-fit when the web font arrives or the width changes (a 2-row box used to clip the third line on phones)
   useEffect(() => {
@@ -77,7 +84,7 @@ export function HallOverlay() {
       {exhibit === 0 && <LeafLeader from={head} />}
       <header className="hall-top">
         <span>Sparsh Prajapati</span>
-        <nav aria-label="Sections"><a href="#privacysuraksha">Work</a><a href="#path">About</a><a href="#contact">Contact</a></nav>
+        <nav aria-label="Sections"><a href="#privacysuraksha">Work</a><a href="#path">About</a><a href="#contact">Contact</a><SoundToggle /></nav>
       </header>
 
       {exhibit === 0 ? (
@@ -86,7 +93,7 @@ export function HallOverlay() {
             <label htmlFor="record-0" className="record-label">Leaf 0 · consent record</label>
             <button className="chip" onClick={() => area.current?.focus()}>Edit</button>
           </div>
-          <textarea id="record-0" ref={area} rows={2} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)}
+          <textarea id="record-0" ref={area} rows={2} spellCheck={false} value={text} onChange={(e) => { play("type"); setText(e.target.value); }}
             aria-describedby="record-hash record-hint" />
           <p id="record-hash" className="record-hash">sha-256 {live ? short(live.leaves[0]) : "…"}</p>
           {failed && live && signed ? (
@@ -112,16 +119,16 @@ export function HallOverlay() {
             : exhibit === 1 ? (linked ? <>Resumed from chunk 412 · duplicates 0</> : <>Link cut at chunk 412 · checkpoint kept</>)
             : exports > 0 ? <>Denied · audit row {4811 + exports} · after-hours flag</> : <>Analyst role · export of 5,000 rows at 23:40</>}
         </p>
-        {exhibit === 1 && <button className="btn btn-primary" onClick={() => hall.set({ linked: !linked })}>{linked ? "Cut the link" : "Reconnect"}</button>}
-        {exhibit === 2 && <button className="btn btn-primary" onClick={() => hall.set({ exportAt: performance.now(), exports: exports + 1 })}>Try the export</button>}
+        {exhibit === 1 && <button className="btn btn-primary" onClick={() => { play(linked ? "cut" : "reconnect"); hall.set({ linked: !linked }); }}>{linked ? "Cut the link" : "Reconnect"}</button>}
+        {exhibit === 2 && <button className="btn btn-primary" onClick={() => { play("deny"); hall.set({ exportAt: performance.now(), exports: exports + 1 }); }}>Try the export</button>}
         {exhibit === 0 && failed && <button className="btn btn-primary" onClick={() => setText(RECORDS[0])}>Undo the edit</button>}
         <div className="panel-tabs" role="tablist" aria-label="Exhibits" onKeyDown={(e) => {
           if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-          const n = (exhibit + (e.key === "ArrowRight" ? 1 : 2)) % 3; hall.set({ exhibit: n });
+          const n = (exhibit + (e.key === "ArrowRight" ? 1 : 2)) % 3; play("click"); play("whoosh"); hall.set({ exhibit: n });
           (e.currentTarget.children[n] as HTMLElement | undefined)?.focus();
         }}>
           {EXHIBITS.map((e, i) => (
-            <button key={e.tab} role="tab" aria-selected={exhibit === i} tabIndex={exhibit === i ? 0 : -1} className={exhibit === i ? "tab is-on" : "tab"} onClick={() => hall.set({ exhibit: i })}>{e.tab}</button>
+            <button key={e.tab} role="tab" aria-selected={exhibit === i} tabIndex={exhibit === i ? 0 : -1} className={exhibit === i ? "tab is-on" : "tab"} onClick={() => { if (i !== exhibit) { play("click"); play("whoosh"); } hall.set({ exhibit: i }); }}>{e.tab}</button>
           ))}
         </div>
         <p key={`cap-${exhibit}`} className="panel-cap swap">{["The ledger: every consent event, hashed into one signed root.", "The sync: 37M rows moved in chunks that survive a cut.", "The wall: role-based access that says no and writes it down."][exhibit]}</p>

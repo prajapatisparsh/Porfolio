@@ -128,3 +128,8 @@
 .blk-hash { display: block; font-family: var(--font-mono), monospace; font-size: 10px; line-height: 1; letter-spacing: 0.01em; color: #d9c08a; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.8); user-select: none; }
 .blk-hash.is-hot { color: #ffb06a; }
 @media (max-aspect-ratio: 1/1) { .hall-poster { object-fit: contain; object-position: 50% 22%; background: #07090c; } }
+/* sound toggle in the header: off by default, clear state */
+.sound-toggle { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid rgba(231,235,240,0.22); color: inherit; font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 99px; cursor: pointer; }
+.sound-toggle[aria-pressed="true"] { border-color: var(--amber); color: var(--amber); }
+.sound-toggle:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+@media (max-width: 760px) { .sound-toggle span { display: none; } .sound-toggle { padding: 6px; } .hall-top nav { display: flex !important; } .hall-top nav a { display: none; } }

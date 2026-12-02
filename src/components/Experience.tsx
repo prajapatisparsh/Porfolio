@@ -9,6 +9,7 @@ import { DiveLabels } from "@/components/DiveLabels";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Loader } from "@/components/Loader";
 import { hall, useHall } from "@/lib/store";
+import { play } from "@/lib/sound";
 // the 3D layers load on demand so the page, text and loader hydrate before three.js arrives
 const VignetteLayer = dynamic(() => import("@/vignettes/VignetteLayer").then((m) => m.VignetteLayer), { ssr: false });
 const VignettePreview = dynamic(() => import("@/vignettes/Preview").then((m) => m.VignettePreview), { ssr: false });
@@ -53,7 +54,9 @@ export function Experience() {
       if (vv && vv.scale > 1.01) return;
       const vh = document.documentElement.clientHeight || window.innerHeight;
       const r = wrap.getBoundingClientRect(), total = r.height - vh;
-      hall.set({ dive: Math.min(1, Math.max(0, -r.top / Math.max(1, total))) });
+      const d = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
+      const prev = hall.get().dive; if (d > 0.04 && d < 1 && Math.abs(d - prev) > 0.004) play("whoosh", { intensity: Math.min(1, Math.abs(d - prev) * 25) });
+      hall.set({ dive: d });
     };
     onScroll(); window.addEventListener("scroll", onScroll, { passive: true }); window.addEventListener("resize", onScroll);
     vv?.addEventListener("resize", onScroll);

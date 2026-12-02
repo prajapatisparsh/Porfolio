@@ -19,7 +19,7 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [x] First-load lag (baked floor, off-thread texture decode, async shader compile, deferred vignettes)
 - [x] 18 h measured as ACTIVE time (cook/scripts/active_time.py)
 - [ ] Content read-through by the user (case studies, dates, links)
-- [ ] Sound (Astra sound.ts): muted by default + toggle — LAST, after 18 active hours
+- [x] Sound (moved up by the user's finish plan)
 
 ## From Astra (R28 checklist, review 6)
 - [x] P0 arches calibrated to projected landmarks (barrel vault; rib feet 8.5/20/32 % W)
@@ -50,6 +50,6 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [ ] First-load speed pass (bundle split, poster, priorities)
 - [x] Case studies: Built / Hard part / Result summary under each headline
 - [x] Share cards: metadataBase was a non-existent domain (broken LinkedIn/X previews) → live URL; new og.jpg; résumé PDF ok (2 pages, no phone); X + privacysuraksha.com live; GitHub repo links need the user's eyes (not reachable from this session)
-- [ ] Sound: muted default, clear toggle
+- [x] Sound: Astra's synthesized sound.ts, muted by default, header toggle (remembered), events: type, fail/verify, tab click+whoosh, cut/reconnect, deny, room tone, dive air
 - [ ] Final QA sweep desktop + phone → sign-off
 - [x] Phone block hashes back, as crisp DOM text pinned to each block (user: no text on mobile)
