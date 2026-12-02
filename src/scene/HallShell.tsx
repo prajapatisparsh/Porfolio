@@ -42,7 +42,23 @@ function archGeometry(axis: "x" | "z", c: number, w: number, d: number, inset: n
   const g = g0.toNonIndexed(); g.computeVertexNormals(); // flat faces: a machined box section, not a round pipe
   return g;
 }
-const ARCH_C = [2.75, 5.3, 7.55];
+// Free-standing nave arches (Astra review 5): tall, rounded, springing from the floor, so the hall reads as a vaulted
+// chamber rather than a low tunnel. Profile: vertical legs to h0, then a superellipse crown up to H. [z, half-span, H]
+const NAVE: [number, number, number][] = [[3.2, 5.8, 5.5], [-2.6, 5.6, 5.5], [-5.2, 5.4, 5.35], [-7.3, 4.4, 4.9]];
+function naveArch(z: number, a: number, Ht: number, w: number, d: number) {
+  const h0 = 2.0, p = 2.4, pts: [number, number][] = [[-a, 0], [-a, h0]];
+  for (let i = 1; i < 80; i++) { const u = -a + (2 * a * i) / 80; pts.push([u, h0 + (Ht - h0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / a, p)), 1 / p)]); }
+  pts.push([a, h0], [a, 0]);
+  const pos: number[] = [], idx: number[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const pp = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], pr = pts[Math.max(i - 1, 0)];
+    const tu = q[0] - pr[0], ty = q[1] - pr[1]; const tl = Math.hypot(tu, ty) || 1; const nu = ty / tl, ny = -tu / tl;
+    for (const [s, t] of [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]] as const) pos.push(pp[0] - nu * t, pp[1] - ny * t, z + s);
+  }
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, b0 = i * 4 + ((k + 1) % 4); idx.push(a0, a0 + 4, b0, b0, a0 + 4, b0 + 4); }
+  const g0 = new THREE.BufferGeometry(); g0.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g0.setIndex(idx);
+  const g = g0.toNonIndexed(); g.computeVertexNormals(); return g;
+}
 // One continuous shell (wall flowing into the vault), resampled by arc length so the concrete panels run up into the ceiling.
 function resample(pts: THREE.Vector2[], n: number) {
   const acc = [0]; for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + pts[i].distanceTo(pts[i - 1]));
@@ -61,15 +77,15 @@ export function HallShell() {
     wcol.colorSpace = THREE.SRGBColorSpace; wnor.colorSpace = THREE.NoColorSpace;
   }, [rou, wcol, wnor]);
   const shellGeo = useMemo(() => new THREE.LatheGeometry(SHELL.pts, 28), []);
-  const ribs = useMemo(() => [...ARCH_C.flatMap((c) => [archGeometry("z", -c, 0.15, 0.22, 0.12), archGeometry("z", c, 0.15, 0.22, 0.12)]), archGeometry("x", -5.3, 0.08, 0.12, 0.1), archGeometry("x", 5.3, 0.08, 0.12, 0.1)], []);
+  const ribs = useMemo(() => [...NAVE.map(([z, a, h]) => naveArch(z, a, h, 0.22, 0.3)), archGeometry("x", -5.3, 0.08, 0.12, 0.1), archGeometry("x", 5.3, 0.08, 0.12, 0.1)], []);
   const steel = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ color: "#101820", metalness: 0.95, roughness: 0.22, envMapIntensity: 0.5 });
+    const m = new THREE.MeshStandardMaterial({ color: "#101820", metalness: 0.95, roughness: 0.2, envMapIntensity: 1.0 });
     // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWorldY = (modelMatrix * vec4(transformed, 1.0)).y;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         float rimF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 7.0);
-        totalEmissiveRadiance += vec3(0.51, 0.61, 0.67) * rimF * 0.5 * (1.0 - smoothstep(4.2, 5.4, vWorldY));`);
+        totalEmissiveRadiance += vec3(0.51, 0.61, 0.67) * rimF * 0.75 * (1.0 - smoothstep(4.2, 5.4, vWorldY));`);
     };
     return m;
   }, []);
@@ -81,7 +97,7 @@ export function HallShell() {
   useMemo(() => { concrete.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vShellY;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvShellY = (modelMatrix * vec4(transformed, 1.0)).y;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vShellY;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat shellK = mix(1.0, 0.38, smoothstep(2.6, 6.2, vShellY));\ndiffuseColor.rgb *= shellK;")
+      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat shellK = mix(1.0, 0.2, smoothstep(2.8, 5.2, vShellY));\ndiffuseColor.rgb *= shellK;")
       .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= shellK;");
   }; }, [concrete]);
   return (

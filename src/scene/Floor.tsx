@@ -40,7 +40,7 @@ const shader = {
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*0.6), n2(vWorld.xz*0.6 + 7.3)) - 0.5) * vec2(0.004, 0.007);
-      float lod = mix(rough * 2.6 + 1.05, 0.6, puddle);
+      float lod = mix(rough * 1.8 + 0.7, 0.4, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
@@ -58,7 +58,7 @@ const shader = {
       float dl = length(vWorld.xz - (cam + ab * tl));
       float sheen = (0.7 + 0.6 * n2(vWorld.xz * vec2(1.5, 0.4))) * exp(-dl * dl / (0.08 + 0.22 * tl * tl)) * smoothstep(0.15, 0.9, tl) * (0.25 + 0.75 * puddle) * wet * solid;
       vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * mix(0.5, 1.0, puddle) * uStrength * mix(0.35, 1.0, fade) * mix(0.3, 1.0, solid)
-               + uPool * sheen * 0.75;
+               + uPool * sheen * 1.0;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

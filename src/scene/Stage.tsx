@@ -13,6 +13,7 @@ import { Shaft, SHAFT } from "./Shaft";
 import { hall, useHall } from "@/lib/store";
 import { Haze } from "./Haze";
 import { SHOTS, type Shot } from "./shots";
+import { hallEnv } from "./hallEnv";
 
 declare global { interface Window { __frames?: number; __ready?: boolean; __still?: boolean; __leaf0?: { x: number; y: number; on: boolean } } }
 
@@ -186,7 +187,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>
-        <Environment files="/env/hall_astra.jpg" environmentIntensity={0.85} />
+        <Environment map={hallEnv()} environmentIntensity={0.55} />
         <Lights />
         <HallShell />
         <ShaftLive still={still} shot={shot} />
