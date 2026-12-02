@@ -42,7 +42,7 @@ export function Beam({ still = false }: { still?: boolean }) {
   return (
     <group position={[0, 0, VAULT.sky.z]} scale={[VAULT.sky.rx, 1, VAULT.sky.rz]}>
       <mesh position={[0, h / 2, 0]} material={mat}>
-        <cylinderGeometry args={[0.98, 1.55, h, 64, 1, true]} />
+        <cylinderGeometry args={[0.98, 1.95, h, 64, 1, true]} />
       </mesh>
 
     </group>

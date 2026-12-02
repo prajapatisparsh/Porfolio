@@ -61,6 +61,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
 
   const p = useRef(tampered && still ? 1 : 0);
   const leafRef = useRef<THREE.Mesh>(null!);
+  const barRefs = useRef<(THREE.Mesh | null)[]>([]);
   const fork = useRef<THREE.Mesh>(null!);
   const root = useRef<THREE.Mesh>(null!);
   useFrame((_, dt) => {
@@ -80,7 +81,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     const L = N[leaf] ?? N.l0;
     if (leafRef.current) {
       const s = THREE.MathUtils.smoothstep(k, 0, 0.3);
-      leafRef.current.position.set(L.x - 0.12 * s * Math.sign(L.x || -1), L.y - 0.24 * s, -0.5 * s);
+      leafRef.current.position.set(L.x + 0.1 * s * Math.sign(L.x || -1), L.y - 0.24 * s, -0.5 * s);
       leafRef.current.rotation.set(0, 0.3 * s, -0.2 * s * Math.sign(L.x || -1));
     }
     // light the path bottom-up, one level at a time
@@ -88,7 +89,11 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       const lit = b.path.includes(leaf);
       const level = b.from[1] < 1.6 ? 0 : 1;
       const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = on * 0.4; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 2.2;
+      barMats[i].userData.uniforms.uGlow.value = on * 0.3; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 2.0;
+      // the drop into the failed leaf stretches down with it, so the path lands on the block instead of ending in mid-air
+      const m = barRefs.current[i];
+      if (m) { const into = b.to[0] === L.x && Math.abs(b.to[1] - (L.y + L.h / 2)) < 1e-6; const ext = into ? 0.24 * THREE.MathUtils.smoothstep(k, 0, 0.3) : 0;
+        const h0 = Math.max(Math.abs(b.to[1] - b.from[1]), 0.125); m.scale.y = (h0 + ext) / h0; m.position.y = (b.from[1] + b.to[1]) / 2 - ext / 2; }
     });
     // the recomputed root splits away from the signed root
     const f = THREE.MathUtils.smoothstep(k, 0.6, 1);
@@ -109,7 +114,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
         </RoundedBox>
       ))}
       {tampered && (
-        <mesh position={[(N[leaf]?.x ?? -3.42) + 0.12, -0.08 / 0.87 + 0.006, -0.45]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+        <mesh position={[(N[leaf]?.x ?? -3.42) - 0.1, -0.08 / 0.87 + 0.006, -0.45]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
           <planeGeometry args={[2.3, 1.1]} />
           <shaderMaterial transparent depthWrite={false} uniforms={{}} vertexShader={"varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }"}
             fragmentShader={"varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * vec2(2.0, 2.0); float a = exp(-dot(p, p) * 3.2) * 0.7; gl_FragColor = vec4(0.0, 0.0, 0.0, a); }"} />
@@ -123,7 +128,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       {bars.map((b, i) => {
         const t = 0.125, [x0, y0] = b.from, [x1, y1] = b.to;
         const w = Math.max(Math.abs(x1 - x0), t), h = Math.max(Math.abs(y1 - y0), t);
-        return <mesh key={i} position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={barMats[i]}><boxGeometry args={w > h ? [w, h * 0.92, t * 0.92] : [w, h, t]} /></mesh>;
+        return <mesh key={i} ref={(el) => { barRefs.current[i] = el; }} position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={barMats[i]}><boxGeometry args={w > h ? [w, h * 0.92, t * 0.92] : [w, h, t]} /></mesh>;
       })}
     </group>
   );

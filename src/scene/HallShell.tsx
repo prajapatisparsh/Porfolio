@@ -57,7 +57,9 @@ function ribGlint(z: number, w: number, d: number, seed: number) {
   const pts = section(0.1 + d, 160), N = pts.length - 1, pos: number[] = [], col: number[] = [], idx: number[] = [], s = 0.016;
   for (let i = 0; i <= N; i++) {
     const t = i / N, [x, y] = pts[i];
-    const seg = THREE.MathUtils.smoothstep(Math.sin(t * 41 + seed) * 0.5 + 0.5 + Math.sin(t * 13 + seed * 3) * 0.3, 0.55, 0.75);
+    // glints only on the shoulders (about a third of the arc), varying ±25 %
+    const shoulder = Math.exp(-Math.pow((t - 0.27) / 0.09, 2)) + Math.exp(-Math.pow((t - 0.73) / 0.09, 2));
+    const seg = Math.min(1, shoulder) * (0.75 + 0.25 * Math.sin(t * 37 + seed));
     const k = Math.max(0, (0.3 + 0.7 * Math.pow(Math.sin(Math.PI * t), 0.5)) * seg * Math.min(1, y / 1.4)) * 0.55;
     for (const [dx, dy] of [[-s, -s], [s, -s], [s, s], [-s, s]]) { pos.push(x + dx * 0.5, y + dy * 0.5, z + w / 2 + 0.006); col.push(k, k * 1.04, k * 1.1); }
   }
@@ -120,7 +122,6 @@ diffuseColor.rgb *= shellK;`)
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
       {glints.map((g, i) => <mesh key={`g${i}`} geometry={g} material={glintMat} />)}
       {/* skylight: a recessed elliptical opening through thick concrete, lit inner surface, sky beyond */}
-      <pointLight position={[0, HC - 0.4, SZ]} intensity={3} distance={3} decay={1.6} color="#c3cdd9" />
       <mesh position={[0, HC + 0.25, SZ]} scale={[SRX, 1, SRZ]}>
         <cylinderGeometry args={[1, 1, 0.55, 64, 1, true]} />
         <meshStandardMaterial color="#56626e" roughness={0.9} side={THREE.BackSide} emissive="#9fbbd0" emissiveIntensity={0.34} />

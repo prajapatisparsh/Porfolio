@@ -77,7 +77,7 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     // switching exhibits opens the new one at its default view (the visitor's drag angle is reset), then they can look around
     if (ex !== lastEx.current) { lastEx.current = ex; homing.current = true; vel.current = 0; idle.current = 0; yaw.current = Math.atan2(Math.sin(yaw.current), Math.cos(yaw.current)); }
     if (homing.current) { if (drag.current) homing.current = false; else { yaw.current *= reduced ? 0 : Math.exp(-3 * dt); if (Math.abs(yaw.current) < 0.001) { yaw.current = 0; homing.current = false; } } }
-    const want = ex === 1 ? { yo: 0, y: 1.15, r: 0.95, tx: 0, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: 0.32, y: 1.05, r: 1.15, tx: -3.0, ty: 1.3, tz: -1.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
+    const want = ex === 1 ? { yo: 0, y: 1.15, r: 0.95, tx: 0, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: 0.31, y: 1.05, r: 1.08, tx: -3.0, ty: 1.3, tz: -1.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
     const f = frame.current, k = reduced ? 1 : 1 - Math.exp(-2.4 * dt);
     (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
     const yy = yaw.current + sway + f.yo;
@@ -103,7 +103,7 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const liveEx = useHall((s) => s.exhibit), liveT = useHall((s) => s.tampered);
   const ex = still ? shot.exhibit : dive > 0.075 ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
   // amber pool under the queued cubes; orange pool where the failed leaf touches the floor (Astra r29)
-  const hot: FloorHot = ex === 1 ? { x: -1.3, z: 1.4, rx: 2.3, rz: 2.0, color: "#ff9208", k: 0.3 } : ex === 0 && failed ? { x: -2.7, z: 1.3, rx: 1.5, rz: 1.8, color: "#ff7400", k: 0.55 } : null;
+  const hot: FloorHot = ex === 1 ? { x: -1.15, z: 2.6, rx: 1.4, rz: 0.75, color: "#ff9208", k: 0.32 } : ex === 0 && failed ? { x: -3.05, z: 0.75, rx: 0.95, rz: 0.7, color: "#ff7400", k: 0.32 } : null;
   return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} hot={hot} /><Shaft open={open} /></>;
 }
 

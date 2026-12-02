@@ -65,11 +65,11 @@ float nc = mn(vLocal * 9.0 + 3.0);
 vec3 qd = abs(vLocal) / uHalf; vec2 sq;
 if (uHalf.x >= uHalf.y && uHalf.x >= uHalf.z) sq = qd.yz; else if (uHalf.y >= uHalf.z) sq = qd.xz; else sq = qd.xy;
 float across = max(sq.x, sq.y) > 0.97 ? min(sq.x, sq.y) : max(sq.x, sq.y);
-float pathCore = 1.0 - smoothstep(0.45, 0.72, across);
+float pathCore = 1.0 - smoothstep(0.3, 0.55, across);
 totalEmissiveRadiance += uAmber * uGlow * eM
   + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
   + uHeat * ((1.0 - eM) * heatCol * 1.1 * mix(0.25, 1.0, broad) + eM * hEdge * 1.2)
-  + vec3(1.0, 0.25, 0.0024) * uSolid * pathCore;`);
+  + vec3(1.0, 0.21, 0.012) * uSolid * pathCore;`);
   };
   return m;
 }
