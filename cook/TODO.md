@@ -32,3 +32,4 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [ ] Pipes: view-dependent reflections, camera (right edge 94 %, feet 70 %), amber floor pool
 - [ ] Failure: orange light spill on floor, sparks at the contact corner
 - [ ] Send r28 empty hall + four shots back to Astra for scoring
+- [x] Remove the word "Neon" everywhere (dive caption, case study, stack list)

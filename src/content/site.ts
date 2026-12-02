@@ -66,7 +66,7 @@ export const privacy = {
       { name: "scanner", detail: "S3, Postgres, MySQL + endpoint agent" },
       { name: "website", detail: "Astro" },
     ],
-    data: "Neon Postgres with Drizzle. Tested with Vitest.",
+    data: "Postgres with Drizzle. Tested with Vitest.",
     modules: ["ROPA", "DPIA", "72-hour breach register", "Vendor risk", "Rights requests with SLA"],
   },
 };
@@ -236,7 +236,7 @@ export const stack: { layer: string; note: string; items: string[] }[] = [
   { layer: "Interface", note: "What people touch", items: ["React", "Next.js", "Astro", "Tailwind", "GSAP", "three.js"] },
   { layer: "Edge & APIs", note: "Where requests land", items: ["Cloudflare Workers", "Hono", "Fastify", "Express", "Node", "FastAPI"] },
   { layer: "Services & AI", note: "Where decisions get made", items: ["Multi-agent systems", "RAG", "OpenAI", "Groq", "Gemini", "MCP", "LangChain", "LangGraph", "n8n", "Prefect"] },
-  { layer: "Data", note: "What has to stay correct", items: ["PostgreSQL", "Neon", "Supabase", "MySQL", "MariaDB", "SQL Server", "MongoDB", "Qdrant", "Pinecone", "Drizzle", "SQLAlchemy"] },
+  { layer: "Data", note: "What has to stay correct", items: ["PostgreSQL", "Supabase", "MySQL", "MariaDB", "SQL Server", "MongoDB", "Qdrant", "Pinecone", "Drizzle", "SQLAlchemy"] },
   { layer: "Infrastructure", note: "Where it all runs", items: ["AWS S3", "EC2", "SSM", "Google Cloud Run", "Docker", "Kubernetes", "GitHub Actions"] },
 ];
 export const security = {

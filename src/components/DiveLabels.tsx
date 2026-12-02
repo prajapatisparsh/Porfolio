@@ -5,7 +5,7 @@ import { useHall } from "@/lib/store";
 const LAYERS = [
   { at: 0.46, title: "Interface", body: "One script tag. 11.8 KB, Shadow DOM, 22 Indian languages." },
   { at: 0.58, title: "Edge", body: "Hono on Cloudflare Workers. Consent events land in milliseconds." },
-  { at: 0.7, title: "Data", body: "Neon Postgres through Drizzle. Every event is an append, never an update." },
+  { at: 0.7, title: "Data", body: "Postgres through Drizzle. Every event is an append, never an update." },
   { at: 0.82, title: "Batch", body: "Each day rolls up into a SHA-256 Merkle root, signed with Ed25519." },
   { at: 0.94, title: "Anchor", body: "The signed root is timestamped on Bitcoin with OpenTimestamps. Anyone can verify a record without trusting us." },
 ];
