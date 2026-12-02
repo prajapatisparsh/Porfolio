@@ -17,3 +17,8 @@ User's words: "it should be really fucking great in UI", "research the fuck out 
 Plan: v2 (cook/PLAN.html). Story approved by the user 2026-12-01; v2 adds the Astra review fixes and small vignettes beside text. Build starts on the user's "go".
 Second opinion: the user can relay any prompt to another agent (Astra, models such as Astra 6.2) at any point, and Astra can also make assets. Use it for fresh-context critique and target images. Astra review #1 is saved in cook/ASTRA_REVIEW_1.md.
 User's words (2026-12-01): "can u add such similar animation in the footer or middle that are beside texts ... not so big as this one but small".
+
+## Time rule (user, 2026-12-02)
+The 18-hour floor counts ACTIVE development time, not wall clock. Idle stretches (waiting on the user or Astra, usage-limit
+pauses, overnight) do not count. Measured by cook/scripts/active_time.py from the session logs (gaps > 15 min excluded).
+Sound effects still come last, after 18 active hours.
