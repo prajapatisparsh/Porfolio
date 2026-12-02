@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox, useTexture } from "@react-three/drei";
+import { RoundedBox } from "@react-three/drei";
+import { useTex } from "./useTex";
 import { makeEdgeMaterial } from "./edgeMaterial";
 import { Sparks } from "./Sparks";
 import { NodeLabel, ForkLabel } from "./HashLabels";
@@ -38,7 +39,7 @@ function bus(p: Node, a: Node, b: Node, leavesA: string[], leavesB: string[]): B
 export const LEAF_PATH: Record<string, string[]> = { l0: ["l0", "n0", "root"], l1: ["l1", "n0", "root"], l2: ["l2", "n1", "root"], l3: ["l3", "n1", "root"] };
 
 export function Merkle({ position = [0, 0, 0] as [number, number, number], tampered = false, leaf = "l0", still = false }: { position?: [number, number, number]; tampered?: boolean; leaf?: string; still?: boolean }) {
-  const [rough, normal] = useTexture(["/tex/brushed_rough.jpg", "/tex/brushed_normal.jpg"]);
+  const [rough, normal] = useTex(["/tex/brushed_rough.jpg", "/tex/brushed_normal.jpg"]);
   useMemo(() => {
     for (const t of [rough, normal]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5); }
     normal.colorSpace = THREE.NoColorSpace;

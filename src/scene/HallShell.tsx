@@ -1,7 +1,7 @@
 "use client";
 import * as THREE from "three";
 import { useMemo } from "react";
-import { useTexture } from "@react-three/drei";
+import { useTex } from "./useTex";
 import { HALL } from "./shots";
 
 // Profile of the room in (r, y): vertical wall, then a shallow dome that curves in to the oculus ring.
@@ -54,13 +54,12 @@ function resample(pts: THREE.Vector2[], n: number) {
 const SHELL = resample(profile(120), 110);
 
 export function HallShell() {
-  const [col, nor, rou, wcol, wnor] = useTexture(["/tex/concrete_color.jpg", "/tex/concrete_normal.jpg", "/tex/concrete_rough.jpg", "/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
+  const [rou, wcol, wnor] = useTex(["/tex/concrete_rough.jpg", "/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
   useMemo(() => {
-    for (const t of [col, nor, rou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 1.6); t.anisotropy = 8; }
-    col.colorSpace = THREE.SRGBColorSpace; nor.colorSpace = THREE.NoColorSpace;
+    for (const t of [rou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 1.6); t.anisotropy = 8; }
     for (const t of [wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(28, 1.15 * SHELL.len / HALL.wallHeight); t.anisotropy = 8; }
     wcol.colorSpace = THREE.SRGBColorSpace; wnor.colorSpace = THREE.NoColorSpace;
-  }, [col, nor, rou, wcol, wnor]);
+  }, [rou, wcol, wnor]);
   const shellGeo = useMemo(() => new THREE.LatheGeometry(SHELL.pts, 28), []);
   const ribs = useMemo(() => [...ARCH_C.flatMap((c) => [archGeometry("z", -c, 0.15, 0.22, 0.12), archGeometry("z", c, 0.15, 0.22, 0.12)]), archGeometry("x", -5.3, 0.08, 0.12, 0.1), archGeometry("x", 5.3, 0.08, 0.12, 0.1)], []);
   const steel = useMemo(() => {

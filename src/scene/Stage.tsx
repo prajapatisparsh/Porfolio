@@ -91,7 +91,7 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
 
 function ReadySignal() {
   const n = useRef(0);
-  useFrame(() => { n.current++; window.__frames = n.current; if (n.current > 45) window.__ready = true; });
+  useFrame(() => { n.current++; window.__frames = n.current; if (n.current > (window.__still ? 45 : 15)) window.__ready = true; });
   return null;
 }
 

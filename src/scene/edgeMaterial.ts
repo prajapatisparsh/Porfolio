@@ -61,10 +61,11 @@ vec3 heatCol = mix(hCore, hFace, smoothstep(0.2, 0.8, 0.6 * rim + 0.7 * turb));
 float broad = smoothstep(uHalf.z * 0.86, uHalf.z * 0.97, abs(vLocal.z));
 heatCol = mix(heatCol, hHot, clamp(speck * 0.5, 0.0, 1.0));
 float nc = mn(vLocal * 9.0 + 3.0);
-vec3 qd = abs(vLocal) / uHalf; float pathCore;
-if (uHalf.x >= uHalf.y && uHalf.x >= uHalf.z) pathCore = 1.0 - smoothstep(0.42, 0.62, max(qd.y, qd.z));
-else if (uHalf.y >= uHalf.z) pathCore = 1.0 - smoothstep(0.42, 0.62, max(qd.x, qd.z));
-else pathCore = 1.0 - smoothstep(0.42, 0.62, max(qd.x, qd.y));
+// thin conductor: on whichever face we are, measure across the remaining short axis of the bar
+vec3 qd = abs(vLocal) / uHalf; vec2 sq;
+if (uHalf.x >= uHalf.y && uHalf.x >= uHalf.z) sq = qd.yz; else if (uHalf.y >= uHalf.z) sq = qd.xz; else sq = qd.xy;
+float across = max(sq.x, sq.y) > 0.97 ? min(sq.x, sq.y) : max(sq.x, sq.y);
+float pathCore = 1.0 - smoothstep(0.45, 0.72, across);
 totalEmissiveRadiance += uAmber * uGlow * eM
   + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
   + uHeat * ((1.0 - eM) * heatCol * 1.1 * mix(0.25, 1.0, broad) + eM * hEdge * 1.8)

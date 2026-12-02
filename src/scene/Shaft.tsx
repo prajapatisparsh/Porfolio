@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { RoundedBox, Text, useTexture } from "@react-three/drei";
+import { RoundedBox, Text } from "@react-three/drei";
+import { useTex } from "./useTex";
 import { useHall } from "@/lib/store";
 import { makeEdgeMaterial } from "./edgeMaterial";
 
@@ -11,7 +12,7 @@ import { makeEdgeMaterial } from "./edgeMaterial";
 export const SHAFT = { r: 1.7, depth: 15, rings: [1.6, 4.2, 6.8, 9.4, 12.0] };
 
 export function Shaft({ open = 0 }: { open?: number }) {
-  const [wcol, wnor] = useTexture(["/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
+  const [wcol, wnor] = useTex(["/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
   const wall = useMemo(() => {
     const c = wcol.clone(), n = wnor.clone();
     for (const t of [c, n]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 5); t.needsUpdate = true; }
@@ -22,7 +23,7 @@ export function Shaft({ open = 0 }: { open?: number }) {
   const lidMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#20262d", metalness: 0.7, roughness: 0.45 }), []);
   const ringCold = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#dbe8ff").multiplyScalar(2.4), toneMapped: false }), []);
   const ringAmber = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffb224").multiplyScalar(2.2), toneMapped: false }), []);
-  const [br, bn] = useTexture(["/tex/brushed_rough.jpg", "/tex/brushed_normal.jpg"]);
+  const [br, bn] = useTex(["/tex/brushed_rough.jpg", "/tex/brushed_normal.jpg"]);
   const block = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(0.6, 0.18, 0.14), edge: 0.022, glow: 0.9, roughnessMap: br, normalMap: bn }), [br, bn]);
   const hashes = useHall((s) => s.hashes);
   const collar = useRef<THREE.Group>(null!);

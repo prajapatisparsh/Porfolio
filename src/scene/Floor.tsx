@@ -1,7 +1,7 @@
 "use client";
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
-import { useTexture } from "@react-three/drei";
+import { useTex } from "./useTex";
 import { useFrame } from "@react-three/fiber";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -67,7 +67,7 @@ const shader = {
 
 export function Floor({ radius = 10, resolution = 1024, strength = 2.5, hole = 0 }: { radius?: number; resolution?: number; strength?: number; hole?: number }) {
   const holeRef = useRef(hole); holeRef.current = hole;
-  const [fCol, fNor, fRou, pud] = useTexture(["/tex/floor_color.webp", "/tex/floor_normal.png", "/tex/floor_rough.webp", "/tex/puddle.jpg"]);
+  const [fCol, fNor, fRou, pud] = useTex(["/tex/floor_color.webp", "/tex/floor_normal.png", "/tex/floor_rough.webp", "/tex/puddle.jpg"]);
   const reflector = useMemo(() => {
     for (const t of [fCol, fNor, fRou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; }
     fCol.colorSpace = THREE.SRGBColorSpace;
