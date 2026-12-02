@@ -6,10 +6,10 @@ import { makeGlass } from "../glass";
 
 // Exhibit 3: a permission boundary. A long row of thin vertical glass plates; the one that blocked
 // an unauthorized export glows red-amber around a small slot.
-export function GlassWall({ blocked = 42, count = 70, flashAt = 0 }: { blocked?: number; count?: number; flashAt?: number }) {
-  const glass = useMemo(() => { const m = makeGlass("#cbd9e8", 0.75, 0.025, "fin"); m.envMapIntensity = 1.6; m.roughness = 0.06; return m; }, []);
+export function GlassWall({ blocked = 32, count = 86, flashAt = 0 }: { blocked?: number; count?: number; flashAt?: number }) {
+  const glass = useMemo(() => { const m = makeGlass("#cbd9e8", 0.75, 0.025, "fin"); m.envMapIntensity = 0.45; m.roughness = 0.06; return m; }, []);
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.11 }), []);
-  const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5722", emissive: "#ff5722", emissiveIntensity: 2.6, toneMapped: true }), []);
+  const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5426", emissive: "#ff5426", emissiveIntensity: 2.6, toneMapped: true }), []);
   const base = useMemo(() => new THREE.MeshStandardMaterial({ color: "#59626c", metalness: 0.95, roughness: 0.26, envMapIntensity: 1.4 }), []);
   useFrame(() => {
     const t = flashAt ? (performance.now() - flashAt) / 1000 : 9;
@@ -32,8 +32,8 @@ export function GlassWall({ blocked = 42, count = 70, flashAt = 0 }: { blocked?:
                 {[[W / 2, 0, 0.019, H], [-W / 2, 0, 0.019, H], [0, H / 2, W, 0.019], [0, -H / 2, W, 0.019]].map(([px, py, w, h], k) => (
                   <mesh key={k} material={hot} position={[px, py, 0]}><boxGeometry args={[w, h, T + 0.004]} /></mesh>
                 ))}
-                <mesh material={hot} position={[0, 0.6, 0]}><boxGeometry args={[W * 0.86, 0.05, T + 0.01]} /></mesh>
-                <pointLight position={[0, -H / 2 + 0.4, 0.35]} intensity={4} distance={2.6} decay={1.5} color="#ff5a2a" />
+                <mesh material={hot} position={[0, 0.6, 0]}><boxGeometry args={[W * 0.86, 0.07, T + 0.01]} /></mesh>
+                <pointLight position={[0, 0.2, 0.4]} intensity={3} distance={3.2} decay={1.5} color="#ff5a2a" />
                 
               </>
             )}

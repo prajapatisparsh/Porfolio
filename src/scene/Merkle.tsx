@@ -49,12 +49,12 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     ...bus(N.n0, N.l0, N.l1, ["l0"], ["l1"]),
     ...bus(N.n1, N.l2, N.l3, ["l2"], ["l3"]),
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
-  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.32, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal })), [rough, normal]);
+  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.22, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal, edgeTint: "cold" })), [rough, normal]);
   const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.32, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
   const barMats = useMemo(() => bars.map((b) => {
     const t = 0.125, w = Math.max(Math.abs(b.to[0] - b.from[0]), t), h = Math.max(Math.abs(b.to[1] - b.from[1]), t);
     // bronze-black rods: no glow when intact, solid orange core when on the failing path
-    return makeEdgeMaterial({ half: new THREE.Vector3(w / 2, h / 2, t / 2), edge: t * 0.2, glow: 0.0, base: "#3b2c1c", metalness: 0.9, roughness: 0.55, roughnessMap: rough, normalMap: normal });
+    const m = makeEdgeMaterial({ half: new THREE.Vector3(w / 2, h / 2, t / 2), edge: t * 0.2, glow: 0.0, base: "#3b2c1c", metalness: 0.9, roughness: 0.5, roughnessMap: rough, normalMap: normal }); m.envMapIntensity = 0.55; return m;
   }), [bars, rough, normal]);
 
   const p = useRef(tampered && still ? 1 : 0);
@@ -73,12 +73,12 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       u.uHeat.value = onPath ? THREE.MathUtils.smoothstep(k, 0, 0.25) : 0;
       // only the failing proof path warms up; the rest of the system stays cold
       const onProof = path.includes(n.id) && n.id !== leaf;
-      u.uGlow.value = n.id === "root" ? 0.32 * (1 - 0.6 * THREE.MathUtils.smoothstep(k, 0.6, 1)) + 0.3 * THREE.MathUtils.smoothstep(k, 0.5, 0.8) : 0.32 + (onProof ? 0.35 * THREE.MathUtils.smoothstep(k, 0.3, 0.6) : 0);
+      u.uGlow.value = n.id === "root" ? 0.22 * (1 - 0.6 * THREE.MathUtils.smoothstep(k, 0.6, 1)) + 0.3 * THREE.MathUtils.smoothstep(k, 0.5, 0.8) : 0.22 + (onProof ? 0.3 * THREE.MathUtils.smoothstep(k, 0.3, 0.6) : 0);
     });
     const L = N[leaf] ?? N.l0;
     if (leafRef.current) {
       const s = THREE.MathUtils.smoothstep(k, 0, 0.3);
-      leafRef.current.position.set(L.x - 0.42 * s * Math.sign(L.x || -1), L.y - 0.22 * s, 0.25 * s);
+      leafRef.current.position.set(L.x - 0.42 * s * Math.sign(L.x || -1), L.y - 0.24 * s, -0.25 * s);
       leafRef.current.rotation.set(0, 0.3 * s, -0.2 * s * Math.sign(L.x || -1));
     }
     // light the path bottom-up, one level at a time
@@ -86,14 +86,14 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       const lit = b.path.includes(leaf);
       const level = b.from[1] < 1.6 ? 0 : 1;
       const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = on * 0.4; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 1.15;
+      barMats[i].userData.uniforms.uGlow.value = on * 0.4; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 2.2;
     });
     // the recomputed root splits away from the signed root
     const f = THREE.MathUtils.smoothstep(k, 0.6, 1);
     if (fork.current) {
       fork.current.visible = f > 0.001;
       fork.current.position.set(N.root.x + 2.7 * f, N.root.y + 0.5 * f, 0.3 * f);
-      fork.current.rotation.set(0, -0.2 * f, 0.12 * f);
+      fork.current.rotation.set(0, -0.2 * f, 0.12 * f); fork.current.scale.setScalar(1 - 0.1 * f);
       forkMat.userData.uniforms.uHeat.value = f;
     }
     void root;
@@ -106,6 +106,13 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
           {!still && <NodeLabel id={n.id} w={n.w} tampered={tampered} />}
         </RoundedBox>
       ))}
+      {tampered && (
+        <mesh position={[(N[leaf]?.x ?? -3.42) + 0.42, -0.08 / 0.87 + 0.006, -0.2]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+          <planeGeometry args={[2.3, 1.1]} />
+          <shaderMaterial transparent depthWrite={false} uniforms={{}} vertexShader={"varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }"}
+            fragmentShader={"varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * vec2(2.0, 2.0); float a = exp(-dot(p, p) * 3.2) * 0.7; gl_FragColor = vec4(0.0, 0.0, 0.0, a); }"} />
+        </mesh>
+      )}
       <Sparks active={tampered} still={still} position={[(N[leaf]?.x ?? -3.4) + 0.5, 0.02, 0.4]} />
       {tampered && <pointLight position={[(N[leaf]?.x ?? -3.4) + 0.8, 0.06, 1.3]} intensity={7.5} distance={3.2} decay={1.6} color="#ff8a1c" />}
       <RoundedBox ref={fork} args={[N.root.w, N.root.h, TREE.depth]} radius={0.06} smoothness={3} position={[N.root.x, N.root.y, 0]} material={forkMat} visible={false}>

@@ -127,7 +127,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#0a0e13"]} />
-      <fogExp2 attach="fog" args={["#17212c", 0.018]} />
+      <fogExp2 attach="fog" args={["#17212c", 0.0135]} />
       {!still && <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.75, d - 0.35))} onIncline={() => setDpr((d) => Math.min(small ? 1.5 : 1.8, d + 0.2))} flipflops={3} />}
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}

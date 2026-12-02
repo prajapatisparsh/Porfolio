@@ -49,19 +49,26 @@ metalnessFactor = mix(metalnessFactor, 1.0, eM);`)
       .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
 roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-float turb = mn(vLocal * 6.0) * 0.5 + mn(vLocal * 19.0) * 0.3 + mn(vLocal * 57.0) * 0.2;
+float turb = mn(vLocal * 15.0) * 0.5 + mn(vLocal * 45.0) * 0.3 + mn(vLocal * 120.0) * 0.2;
 vec2 rq = abs(vLocal.xy) / uHalf.xy; float rim = smoothstep(0.35, 1.0, max(pow(rq.x, 1.6), rq.y));
-float speck = pow(mn(vLocal * 220.0), 9.0) * 6.0;
+float speck = pow(mn(vLocal * 260.0), 8.0) * 9.0;
 // molten amber (Astra palette, linear): core #9E3303, face #E76C05, hot #FF980A, edges #FFC044.
 // Kept at modest intensity so tone mapping does not wash the orange out to yellow-white.
-vec3 hCore = vec3(0.34, 0.033, 0.001), hFace = vec3(0.80, 0.15, 0.0015), hHot = vec3(1.0, 0.31, 0.003), hEdge = vec3(1.0, 0.53, 0.058);
-vec3 heatCol = mix(hCore, hFace, smoothstep(0.15, 0.85, 0.55 * rim + 0.75 * turb));
+// R26 palette: core #8C2F03, body #C65104, hot #F88608, edge #FFB83A (linear)
+vec3 hCore = vec3(0.26, 0.028, 0.001), hFace = vec3(0.56, 0.082, 0.0012), hHot = vec3(0.94, 0.24, 0.0024), hEdge = vec3(1.0, 0.48, 0.042);
+vec3 heatCol = mix(hCore, hFace, smoothstep(0.2, 0.8, 0.6 * rim + 0.7 * turb));
+// side faces stay mostly metal; the energy shows on the broad faces
+float broad = smoothstep(uHalf.z * 0.86, uHalf.z * 0.97, abs(vLocal.z));
 heatCol = mix(heatCol, hHot, clamp(speck * 0.5, 0.0, 1.0));
 float nc = mn(vLocal * 9.0 + 3.0);
+vec3 qd = abs(vLocal) / uHalf; float pathCore;
+if (uHalf.x >= uHalf.y && uHalf.x >= uHalf.z) pathCore = 1.0 - smoothstep(0.42, 0.62, max(qd.y, qd.z));
+else if (uHalf.y >= uHalf.z) pathCore = 1.0 - smoothstep(0.42, 0.62, max(qd.x, qd.z));
+else pathCore = 1.0 - smoothstep(0.42, 0.62, max(qd.x, qd.y));
 totalEmissiveRadiance += uAmber * uGlow * eM
   + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
-  + uHeat * ((1.0 - eM) * heatCol * 1.55 + eM * hEdge * 1.7)
-  + vec3(1.0, 0.24, 0.008) * uSolid;`);
+  + uHeat * ((1.0 - eM) * heatCol * 1.1 * mix(0.25, 1.0, broad) + eM * hEdge * 1.8)
+  + vec3(1.0, 0.25, 0.0024) * uSolid * pathCore;`);
   };
   return m;
 }

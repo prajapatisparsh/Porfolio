@@ -30,7 +30,7 @@ function buildMaps(wet: HTMLImageElement) {
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
     const dx = Math.min(Math.abs(x - half), x, PX - 1 - x), dy = Math.min(Math.abs(y - half), y, PX - 1 - y);
     const ds = Math.min(dx, dy);
-    if (ds < seam + 2) { const i = y * PX + x; height[i] = Math.min(height[i], THREE.MathUtils.smoothstep(ds, seam * 0.5, seam + 1.5) * 0.5 + 0.5); }
+    if (ds < seam + 2) { const i = y * PX + x; height[i] = Math.min(height[i], THREE.MathUtils.smoothstep(ds, seam * 0.5, seam + 1.5) * 0.62 + 0.38); }
   }
   // wet roughness scan, sampled into the same tile
   const c0 = document.createElement("canvas"); c0.width = c0.height = PX;
@@ -45,7 +45,7 @@ function buildMaps(wet: HTMLImageElement) {
     const h = height[i];
     const hl = height[y * PX + ((x + PX - 1) % PX)], hr = height[y * PX + ((x + 1) % PX)];
     const hu = height[((y + PX - 1) % PX) * PX + x], hd = height[((y + 1) % PX) * PX + x];
-    const nx = (hl - hr) * 3.4, ny = (hd - hu) * 3.4, nz = 1;
+    const nx = (hl - hr) * 4.3, ny = (hd - hu) * 4.3, nz = 1;
     const len = Math.hypot(nx, ny, nz);
     iNor.data[o] = (nx / len * 0.5 + 0.5) * 255; iNor.data[o + 1] = (ny / len * 0.5 + 0.5) * 255; iNor.data[o + 2] = (nz / len * 0.5 + 0.5) * 255; iNor.data[o + 3] = 255;
     const w = wetData[o] / 255;
@@ -95,7 +95,7 @@ const shader = {
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*0.6), n2(vWorld.xz*0.6 + 7.3)) - 0.5) * vec2(0.004, 0.007);
-      float lod = mix(rough * 3.6 + 1.6, 0.9, puddle);
+      float lod = mix(rough * 2.6 + 1.05, 0.6, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
@@ -105,15 +105,15 @@ const shader = {
       float fres = 0.06 + 0.94 * pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
       float wet = clamp(1.0 - rough * 1.1, 0.0, 1.0);
       float d = length(vWorld.xz - uPoolCenter);
-      vec3 light = uAmbient * 0.1 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.8;
+      vec3 light = uAmbient * 0.15 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.8;
       float fade = exp(-max(vWorld.z - uFadeZ, 0.0) * uFadeK);
       // wet sheen: the floor along the line from the viewer to the light shaft reflects it as a long cool streak
       vec2 cam = cameraPosition.xz, beam = uPoolCenter;
       vec2 ab = beam - cam; float tl = clamp(dot(vWorld.xz - cam, ab) / dot(ab, ab), 0.0, 1.05);
       float dl = length(vWorld.xz - (cam + ab * tl));
-      float sheen = exp(-dl * dl / (0.18 + 0.35 * tl * tl)) * smoothstep(0.15, 0.9, tl) * (0.25 + 0.75 * puddle) * wet * solid;
+      float sheen = (0.7 + 0.6 * n2(vWorld.xz * vec2(1.5, 0.4))) * exp(-dl * dl / (0.08 + 0.22 * tl * tl)) * smoothstep(0.15, 0.9, tl) * (0.25 + 0.75 * puddle) * wet * solid;
       vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * mix(0.5, 1.0, puddle) * uStrength * mix(0.35, 1.0, fade) * mix(0.3, 1.0, solid)
-               + uPool * sheen * 0.55;
+               + uPool * sheen * 0.75;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

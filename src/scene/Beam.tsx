@@ -28,7 +28,7 @@ void main(){
   float grain = smoothstep(0.62, 0.9, noise(vWorld*9.0 + vec3(0.0,-uTime*0.25,0.0)));
   float ang = atan(vWorld.z + 0.4, vWorld.x);
   float streak = 0.8 + 0.35 * noise(vec3(ang * 3.0, vWorld.y * 0.25, uTime * 0.03)) * noise(vec3(ang * 5.0 + 2.0, vWorld.y * 0.6, 1.0));
-  float a = core * fall * (0.45 + 0.85*dust) * streak + core*grain*0.12*h;
+  float a = core * fall * (0.3 + 1.15*dust*dust*1.6) * streak + core*grain*0.12*h;
   gl_FragColor = vec4(uColor * a * uIntensity, 1.0);
 }`;
 
@@ -42,7 +42,7 @@ export function Beam({ still = false }: { still?: boolean }) {
   return (
     <group position={[0, 0, -0.4]}>
       <mesh position={[0, h / 2, 0]} material={mat}>
-        <cylinderGeometry args={[HALL.oculus * 0.98, HALL.oculus * 2.1, h, 64, 1, true]} />
+        <cylinderGeometry args={[HALL.oculus * 0.98, HALL.oculus * 1.7, h, 64, 1, true]} />
       </mesh>
 
     </group>

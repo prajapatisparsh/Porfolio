@@ -30,18 +30,24 @@ float gn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix
       float a1 = exp(-pow((ang - 0.42 - wob) / 0.03, 2.0)) * i1 + exp(-pow((ang - 0.27 + wob) / 0.02, 2.0)) * 0.6 * i2;
       float a2 = exp(-pow((ang - 0.62 + wob * 0.6) / 0.02, 2.0)) * 0.6 * (1.0 - i2 * 0.6);
       float lowB = exp(-pow((ang - 2.35 - wob * 2.0) / 0.2, 2.0)) * (0.35 + 0.65 * gn(vec2(vGLocal.y * 1.3, 3.1)));
-      strip = (a1 + a2) * front; stripCol = vec3(0.92, 0.96, 1.0) * strip * 1.25 + vec3(0.55, 0.7, 0.9) * lowB * 0.45 * front;
+      // secondary internal bands, dimmer and wandering
+      float b3 = exp(-pow((ang - 1.15 + wob * 1.5) / 0.05, 2.0)) * 0.35 * gn(vec2(vGLocal.y * 0.6, 2.0));
+      float b4 = exp(-pow((ang + 0.55 - wob) / 0.04, 2.0)) * 0.3 * gn(vec2(vGLocal.y * 0.7, 4.0));
+      float b5 = exp(-pow((ang - 1.85 - wob) / 0.06, 2.0)) * 0.25;
+      strip = (a1 + a2) * 1.6 * front + (b3 + b4 + b5) * front; stripCol = vec3(0.92, 0.96, 1.0) * strip * 1.25 + vec3(0.55, 0.7, 0.9) * lowB * 0.55 * front;
       strip += lowB * 0.25 * front;` : ""}
       ${K === 2 ? `
       float xw = vGLocal.x / 0.46 + 0.5; float yh = vGLocal.y / 3.3 + 0.5;
       float face = 1.0;
       float len = 0.12 + 0.45 * vGSeed; float on = step(0.35, fract(vGSeed * 7.31));
-      float v1 = exp(-pow((xw - 0.08) / 0.018, 2.0)) * smoothstep(1.0 - len, 1.0 - len + 0.04, yh) * on;
-      float low = 0.0;
-      strip = (v1 * 0.55 + low * 0.14) * face; stripCol = vec3(0.85, 0.92, 1.0) * strip;` : ""}
+      float bx = min(xw, 1.0 - xw), by = min(yh, 1.0 - yh);
+      float outline = (1.0 - smoothstep(0.0, 0.012, bx)) * 0.16 + (1.0 - smoothstep(0.0, 0.004, by)) * 0.2;
+      float v1 = (1.0 - smoothstep(0.0, 0.02, xw)) * smoothstep(1.0 - len, 1.0 - len + 0.03, yh) * on * 0.4;
+      float low = (1.0 - smoothstep(0.0, 0.006, yh)) * 0.35;
+      strip = (v1 + low + outline) * face; stripCol = vec3(0.85, 0.92, 1.0) * strip;` : ""}
       totalEmissiveRadiance += vec3(0.62,0.74,0.9) * fr * ${(rim * 0.7).toFixed(2)} + stripCol;`)
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
-      gl_FragColor.a = clamp(${(opacity * 1.4).toFixed(3)} + fr * 0.55 + dot(gl_FragColor.rgb, vec3(0.3)) * ${K === 2 ? "0.12" : "0.5"} + strip * 0.8, 0.0, 1.0);`);
+      gl_FragColor.a = clamp(${(opacity * 1.4).toFixed(3)} + fr * ${K === 1 ? "0.34" : "0.5"} + dot(gl_FragColor.rgb, vec3(0.3)) * ${K === 2 ? "0.1" : K === 1 ? "0.3" : "0.5"} + strip * 0.8, 0.0, 1.0);`);
   };
   return m;
 }

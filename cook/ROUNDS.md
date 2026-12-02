@@ -334,3 +334,22 @@ User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts 
   Left: path slightly yellow; pipes installation small (~77% W). Sent target-vs-r24 for Astra (cook/compare/r24astra).
 ## Round 25 — path colour → orange (#FF7A0A-ish, 1.15), S02 fov 48→44.
 - r25 result: S03 path now true orange (KEEP). S02 fov 44 fills width but clips skylight → compromise fov 46 / shift .19 for next render.
+
+## Bug fix (user report, phone): exhibit vanished on pinch-zoom
+- Cause: iOS pinch-zoom shrinks innerHeight and pans the layout viewport → read as scroll → dive > 0.03 sank the tree.
+- Fix: dive held while visualViewport.scale > 1, measured on layout viewport; exhibit sinks only at dive > 0.075 (floor opens 0.08).
+- Verified with cook/scripts/pinch-test.mjs (zoom 2.5x + pan 120px: overlay opacity stays 1). Deployed to production URL.
+
+## Round 26 — Astra review 4 (R24 = 64.1/100; cook/ASTRA_REVIEW_4 summary below)
+Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop redesigning the tree; fix the hall.
+- Hall: one continuous shell (wall flows into vault, panels run up, fades dark with height); fuller vault (crowns up); arch #101820
+  rough .22 with narrow cold rim highlights; 2 faint longitudinal ribs; skylight lip −30%, colour #D3E8F8.
+- Failure: R26 palette (#8C2F03/#C65104/#F88608/#FFB83A), finer turbulence + speckle, side faces mostly metal, face −30%.
+- Proof path: thin emissive core (≈half the bar) #FF8A08-ish; inactive connector env −40%. Node trim −30% with cold top bevels.
+- Fallen leaf pushed back (raises on screen), contact shadow; floating fork −10%.
+- Pipes: Y 1.45, camera lower (1.0) shift .21; cubes 30% taller, gaps −30%, face +20%, edges −20%; layered glass bands (5),
+  peaks +60%, grey wash −40%; stronger orange floor light.
+- Fins: row now through hall centre, 86 fins, blocked #32; solved camera (near 9%, far 94%, hot 67%, skylight 74%/visible);
+  boundary-attached highlights + faint outlines + bottom edge, env .45; hot fin #FF5426, thicker bar, light off the base.
+- Floor: blur −30%, perforation normals +25%, seams back, local ambient +50%, irregular narrow skylight sheen.
+- Beam narrower (−20%), more density variation; haze −30%; fog −25%.
