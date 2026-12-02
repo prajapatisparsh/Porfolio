@@ -261,3 +261,11 @@ Changes: sections jury fixes by builder (hierarchy, hall panels, perforated divi
 Raw A: 72/62/70/55/50, 55/58/65/45/45, 62/55/55/45/45, 45/50/62/35/40. Raw B: 80/72/80/62/58, 55/68/78/55/55, 65/60/70/52/50, 62/62/75/55/55.
 UI jury r13: design 7.6, usability 6.8, creativity 8.3, content 7.4 (was 7.0/6.0/8.0/7.0). Top: link the editable sentence to the tree visibly (hash on block faces, editable affordance), action buttons as primary CTAs + named exhibit tabs, exhibit state labels in-scene, section layout/size items (sent to builder).
 Applied after scoring (renders in r14): sparks on failure, grounded leaf, Y-cradles, dark-steel connectors (only the failure path glows), S04 aimed down the row with 92 fins to the wall, softer glass glints.
+
+## Round 14
+
+Time (real): 01:15 to 02:05 UTC | elapsed 8.4h
+Changes: hashes printed on every block (leaf 0 = the editable sentence's hash; root = signed root; forked root = recomputed hash), in-scene exhibit notes, named tabs Ledger/Sync/Wall, primary CTAs, Edit chip, character diff on failure, record in display face 30-52px; sparks on failure; grounded leaf; Y-cradles; dark-steel connectors; S04 longer row (92 fins), taller fins, wide-lens compromise camera (the 9.5m hall cannot reproduce the reference corridor framing at a normal lens). Sections builder round 2 (CRM fold, body 16-17px, stats list on mobile, full-row toggles, contact line "Let's build something you can verify.").
+Usage pacing: one scene critic (A, the stricter one) + one UI jury this round.
+Scene critic A (single, stricter; compare with A-raw history, not medians): S01 72/62/70/58/55 · S02 55/58/62/50/50 · S03 60/55/55/45/48 · S04 40/50/65/45/40. A-raw r13: S01 72/62/70/55/50 · S04 45/50/62/35/40.
+UI jury r14 (sonnet): design 8.5, usability 7, creativity 9, content 8 (~8.2). Top: link sentence to leaf 0 visibly, move tree away from text, tab captions, bigger scroll cue, meta text ≥12-13px, case-study compositions too similar.
