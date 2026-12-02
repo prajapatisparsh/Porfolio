@@ -75,7 +75,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     const L = N[leaf] ?? N.l0;
     if (leafRef.current) {
       const s = THREE.MathUtils.smoothstep(k, 0, 0.3);
-      leafRef.current.position.set(L.x + 0.1 * s * Math.sign(L.x || -1), L.y - 0.52 * s, 0.25 * s);
+      leafRef.current.position.set(L.x + 0.1 * s * Math.sign(L.x || -1), L.y - 0.2 * s, 0.25 * s);
       leafRef.current.rotation.set(0, 0.35 * s, -0.32 * s * Math.sign(L.x || -1));
     }
     // light the path bottom-up, one level at a time
