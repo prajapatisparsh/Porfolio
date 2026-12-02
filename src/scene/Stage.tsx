@@ -121,7 +121,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
     <Canvas
       shadows
       dpr={dpr}
-      gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05, preserveDrawingBuffer: still }}
+      gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12, preserveDrawingBuffer: still }}
       camera={{ position: shot.pos, fov: shot.fov }}
       frameloop={active ? "always" : "never"}
       style={{ position: "absolute", inset: 0 }}

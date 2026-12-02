@@ -316,3 +316,8 @@ User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts 
 ## Round 21 — Astra assets
 - Env map → Astra's 360 hall with reflection cards (public/env/hall_astra.jpg). Floor wet/dry from Astra puddle mask (public/tex/puddle.jpg).
 - Vercel: project sparsh-portfolio created in user's team, linked to repo; first deployment dpl_GmQGpWxhtM94qxaCPRnwNd1pxueK (marked production by Vercel as first deploy of new project; vercel.app URL only).
+
+## Round 21 — Astra env + puddle mask: KEEP (floor now patchy wet/dry; env subtle). Sent target-vs-r21 to Astra (cook/compare/r21astra).
+## Round 22 — S03 back toward target (saturated orange failure, orange path, leaf light off the block), trim glow 0.32: KEEP.
+  Self-critique vs target: failed blocks too yellow/flat; S01 darker than target, weak beam pool on floor.
+## Round 23 — ember hue deeper (#ff4507-ish core, crackle), exposure 1.05→1.12, floor beam pool radius 3.0 and +45%. Rendering S01, S03.

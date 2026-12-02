@@ -72,7 +72,7 @@ const shader = {
     color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null },
     tColor: { value: null }, tRough: { value: null }, tNormal: { value: null }, tPuddle: { value: null },
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
-    uPool: { value: new THREE.Color("#a3bcd8") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
+    uPool: { value: new THREE.Color("#a3bcd8") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 3.0 },
     uStrength: { value: 1.0 }, uStreak: { value: 0.045 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
   },
   vertexShader: /* glsl */ `
@@ -105,7 +105,7 @@ const shader = {
       float fres = 0.06 + 0.94 * pow(1.0 - clamp(V.y, 0.0, 1.0), 4.0);
       float wet = clamp(1.0 - rough * 1.1, 0.0, 1.0);
       float d = length(vWorld.xz - uPoolCenter);
-      vec3 light = uAmbient * 0.1 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.55;
+      vec3 light = uAmbient * 0.1 + uPool * exp(-d*d/(uPoolRadius*uPoolRadius)) * 0.8;
       float fade = exp(-max(vWorld.z - uFadeZ, 0.0) * uFadeK);
       // wet sheen: the floor along the line from the viewer to the light shaft reflects it as a long cool streak
       vec2 cam = cameraPosition.xz, beam = uPoolCenter;

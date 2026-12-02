@@ -51,12 +51,12 @@ roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
 float turb = mn(vLocal * 6.0) * 0.5 + mn(vLocal * 19.0) * 0.3 + mn(vLocal * 57.0) * 0.2;
 vec2 rq = abs(vLocal.xy) / uHalf.xy; float rim = smoothstep(0.35, 1.0, max(pow(rq.x, 1.6), rq.y));
 float speck = pow(mn(vLocal * 220.0), 9.0) * 6.0;
-float inner = (0.42 + 0.5 * rim) * (0.5 + 0.85 * turb) + speck * (0.3 + rim);
-vec3 hotEdge = vec3(1.0, 0.6, 0.16);
+float inner = (0.26 + 0.5 * rim) * (0.3 + 1.2 * turb * turb) + speck * (0.6 + rim);
+vec3 hotEdge = vec3(1.0, 0.52, 0.12);
 float nc = mn(vLocal * 9.0 + 3.0);
 totalEmissiveRadiance += uAmber * uGlow * eM
   + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
-  + uHeat * ((1.0 - eM) * vec3(1.0, 0.34, 0.04) * inner + eM * hotEdge * 2.6);`);
+  + uHeat * ((1.0 - eM) * vec3(1.0, 0.27, 0.025) * inner + eM * hotEdge * 2.6);`);
   };
   return m;
 }
