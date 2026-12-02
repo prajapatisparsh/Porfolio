@@ -298,3 +298,10 @@ User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts 
 - Result vs r16 (cook/compare/r18/S02_r16v18.jpg, S04_r16v18.jpg): marginal gain; fins read slightly thicker, no regressions. KEEP.
 - No critic run this round (change too small to move scores). Waiting on Astra's per-image guidance on r16 comparisons before the next big pass.
 - Vercel: connector only sees team "Milan" (milan18, no projects); asked user to confirm before deploying.
+
+## Round 19 (2026-12-02 ~03:45 UTC) — shared world per Astra review 2
+- Transverse arches (barrel-vault read), no ceiling rings, oculus 1.4, faceted walls, ambient −50%, spot +40%, fog −30%, streaky wider beam,
+  finer perforations, softer reflections, S04 solved broadside camera (fins 13%→93%, hot fin 72%).
+- vs r16 (cook/compare/r19): KEEP. Architecture reads as a vault/tunnel; S04 composition fixed; fallen leaf readable.
+- Defects found: floor normal distortion too strong (rippling water look) and arches shade like round pipes → both fixed in r20 code.
+- Vercel: user's own team now connected; deploy blocked: "add a Login Connection to your GitHub account first" (user action).
