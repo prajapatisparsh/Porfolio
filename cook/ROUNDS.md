@@ -368,3 +368,4 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - Vault darker (0.2 at top), floor blur −35%, stronger skylight sheen.
 - r27b: hairline cold highlights along each arch (vertex-colour variation), bluer dimmer sky with visible lip, beam +35%.
   Self-assessment: biggest step toward R01 so far (nested glassy arches, floor streaks). Sent empty hall + S01 to Astra.
+- r27c: front arch widened (half-span 7.6) so its legs leave the fins view; S02/S03/S04 checked in the new hall.

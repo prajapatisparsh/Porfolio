@@ -44,7 +44,7 @@ function archGeometry(axis: "x" | "z", c: number, w: number, d: number, inset: n
 }
 // Free-standing nave arches (Astra review 5): tall, rounded, springing from the floor, so the hall reads as a vaulted
 // chamber rather than a low tunnel. Profile: vertical legs to h0, then a superellipse crown up to H. [z, half-span, H]
-const NAVE: [number, number, number][] = [[3.2, 5.8, 5.5], [-2.6, 5.6, 5.5], [-5.2, 5.4, 5.35], [-7.3, 4.4, 4.9]];
+const NAVE: [number, number, number][] = [[3.2, 7.6, 5.5], [-2.6, 5.6, 5.5], [-5.2, 5.4, 5.35], [-7.3, 4.4, 4.9]];
 function naveArch(z: number, a: number, Ht: number, w: number, d: number) {
   const h0 = 2.0, p = 2.4, pts: [number, number][] = [[-a, 0], [-a, h0]];
   for (let i = 1; i < 80; i++) { const u = -a + (2 * a * i) / 80; pts.push([u, h0 + (Ht - h0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / a, p)), 1 / p)]); }
