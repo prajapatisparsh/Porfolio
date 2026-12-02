@@ -77,7 +77,7 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     // switching exhibits opens the new one at its default view (the visitor's drag angle is reset), then they can look around
     if (ex !== lastEx.current) { lastEx.current = ex; homing.current = true; vel.current = 0; idle.current = 0; yaw.current = Math.atan2(Math.sin(yaw.current), Math.cos(yaw.current)); }
     if (homing.current) { if (drag.current) homing.current = false; else { yaw.current *= reduced ? 0 : Math.exp(-3 * dt); if (Math.abs(yaw.current) < 0.001) { yaw.current = 0; homing.current = false; } } }
-    const want = ex === 1 ? { yo: 0, y: 1.15, r: 0.95, tx: 0, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: -0.62, y: 1.3, r: 0.97, tx: -2.2, ty: 1.45, tz: -4.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
+    const want = ex === 1 ? { yo: 0, y: 1.15, r: 0.95, tx: 0, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: 0.32, y: 1.05, r: 1.15, tx: -3.0, ty: 1.3, tz: -1.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
     const f = frame.current, k = reduced ? 1 : 1 - Math.exp(-2.4 * dt);
     (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
     const yy = yaw.current + sway + f.yo;

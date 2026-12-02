@@ -690,3 +690,7 @@
 
 .ct-ledger { margin: 20px 0 0; font-size: 13px; color: #9aa3ae; }
 .ct-ledger a { color: var(--amber); }
+
+/* work row previews with a 3D vignette: the card frames the vignette; its flat mini-UI would sit underneath it */
+.wk-row[data-vig="true"] .wk-preview .mini { visibility: hidden; }
+.wk-row[data-vig="true"] .wk-media .vignette-slot { top: calc(50% + 12px); z-index: 1; }
