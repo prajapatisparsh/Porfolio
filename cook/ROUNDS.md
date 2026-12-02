@@ -353,3 +353,11 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
   boundary-attached highlights + faint outlines + bottom edge, env .45; hot fin #FF5426, thicker bar, light off the base.
 - Floor: blur −30%, perforation normals +25%, seams back, local ambient +50%, irregular narrow skylight sheen.
 - Beam narrower (−20%), more density variation; haze −30%; fog −25%.
+- r26 result: KEEP. S01 vault continuous (no wall/ceiling line); S02 pipes higher, layered glass; S04 row reaches 96% W with skylight;
+  S03 failure closer to target. Regression found & fixed: proof-path core was zero on every visible face (axis bug) → r26b S03 OK.
+## Loading performance (user report: laggy loading screen on first load, most devices)
+- Causes: loader redrew ~2k dots/frame on the main thread; floor maps built in JS (1024² loops); images decoded at GPU upload;
+  all shaders compiled in one blocking first frame; vignette canvas compiled at the same time; loader waited 45 full frames.
+- Fixes: CSS/SVG loader (compositor-only); floor maps baked (cook/scripts/bake_floor.py); ImageBitmapLoader (off-thread decode);
+  two unused textures dropped; compileAsync before first frame; vignettes start after the hall; ready after 15 frames.
+- Measured (CPU-only renderer, phone viewport): ready 28.4 s → 15.0 s, main-thread long tasks 68 → 20 (cook/scripts/load-test.mjs).
