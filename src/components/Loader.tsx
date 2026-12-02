@@ -16,7 +16,7 @@ function treeSegments(): Seg[] {
   const RW = 0.26, RH = 0.1, RY = -0.04, LW = 0.24, LH = 0.1, LY = 0.3, LX = 0.2;
   // leaves first (the animation draws in this order), then the connectors up, then the root
   box(-LX, LY, LW, LH); box(LX, LY, LW, LH);
-  const top = LY - LH / 2 - d * 0.5, bus = (RY + RH / 2 + top) / 2;
+  const top = LY - LH / 2 - d, bus = (RY + RH / 2 + top) / 2;
   segs.push([-LX + d / 2, top, -LX + d / 2, bus], [LX + d / 2, top, LX + d / 2, bus], [-LX + d / 2, bus, LX + d / 2, bus], [0, bus, 0, RY + RH / 2]);
   box(0, RY, RW, RH);
   return segs;
@@ -78,7 +78,7 @@ export function Loader({ ready }: { ready: boolean }) {
     let main: ReturnType<typeof painter> | null = null;
     try {
       if (!("transferControlToOffscreen" in c)) throw new Error("no offscreen");
-      url = URL.createObjectURL(new Blob([WORKER_SRC.replace('"__PAINTER__"', painter.toString())], { type: "text/javascript" }));
+      url = URL.createObjectURL(new Blob([WORKER_SRC.replace("__PAINTER__", painter.toString())], { type: "text/javascript" }));
       worker = new Worker(url);
       const off = c.transferControlToOffscreen();
       worker.postMessage({ canvas: off, dots, reduced, ...dims() }, [off]);

@@ -2,17 +2,17 @@
 Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not started
 
 ## From the user
-- [~] Loader: original tracing dots, smooth (Web Worker / OffscreenCanvas) — no more lag on first load
-- [~] Loader: simpler two-level tree (root + two leaves), connectors meet the boxes cleanly
-- [~] Hero text: calmer typography like concept U02 (Geist 400, quiet mono metadata)
-- [~] Dive captions: no grey box, clean light text
-- [~] Phone: everything blurry → DPR floor 1.3 (was dropping to 0.75), sharper floor reflection
-- [~] Phone: blurry hash text on 3D blocks → hidden < 700 px (hashes shown as real text in the hero/panel)
-- [~] Phone: headline third line clipped → box re-fits after web font loads
-- [~] Connector bars glitching at joints (z-fighting) → horizontal bars slightly thinner
-- [~] Tab switch must open each exhibit at its default view (like a new page opens at the top)
-- [~] Shaft anchor label overflowed its block → shorter text
-- [~] Work list "factory" preview: 3D vignette drawn over the role chips → clean card
+- [x] Loader: original tracing dots, smooth (Web Worker / OffscreenCanvas) — no more lag on first load
+- [x] Loader: simpler two-level tree (root + two leaves), connectors meet the boxes cleanly
+- [x] Hero text: calmer typography like concept U02 (Geist 400, quiet mono metadata)
+- [x] Dive captions: no grey box, clean light text
+- [x] Phone: everything blurry → DPR floor 1.3 (was dropping to 0.75), sharper floor reflection
+- [x] Phone: blurry hash text on 3D blocks → hidden < 700 px (hashes shown as real text in the hero/panel)
+- [x] Phone: headline third line clipped → box re-fits after web font loads
+- [x] Connector bars glitching at joints (z-fighting) → horizontal bars slightly thinner
+- [x] Tab switch must open each exhibit at its default view (like a new page opens at the top)
+- [x] Shaft anchor label overflowed its block → shorter text
+- [x] Work list "factory" preview: 3D vignette drawn over the role chips → clean card
 - [x] Crooked / leaning-left camera (idle sway accumulated) → bounded sway, subject centred
 - [x] Exhibit vanished on pinch-zoom; tree sank on tiny scrolls
 - [x] Tab-switch lag (hidden exhibits compiled on first click) + camera glide per exhibit
@@ -28,7 +28,7 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [ ] P1 floor: directional reflection breakup, colder streaks under ribs, perforations +30 %, local floor brightness to target RGB
 - [ ] P1 cold wall illumination (+25–35 % local)
 - [ ] P2 trapezoid reflection on block faces (separate face/bevel roughness)
-- [~] Fins camera re-solved for the row down the hall (far end limited to ~82 % by hall width)
+- [x] Fins camera re-solved for the row down the hall (far end limited to ~82 % by hall width)
 - [ ] Pipes: view-dependent reflections, camera (right edge 94 %, feet 70 %), amber floor pool
 - [ ] Failure: orange light spill on floor, sparks at the contact corner
 - [ ] Send r28 empty hall + four shots back to Astra for scoring
