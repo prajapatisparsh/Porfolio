@@ -106,7 +106,7 @@ float sn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix
         .replace("#include <color_fragment>", `#include <color_fragment>
 float along = abs(vShellW.x) > ${(W - 0.05).toFixed(3)} ? vShellW.z : vShellW.x;
 float streak = smoothstep(0.45, 0.85, sn(vec2(along * 1.7, vShellW.y * 0.22)) * 0.7 + sn(vec2(along * 5.0, vShellW.y * 0.6)) * 0.3);
-float rear = mix(1.0, 0.6, smoothstep(-4.5, -10.0, vShellW.z));
+float rear = mix(1.0, mix(0.45, 0.85, smoothstep(4.0, 5.9, abs(vShellW.x))), smoothstep(-4.5, -10.0, vShellW.z)); // back bay darker, side walls kept
 float shellK = mix(1.0, 0.22, smoothstep(3.0, 5.6, vShellW.y)) * (1.0 - 0.28 * streak) * rear;
 diffuseColor.rgb *= shellK;`)
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= shellK;");

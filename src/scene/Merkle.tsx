@@ -50,13 +50,13 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     ...bus(N.n0, N.l0, N.l1, ["l0"], ["l1"]),
     ...bus(N.n1, N.l2, N.l3, ["l2"], ["l3"]),
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
-  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.22, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal, edgeTint: "cold", amber: "#d5a65f" })), [rough, normal]);
+  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.22, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal, amber: "#d3a461" })), [rough, normal]);
   const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.32, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
   const barMats = useMemo(() => bars.map((b) => {
     const t = 0.125, w = Math.max(Math.abs(b.to[0] - b.from[0]), t), h = Math.max(Math.abs(b.to[1] - b.from[1]), t);
     // bronze-black rods: no glow when intact, solid orange core when on the failing path
     const hz = w > h; // horizontal runs are built 8 % thinner (no z-fighting at joints); the material must know their real size
-    const m = makeEdgeMaterial({ half: new THREE.Vector3(w / 2, (hz ? h * 0.92 : h) / 2, (hz ? t * 0.92 : t) / 2), edge: t * 0.2, glow: 0.0, base: "#3b2c1c", metalness: 0.9, roughness: 0.5, roughnessMap: rough, normalMap: normal }); m.envMapIntensity = b.from[1] > 2.8 && b.to[1] > 2.8 && b.from[0] === b.to[0] ? 0.22 : 0.55; return m; // root stem: no white hotspot
+    const m = makeEdgeMaterial({ half: new THREE.Vector3(w / 2, (hz ? h * 0.92 : h) / 2, (hz ? t * 0.92 : t) / 2), edge: t * 0.2, glow: 0.0, base: "#3b2c1c", metalness: 0.9, roughness: 0.5, roughnessMap: rough, normalMap: normal }); const stem = b.from[1] > 2.8 && b.to[1] > 2.8 && b.from[0] === b.to[0]; m.envMapIntensity = stem ? 0.15 : 0.3; if (stem) m.roughness = 0.95; return m; // root stem dull; healthy branches no white glint
   }), [bars, rough, normal]);
 
   const p = useRef(tampered && still ? 1 : 0);
@@ -89,7 +89,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       const lit = b.path.includes(leaf);
       const level = b.from[1] < 1.6 ? 0 : 1;
       const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = on * 0.3; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 2.0;
+      barMats[i].userData.uniforms.uGlow.value = 0; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 2.4;
       // the drop into the failed leaf stretches down with it, so the path lands on the block instead of ending in mid-air
       const m = barRefs.current[i];
       if (m) { const into = b.to[0] === L.x && Math.abs(b.to[1] - (L.y + L.h / 2)) < 1e-6; const ext = into ? 0.24 * THREE.MathUtils.smoothstep(k, 0, 0.3) : 0;
@@ -120,7 +120,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
             fragmentShader={"varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * vec2(2.0, 2.0); float a = exp(-dot(p, p) * 3.2) * 0.7; gl_FragColor = vec4(0.0, 0.0, 0.0, a); }"} />
         </mesh>
       )}
-      <Sparks active={tampered} still={still} position={[(N[leaf]?.x ?? -3.4) + 0.5, 0.02, 0.4]} />
+      <Sparks active={tampered} still={still} position={[(N[leaf]?.x ?? -3.4) - 0.85, 0.02, -0.2]} />
       {tampered && <pointLight position={[(N[leaf]?.x ?? -3.4) + 0.8, 0.06, 1.3]} intensity={7.5} distance={3.2} decay={1.6} color="#ff8a1c" />}
       <RoundedBox ref={fork} args={[N.root.w, N.root.h, TREE.depth]} radius={0.06} smoothness={3} position={[N.root.x, N.root.y, 0]} material={forkMat} visible={false}>
         {!still && <ForkLabel w={N.root.w} />}

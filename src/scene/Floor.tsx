@@ -20,7 +20,7 @@ const shader = {
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
     uPool: { value: new THREE.Color("#a3bcd8") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 3.0 },
     uStrength: { value: 1.0 }, uStreak: { value: 0.045 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
-    uHotPos: { value: new THREE.Vector2(0, 0) }, uHotR: { value: new THREE.Vector2(1, 1) }, uHotCol: { value: new THREE.Color(0, 0, 0) },
+    uHotPos: { value: new THREE.Vector2(0, 0) }, uHotR: { value: new THREE.Vector2(1, 1) }, uHotCol: { value: new THREE.Color(0, 0, 0) }, uReflShift: { value: 0.05 },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -28,7 +28,7 @@ const shader = {
       gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse, tColor, tRough, tNormal, tPuddle; uniform vec2 uRepeat; uniform vec3 uAmbient, uPool; uniform vec2 uPoolCenter;
-    uniform float uPoolRadius, uStrength, uStreak, uFadeZ, uFadeK, uHole; uniform vec2 uHotPos, uHotR; uniform vec3 uHotCol;
+    uniform float uPoolRadius, uStrength, uStreak, uFadeZ, uFadeK, uHole; uniform vec2 uHotPos, uHotR; uniform vec3 uHotCol; uniform float uReflShift;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
     float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
     varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -41,7 +41,8 @@ const shader = {
       float puddle = (0.4 + 0.42 * smoothstep(0.62, 0.25, pm)) * (0.62 + 0.38 * n2(vWorld.xz * 1.9 + 4.0)); // broken up over ~0.5 m
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
-      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*0.6), n2(vWorld.xz*0.6 + 7.3)) - 0.5) * vec2(0.004, 0.007);
+      // reflections pulled ~5 % toward their objects (wet-floor streak look of the target; Astra r31)
+      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*0.6), n2(vWorld.xz*0.6 + 7.3)) - 0.5) * vec2(0.004, 0.007) + vec2(0.0, uReflShift);
       float lod = mix(rough * 1.8 + 0.7, 0.4, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
@@ -64,6 +65,9 @@ const shader = {
       // warm light pool from an exhibit (amber cubes, failed leaf): lights the plate and its wet patches, not just a mirror image
       vec2 hq = (vWorld.xz - uHotPos) / uHotR; float hk = exp(-dot(hq, hq)) * (0.6 + 0.4 * n2(vWorld.xz * 2.3));
       col += uHotCol * hk * (0.18 + 0.6 * wet) * solid + albedo * uHotCol * hk * 2.5;
+      // cool wet streaks running toward the viewer from the rib feet (along the side walls)
+      float lane = exp(-pow((abs(vWorld.x) - 5.6) / 0.28, 2.0)) * (0.45 + 0.55 * n2(vec2(vWorld.z * 1.6, vWorld.x * 3.0))) * smoothstep(-10.0, -8.6, vWorld.z);
+      col += uPool * lane * 0.22 * (0.3 + 0.7 * wet) * solid;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>

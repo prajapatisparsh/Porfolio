@@ -23,7 +23,7 @@ void main(){
   float facing = abs(dot(normalize(vNormalW), V));
   float core = pow(facing, 3.2);
   float h = vH; // 0 at floor, 1 at oculus
-  float fall = smoothstep(0.0, 0.35, h) * (0.3 + 0.7*h*h) * (1.0 - 0.25*smoothstep(0.92, 1.0, h)); // bright origin, uneven falloff
+  float fall = smoothstep(0.0, 0.35, h) * (0.3 + 0.7*h*h) * (1.0 - 0.7*smoothstep(0.82, 1.0, h)); // bright origin, no hard mark right under the opening
   float dust = fbm(vWorld*vec3(1.3,0.45,1.3) + vec3(0.0, -uTime*0.05, uTime*0.02));
   float grain = smoothstep(0.62, 0.9, noise(vWorld*9.0 + vec3(0.0,-uTime*0.25,0.0)));
   float ang = atan(vWorld.z + 0.4, vWorld.x);
