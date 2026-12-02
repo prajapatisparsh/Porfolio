@@ -258,6 +258,17 @@ export const security = {
 export const tooling = { layer: "Tooling", items: ["Vitest", "Playwright", "Pytest", "Git", "Linux"] };
 export const languages = ["TypeScript", "JavaScript", "Python", "SQL"];
 
+// Who this is, stated plainly. The page, the structured data (src/lib/schema.ts) and the meta tags all read from here.
+export const profile = {
+  name: "Sparsh Prajapati",
+  role: "Full-stack engineer",
+  url: "https://sparshprajapati.com",
+  employer: { name: "Cloudzent", url: "https://cloudzent.com", title: "Associate Software Developer" },
+  place: { city: "Gurugram", region: "Haryana", country: "IN", label: "Gurugram, India" },
+  summary:
+    "I'm Sparsh Prajapati, a full-stack engineer at Cloudzent in Gurugram, India. I build product interfaces and the systems underneath them: a DPDP consent platform with a tamper-evident ledger, data pipelines, and AI agents.",
+};
+
 export const contact = {
   line: "Let's build something you can verify.",
   email: "sparshprajapati2002@gmail.com",

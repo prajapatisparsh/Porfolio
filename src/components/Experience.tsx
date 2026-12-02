@@ -73,7 +73,7 @@ export function Experience() {
   if (mode.kind === "sections") return <><Sections /><VignetteLayer /></>;
   if (mode.kind === "vignettes") return <VignettePreview />;
   return (
-    <>
+    <main>
       <a className="skip-link" href="#privacysuraksha">Skip to the work</a>
       <span id="top" />
       <div ref={setWrap} style={{ position: "relative", height: gl === "none" ? "100svh" : "420svh" }}>
@@ -90,6 +90,6 @@ export function Experience() {
       {ready && gl === "ok" && <VignetteLayer />}
       <SmoothScroll />
       <Loader ready={ready} />
-    </>
+    </main>
   );
 }

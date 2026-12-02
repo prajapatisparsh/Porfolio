@@ -1,4 +1,4 @@
-import { path } from "@/content/site";
+import { path, profile } from "@/content/site";
 import { Headline, Kicker, Vignette } from "./ui";
 
 export function PathSection() {
@@ -8,6 +8,7 @@ export function PathSection() {
         <div className="pt-head">
           <Kicker>Path</Kicker>
           <Headline id="path-h" lines={["Textbooks, satellites,", "production."]} />
+          <p className="sx-lede" data-reveal>{profile.summary}</p>
         </div>
         <div className="pt-track" data-signal>
           <div className="pt-wire" aria-hidden="true">
