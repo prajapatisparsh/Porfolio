@@ -132,7 +132,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>
-        <Environment files="/env/hall.jpg" environmentIntensity={0.8} />
+        <Environment files="/env/hall_astra.jpg" environmentIntensity={0.85} />
         <Lights />
         <HallShell />
         <ShaftLive still={still} shot={shot} />

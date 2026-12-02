@@ -305,3 +305,14 @@ User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts 
 - vs r16 (cook/compare/r19): KEEP. Architecture reads as a vault/tunnel; S04 composition fixed; fallen leaf readable.
 - Defects found: floor normal distortion too strong (rippling water look) and arches shade like round pipes → both fixed in r20 code.
 - Vercel: user's own team now connected; deploy blocked: "add a Login Connection to your GitHub account first" (user action).
+
+## Round 20 (2026-12-02 ~04:05 UTC) — materials per Astra review 2
+- Pipe glass: highlight strips + inner wall, no direct specular; pipes R 0.46, Y 1.3, saddle clamps, bolts; amber chunks with hot bevels.
+- Blocks: darker machined metal, outline glow 0.48→0.2, bevel radius 0.06; only the failing path glows; failed leaf dark core + hot edges + speckle.
+- Fins: opacity 0.025, vertical strip + low cold reflections, thin machined base, hot fin #FF5426 thicker frame + crossbar + red light.
+- Floor distortion calmed; arches flat-shaded 0.24 x 0.30.
+- vs r19 (cook/compare/r20): KEEP. Biggest wins S02 (reads as real glass tubes) and S03 (failure reads as heat, not orange paint).
+  Watch: S01 now quite dark; gold trim may be too subdued vs ref.
+## Round 21 — Astra assets
+- Env map → Astra's 360 hall with reflection cards (public/env/hall_astra.jpg). Floor wet/dry from Astra puddle mask (public/tex/puddle.jpg).
+- Vercel: project sparsh-portfolio created in user's team, linked to repo; first deployment dpl_GmQGpWxhtM94qxaCPRnwNd1pxueK (marked production by Vercel as first deploy of new project; vercel.app URL only).
