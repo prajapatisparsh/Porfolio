@@ -6,6 +6,8 @@ import { Headline, Kicker, Stats, Switch, Vignette, Window } from "./ui";
 
 function LeadScores() {
   const [llmDown, setLlmDown] = useState(false);
+  const [sel, setSel] = useState(0);
+  const lead = leads[sel];
   return (
     <div className="leads">
       <div className="leads-head">
@@ -24,11 +26,12 @@ function LeadScores() {
           </tr>
         </thead>
         <tbody>
-          {leads.map((l) => (
-            <tr key={l.lead}>
+          {leads.map((l, i) => (
+            <tr key={l.lead} data-sel={i === sel}>
               <td>
-                <span className="leads-name">{l.lead}</span>
-                <span className="leads-insight">{llmDown ? l.rule : l.llm}</span>
+                <button type="button" className="leads-name" aria-pressed={i === sel} onClick={() => setSel(i)} onFocus={() => setSel(i)} onMouseEnter={() => setSel(i)}>
+                  {l.lead}
+                </button>
               </td>
               <td className="num mono">{l.score}</td>
               <td className="end">
@@ -38,9 +41,12 @@ function LeadScores() {
           ))}
         </tbody>
       </table>
-      <p className="leads-source mono" aria-live="polite" data-down={llmDown}>
-        {llmDown ? "Insights: rule-based fallback · LLM timed out" : "Insights: Groq LLM"}
-      </p>
+      <div className="leads-insight" aria-live="polite" data-down={llmDown}>
+        <p className="leads-source mono">
+          {lead.lead} · {llmDown ? "rule-based fallback, LLM timed out" : "Groq LLM"}
+        </p>
+        <p className="leads-text">{llmDown ? lead.rule : lead.llm}</p>
+      </div>
     </div>
   );
 }

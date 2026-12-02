@@ -4,9 +4,9 @@ import { RECORDS, buildTree, short, type Tree } from "@/lib/merkle";
 import { hall, useHall } from "@/lib/store";
 
 const EXHIBITS = [
-  { name: "Consent ledger", hint: "Change one letter. Watch the proof fail." },
-  { name: "Sync resilience", hint: "The link was cut mid-chunk. Nothing was written twice." },
-  { name: "Permission wall", hint: "An after-hours export of 5,000 rows was stopped here." },
+  { name: "Consent ledger", tab: "Ledger", hint: "Change one letter. Watch the proof fail." },
+  { name: "Sync resilience", tab: "Sync", hint: "The link was cut mid-chunk. Nothing was written twice." },
+  { name: "Permission wall", tab: "Wall", hint: "An after-hours export of 5,000 rows was stopped here." },
 ];
 
 export function HallOverlay() {
@@ -24,14 +24,15 @@ export function HallOverlay() {
     buildTree([text, ...RECORDS.slice(1)]).then((t) => {
       if (!alive) return;
       setLive(t);
-      hall.set({ tampered: !!signed && t.root !== signed.root, leaf: "l0" });
+      hall.set({ tampered: !!signed && t.root !== signed.root, leaf: "l0", hashes: signed ? { leaves: t.leaves, nodes: t.nodes, root: t.root, signed: signed.root } : null });
     });
     return () => { alive = false; };
   }, [text, signed]);
   useEffect(() => { const a = area.current; if (a) { a.style.height = "auto"; a.style.height = a.scrollHeight + "px"; } }, [text]);
 
   const failed = !!signed && !!live && live.root !== signed.root;
-  const go = (d: number) => hall.set({ exhibit: (exhibit + d + 3) % 3 });
+  const diffAt = (() => { const a = RECORDS[0]; let i = 0; while (i < a.length && i < text.length && a[i] === text[i]) i++; return i; })();
+  const diffNote = failed ? (diffAt < RECORDS[0].length && diffAt < text.length ? `“${RECORDS[0][diffAt]}” became “${text[diffAt]}” at character ${diffAt + 1}` : `length changed at character ${diffAt + 1}`) : "";
 
   return (
     <div className="hall-ui">
@@ -42,14 +43,17 @@ export function HallOverlay() {
 
       {exhibit === 0 ? (
         <div className={`record${failed ? " is-failed" : ""}`}>
-          <label htmlFor="record-0" className="record-label">Leaf 0 · consent record</label>
+          <div className="record-head">
+            <label htmlFor="record-0" className="record-label">Leaf 0 · consent record</label>
+            <button className="chip" onClick={() => area.current?.focus()}>Edit</button>
+          </div>
           <textarea id="record-0" ref={area} rows={2} spellCheck={false} value={text} onChange={(e) => setText(e.target.value)}
             aria-describedby="record-hash record-hint" />
           <p id="record-hash" className="record-hash">sha-256 {live ? short(live.leaves[0]) : "…"}</p>
           {failed && live && signed ? (
             <p className="record-diff" aria-live="polite">
-              <span>root expected {short(signed.root)}</span>
-              <span>root computed <b>{short(live.root)}</b></span>
+              <span>{diffNote}</span>
+              <span>root expected {short(signed.root)} · computed <b>{short(live.root)}</b></span>
             </p>
           ) : <p id="record-hint" className="record-hint">{EXHIBITS[0].hint}</p>}
         </div>
@@ -68,13 +72,13 @@ export function HallOverlay() {
             : exhibit === 1 ? (linked ? <>Resumed from chunk 412 · duplicates 0</> : <>Link cut at chunk 412 · checkpoint kept</>)
             : exports > 0 ? <>Denied · audit row {4811 + exports} · after-hours flag</> : <>Analyst role · export of 5,000 rows at 23:40</>}
         </p>
-        {exhibit === 1 && <button className="btn" onClick={() => hall.set({ linked: !linked })}>{linked ? "Cut the link" : "Reconnect"}</button>}
-        {exhibit === 2 && <button className="btn" onClick={() => hall.set({ exportAt: performance.now(), exports: exports + 1 })}>Try the export</button>}
+        {exhibit === 1 && <button className="btn btn-primary" onClick={() => hall.set({ linked: !linked })}>{linked ? "Cut the link" : "Reconnect"}</button>}
+        {exhibit === 2 && <button className="btn btn-primary" onClick={() => hall.set({ exportAt: performance.now(), exports: exports + 1 })}>Try the export</button>}
         {exhibit === 0 && failed && <button className="btn btn-primary" onClick={() => setText(RECORDS[0])}>Undo the edit</button>}
-        <div className="panel-nav">
-          <button className="btn" onClick={() => go(-1)} aria-label="Previous exhibit">←</button>
-          <span>{exhibit + 1} of 3 · {EXHIBITS[exhibit].name}</span>
-          <button className="btn" onClick={() => go(1)} aria-label="Next exhibit">→</button>
+        <div className="panel-tabs" role="tablist" aria-label="Exhibits">
+          {EXHIBITS.map((e, i) => (
+            <button key={e.tab} role="tab" aria-selected={exhibit === i} className={exhibit === i ? "tab is-on" : "tab"} onClick={() => hall.set({ exhibit: i })}>{e.tab}</button>
+          ))}
         </div>
       </aside>
 

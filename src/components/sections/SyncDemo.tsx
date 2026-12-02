@@ -37,7 +37,7 @@ export function SyncDemo() {
   const committedRef = useRef(START - 1);
   const progressRef = useRef(0.35);
 
-  const push = useCallback((l: Omit<Log, "t">) => setLog((prev) => [...prev.slice(-4), { t: stamp(), ...l }]), []);
+  const push = useCallback((l: Omit<Log, "t">) => setLog((prev) => [...prev.slice(-2), { t: stamp(), ...l }]), []);
 
   useEffect(() => {
     const el = root.current;

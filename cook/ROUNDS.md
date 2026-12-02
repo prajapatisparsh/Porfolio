@@ -1,5 +1,7 @@
 # Cook ledger: Sparsh Prajapati portfolio
 
+CLOCK CORRECTION (2026-12-02 01:12 UTC, measured with `date -u`): round time stamps from round 4 onward were estimates and ran ahead of the real clock. Real elapsed at this note: 7.5h of the 18h floor (floor ends 2026-12-02 11:40 UTC). Usage: the 5h window was exhausted once (subagent hit the limit at ~01:10 UTC); from here: one scene critic per round, fewer parallel agents.
+
 Started: 2026-12-01 17:40 UTC (23:10 IST)
 Time: floor 18h (until 2026-12-02 11:40 UTC) | cap none
 Bar: composition 99 | light 99 | color 99 | materials 99 | detail 99 (stills, similarity) | motion 9/10. UI mapped: composition=layout/spacing, materials=typography/components, motion=interaction/transitions.

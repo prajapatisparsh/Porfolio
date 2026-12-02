@@ -139,7 +139,8 @@ export type WorkRow = {
   hrefLabel?: string;
   image?: string;
   vignette?: string;
-  detail?: "rbac" | "tender" | "factory";
+  detail: "rbac" | "tender" | "factory" | "look";
+  points?: string[];
 };
 
 export const work: WorkRow[] = [
@@ -161,6 +162,8 @@ export const work: WorkRow[] = [
     href: "https://monitors.cloudzent.com",
     hrefLabel: "monitors.cloudzent.com",
     image: "/shots/monitors.jpg",
+    detail: "look",
+    points: ["Domain expiry comes from an RDAP lookup engine.", "SSL expiry and uptime sit on the same timeline.", "BullMQ schedules the checks and the alerts.", "The admin panel sits behind JWT auth."],
     vignette: "pulse",
   },
   {
@@ -169,6 +172,8 @@ export const work: WorkRow[] = [
     line: "Incident intake with evidence uploads through S3 presigned URLs, multi-stage review by role, and SSO.",
     tech: ["Next.js 16", "React 19", "Supabase", "S3"],
     preview: "stages",
+    detail: "look",
+    points: ["Evidence uploads go straight to S3 through presigned URLs.", "Reports move through a multi-stage review, gated by role.", "Single sign-on for staff.", "Next.js 16 and React 19 on Supabase."],
   },
   {
     id: "tender",
@@ -196,6 +201,8 @@ export const work: WorkRow[] = [
     line: "Scores a repository on structure, activity and quality signals pulled from the GitHub API.",
     tech: ["Next.js", "Prisma", "TypeScript", "GitHub API"],
     preview: "score",
+    detail: "look",
+    points: ["Pulls repository data from the GitHub API.", "Scoring algorithms rate structure, activity and quality.", "Next.js and Prisma, written in TypeScript."],
     year: "2025",
     href: "https://github.com/prajapatisparsh/github-repo-evaluator",
     hrefLabel: "GitHub",
@@ -241,7 +248,7 @@ export const tooling = { layer: "Tooling", items: ["Vitest", "Playwright", "Pyte
 export const languages = ["TypeScript", "JavaScript", "Python", "SQL"];
 
 export const contact = {
-  line: "Let's build something precise.",
+  line: "Let's build something you can verify.",
   email: "sparshprajapati2002@gmail.com",
   links: [
     { label: "GitHub", href: "https://github.com/prajapatisparsh" },

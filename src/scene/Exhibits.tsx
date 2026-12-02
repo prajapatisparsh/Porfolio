@@ -6,6 +6,7 @@ import { Merkle } from "./Merkle";
 import { Pipes } from "./exhibits/Pipes";
 import { GlassWall } from "./exhibits/GlassWall";
 import { useHall } from "@/lib/store";
+import { SceneNote } from "./HashLabels";
 
 // One exhibit stands on the central plinth at a time. Switching sinks the current one into the floor
 // and raises the next, so the hall always has one clear subject under the beam.
@@ -15,6 +16,7 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   const leaf = useHall((s) => s.leaf);
   const linked = useHall((s) => s.linked);
   const exportAt = useHall((s) => s.exportAt);
+  const exports = useHall((s) => s.exports);
   const seam = useRef<THREE.Mesh>(null!);
   const dive = useHall((s) => s.dive);
   const exhibit = forced ? forced.exhibit : dive > 0.03 ? -1 : liveExhibit;
@@ -39,8 +41,8 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   return (
     <>
       <group ref={refs[0]}><Merkle position={[0, -0.06, 1.0]} tampered={tampered} leaf={leaf} still={still} /></group>
-      <group ref={refs[1]} position={[0, 0, 0.6]}><Pipes still={still} connected={!forced && linked} /></group>
-      <group ref={refs[2]} position={[1.2, 0, -0.8]}><GlassWall flashAt={forced ? 0 : exportAt} /></group>
+      <group ref={refs[1]} position={[0, 0, 0.6]}><Pipes still={still} connected={!forced && linked} />{!still && <SceneNote text={linked ? "resumed from chunk 412 · duplicates 0" : "link cut · checkpoint at chunk 412"} position={[0, 1.62, 0]} color={linked ? "#c9d3de" : "#ffc46b"} />}</group>
+      <group ref={refs[2]} position={[1.2, 0, -0.8]}><GlassWall flashAt={forced ? 0 : exportAt} />{!still && exports > 0 && <group rotation={[0, 0.62, 0]}><SceneNote text={`denied · audit row ${4811 + exports} · after-hours`} position={[(30 - 45.5) * 0.2, 3.55, 0.3]} color="#ff8a66" size={0.16} /></group>}</group>
       <mesh ref={seam} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0.6]} visible={false}>
         <ringGeometry args={[4.6, 4.64, 160]} />
         <meshBasicMaterial color={new THREE.Color("#dbe8ff").multiplyScalar(2.2)} transparent opacity={0} toneMapped={false} />

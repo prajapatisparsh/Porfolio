@@ -44,13 +44,10 @@ export function ContactSection() {
     <footer className="ct-footer">
     <section id="contact" className="sx-section ct" aria-labelledby="ct-h">
       <div className="sx-wrap">
-        <div className="ct-top">
-          <Kicker>Contact</Kicker>
-          <Vignette name="minihall" className="ct-vig" />
-        </div>
+        <Kicker>Contact</Kicker>
         <h2 id="ct-h" className="sx-h2 ct-line" data-split>
-          <span className="sx-line">Let&apos;s build </span>
-          <span className="sx-line">something precise.</span>
+          <span className="sx-line">Let&apos;s build something </span>
+          <span className="sx-line">you can verify.</span>
         </h2>
         <div className="ct-row" data-reveal>
           <div className="ct-mail">
@@ -64,6 +61,7 @@ export function ContactSection() {
               {state === "copied" ? "Email address copied to clipboard." : state === "failed" ? "Copy failed. Select the address to copy it." : ""}
             </span>
           </div>
+          <Vignette name="minihall" className="ct-vig" />
           <ul className="ct-links">
             {contact.links.map((l) => (
               <li key={l.label}>

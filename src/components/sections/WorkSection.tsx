@@ -55,6 +55,33 @@ function Preview({ row }: { row: WorkRow }) {
   );
 }
 
+const PANEL_LABEL: Record<WorkRow["detail"], string> = {
+  rbac: "Try it · RBAC with audit and anomaly rules, simulated",
+  tender: "Pipeline · five steps, example checklist",
+  factory: "Self-improving agents · one rule change",
+  look: "A closer look",
+};
+
+function Look({ row }: { row: WorkRow }) {
+  return (
+    <div className="wk-look">
+      <div className="wk-look-shot" aria-hidden="true">
+        {row.image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={row.image} alt="" loading="lazy" decoding="async" />
+        ) : row.preview ? (
+          <MiniUI kind={row.preview} />
+        ) : null}
+      </div>
+      <ul className="wk-points">
+        {row.points?.map((p) => (
+          <li key={p}>{p}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function Row({ row }: { row: WorkRow }) {
   const [open, setOpen] = useState(false);
   const panelId = `wk-${row.id}-panel`;
@@ -62,13 +89,9 @@ function Row({ row }: { row: WorkRow }) {
     <li className="wk-row" data-open={open} data-vig={!!row.vignette}>
       <div className="wk-line">
         <h3 className="wk-name">
-          {row.detail ? (
-            <button type="button" className="wk-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
-              {row.name}
-            </button>
-          ) : (
-            <span>{row.name}</span>
-          )}
+          <button type="button" className="wk-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
+            {row.name}
+          </button>
         </h3>
         <div className="wk-desc">
           <p>{row.line}</p>
@@ -82,20 +105,19 @@ function Row({ row }: { row: WorkRow }) {
           {row.vignette && <Vignette name={row.vignette} />}
           <Preview row={row} />
         </div>
-        <span className="wk-end" aria-hidden="true">{row.detail && <span className="wk-plus" />}</span>
+        <span className="wk-end" aria-hidden="true">
+          <svg className="wk-arrow" width="16" height="16" viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
+        </span>
       </div>
-      {row.detail && (
-        <div id={panelId} className="wk-panel" hidden={!open}>
-          <div className="wk-panel-inner">
-            <p className="sx-meta wk-panel-label">
-              {row.detail === "rbac" ? "Try it · RBAC with audit and anomaly rules, simulated" : row.detail === "tender" ? "Pipeline · five steps, example checklist" : "Self-improving agents · one rule change"}
-            </p>
-            {row.detail === "rbac" && <RbacDemo />}
-            {row.detail === "tender" && <TenderFlow />}
-            {row.detail === "factory" && <RuleDiff />}
-          </div>
+      <div id={panelId} className="wk-panel" hidden={!open}>
+        <div className="wk-panel-inner">
+          <p className="sx-meta wk-panel-label">{PANEL_LABEL[row.detail]}</p>
+          {row.detail === "rbac" && <RbacDemo />}
+          {row.detail === "tender" && <TenderFlow />}
+          {row.detail === "factory" && <RuleDiff />}
+          {row.detail === "look" && <Look row={row} />}
         </div>
-      )}
+      </div>
     </li>
   );
 }
