@@ -15,7 +15,7 @@ export function GlassWall({ blocked = 30, count = 92, flashAt = 0 }: { blocked?:
     const t = flashAt ? (performance.now() - flashAt) / 1000 : 9;
     hot.emissiveIntensity = 2.4 + (t < 1.2 ? Math.max(0, 1 - t / 1.2) * 9 * (0.6 + 0.4 * Math.sin(t * 40)) : 0);
   });
-  const H = 3.1, W = 0.46, T = 0.03, STEP = 0.2;
+  const H = 3.9, W = 0.46, T = 0.03, STEP = 0.2;
   const x0 = -((count - 1) * STEP) / 2;
   return (
     <group rotation={[0, 0.62, 0]}>
