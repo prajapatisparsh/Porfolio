@@ -39,7 +39,7 @@ export function Sections() {
         // Headlines: line-by-line masks.
         el.querySelectorAll<HTMLElement>("[data-split]").forEach((h) => {
           const lines = h.querySelectorAll<HTMLElement>(".sx-line");
-          const s = SplitText.create(lines.length ? Array.from(lines) : h, { type: "lines", mask: "lines", linesClass: "sx-split-line" });
+          const s = SplitText.create(lines.length ? Array.from(lines) : h, { type: "lines", mask: "lines", linesClass: "sx-split-line", aria: "none" });
           splits.push(s);
           gsap.from(s.lines, { yPercent: 105, duration: 1.15, ease, stagger: 0.09, scrollTrigger: once(h, "top 88%") });
         });

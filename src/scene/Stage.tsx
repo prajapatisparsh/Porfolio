@@ -47,6 +47,8 @@ function ShotCamera({ shot }: { shot: Shot }) {
 function OrbitRig({ el }: { el: HTMLElement | null }) {
   const { camera } = useThree();
   const yaw = useRef(0), vel = useRef(0), drag = useRef<{ x: number; id: number } | null>(null), idle = useRef(0);
+  // per-exhibit framing; the rig glides between them when the tab changes (yaw offset, height, radius, look-at)
+  const frame = useRef({ yo: 0, y: SHOTS.S01.pos[1], r: 1, tx: 0, ty: SHOTS.S01.target[1], tz: 0 });
   useEffect(() => {
     if (!el) return;
     const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("button,a,textarea,input")) return; drag.current = { x: e.clientX, id: e.pointerId }; idle.current = 0; };
@@ -67,7 +69,12 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     const wantFov = aspect >= 1.25 ? base.fov : Math.min(fov, 72); const back = fov > 72 ? Math.tan(THREE.MathUtils.degToRad(fov / 2)) / Math.tan(THREE.MathUtils.degToRad(36)) : 1;
     if (Math.abs(c.fov - wantFov) > 0.01) { c.fov = wantFov; c.updateProjectionMatrix(); }
     const d = hall.get().dive;
-    const rr = Math.min(r * back, 9.2); const pa = new THREE.Vector3(Math.sin(yaw.current) * rr, base.pos[1], Math.cos(yaw.current) * rr), ta = new THREE.Vector3(0, base.target[1], 0);
+    const ex = hall.get().exhibit;
+    const want = ex === 1 ? { yo: -0.2, y: 1.15, r: 0.95, tx: -0.25, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: -0.62, y: 1.3, r: 0.97, tx: -2.2, ty: 1.45, tz: -4.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
+    const f = frame.current, k = reduced ? 1 : 1 - Math.exp(-2.4 * dt);
+    (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
+    const yy = yaw.current + f.yo;
+    const rr = Math.min(r * back * f.r, 9.2); const pa = new THREE.Vector3(Math.sin(yy) * rr, f.y, Math.cos(yy) * rr), ta = new THREE.Vector3(f.tx, f.ty, f.tz);
     const a = THREE.MathUtils.smoothstep(d, 0.05, 0.38), b = THREE.MathUtils.smoothstep(d, 0.38, 1);
     const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);
     const pc = new THREE.Vector3(0, -SHAFT.depth + 4.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
@@ -140,7 +147,15 @@ function Precompile({ onDone }: { onDone: () => void }) {
     const fail = setTimeout(done, 6000);
     requestAnimationFrame(() => {
       const r = gl as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
-      (r.compileAsync ? r.compileAsync(scene, camera) : Promise.resolve()).catch(() => {}).finally(() => { clearTimeout(fail); done(); });
+      // compile the hidden exhibits too (compile only walks visible objects), or the first tab switch freezes
+      const hidden: THREE.Object3D[] = [];
+      scene.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+      const restore = () => hidden.forEach((o) => { o.visible = false; });
+      (r.compileAsync ? r.compileAsync(scene, camera) : Promise.resolve()).catch(() => {}).finally(() => {
+        // one warm-up draw with every exhibit visible (still behind the loader): shadow programs, geometry and textures upload now, not on the first tab click
+        try { gl.render(scene, camera); } catch { /* ignore */ }
+        restore(); clearTimeout(fail); done();
+      });
     });
     return () => { clearTimeout(fail); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

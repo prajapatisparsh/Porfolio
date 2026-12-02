@@ -8,6 +8,8 @@ export function makeGlass(tint = "#cfe0f2", rim = 1.1, opacity = 0.08, kind: "pi
   const m = new THREE.MeshStandardMaterial({ color: "#4a5663", metalness: 0.0, roughness: 0.04, transparent: true, opacity, envMapIntensity: kind === "pipe" ? 1.6 : kind === "fin" ? 0.7 : 2.0, depthWrite: false, side: THREE.DoubleSide });
   void tint;
   const K = kind === "pipe" ? 1 : kind === "fin" ? 2 : 0;
+  // each variant generates different GLSL from the same function, so give three a distinct program cache key
+  m.customProgramCacheKey = () => `glass-${K}-${rim}-${opacity}`;
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace("#include <common>", "#include <common>\nvarying vec3 vGLocal; varying vec3 vGNw; varying float vGSeed;")
