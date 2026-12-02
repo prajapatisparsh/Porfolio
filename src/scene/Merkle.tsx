@@ -86,7 +86,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       const lit = b.path.includes(leaf);
       const level = b.from[1] < 1.6 ? 0 : 1;
       const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = on * 0.4; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 1.5;
+      barMats[i].userData.uniforms.uGlow.value = on * 0.4; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 1.15;
     });
     // the recomputed root splits away from the signed root
     const f = THREE.MathUtils.smoothstep(k, 0.6, 1);

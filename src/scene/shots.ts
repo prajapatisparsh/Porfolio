@@ -3,7 +3,7 @@ export type Shot = { id: string; pos: [number, number, number]; target: [number,
 
 export const SHOTS: Record<string, Shot> = {
   S01: { id: "S01", pos: [0, 1.5, 8.8], target: [0, 1.6, 0], fov: 56, exhibit: 0, shift: 0.055 },
-  S02: { id: "S02", pos: [-0.35, 1.3, 8.8], target: [-0.35, 1.3, 0], fov: 48, exhibit: 1, shift: 0.19 },
+  S02: { id: "S02", pos: [-0.35, 1.3, 8.8], target: [-0.35, 1.3, 0], fov: 44, exhibit: 1, shift: 0.17 },
   S03: { id: "S03", pos: [0.5, 0.7, 7.1], target: [0.3, 1.55, 0.8], fov: 54, exhibit: 0, shift: 0.1, state: "tampered" },
   S07: { id: "S07", pos: [0.0, 3.4, 0.9], target: [0, -9, 0], fov: 62, exhibit: -1, state: "open" },
   S04: { id: "S04", pos: [-7.0, 1.2, 3.6], target: [-2.5, 1.2, -4.5], fov: 62, exhibit: 2, shift: 0.11 },

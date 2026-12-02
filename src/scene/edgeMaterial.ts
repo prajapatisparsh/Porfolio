@@ -61,7 +61,7 @@ float nc = mn(vLocal * 9.0 + 3.0);
 totalEmissiveRadiance += uAmber * uGlow * eM
   + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
   + uHeat * ((1.0 - eM) * heatCol * 1.55 + eM * hEdge * 1.7)
-  + vec3(1.0, 0.376, 0.0103) * uSolid;`);
+  + vec3(1.0, 0.24, 0.008) * uSolid;`);
   };
   return m;
 }

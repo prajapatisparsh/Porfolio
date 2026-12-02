@@ -330,3 +330,6 @@ User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts 
 - Pipes: rims −63% emissive, thinner; glass opacity .065, env 1.6; broken wandering strips; cubes 0.33, palette B85B03/ED910A/FFB224.
 - Fins: env .7, short top highlights varying per fin, no frosted base, edges −50%; hot fin #FF5722 2.6, thinner frame, bar at 31%.
 - Cameras: S02 fov 48 from z 8.8, gap ~53% W, shift .19 for skylight; S04 solved (near fin 79% H, hot 68% W, skylight ~81% W).
+- r24 result (cook/compare/r24): KEEP — best round. All four closer to target: dark arches, molten failure, S04 perspective, skylight back in S02.
+  Left: path slightly yellow; pipes installation small (~77% W). Sent target-vs-r24 for Astra (cook/compare/r24astra).
+## Round 25 — path colour → orange (#FF7A0A-ish, 1.15), S02 fov 48→44.
