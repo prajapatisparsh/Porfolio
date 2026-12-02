@@ -292,3 +292,9 @@ Changes: hall radius 9.5→8.4, wall 3.3→4.2, top 5.8→6.5; S01 camera z 7.9 
 Round 17 scene critic A: S01 80/72/82/68/64 · S02 62/70/78/52/58 · S03 72/62/58/48/54 · S04 48/60/72/42/52. Regression on S02-S04 vs r16 (S01 equal).
 Decision: revert hall geometry and S01/S04 cameras to r16 values; keep r17 fixes (grounded fallen leaf, sheen clipped at the beam). Live hero lens shift -0.02.
 User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts code prompt; asked for still approval and permission to deploy a Vercel preview.
+
+## Round 18 (2026-12-02 ~02:45 UTC)
+- Change: pipe glass makeGlass(1.5, 0.13) kept; glass wall fins tuned (env/roughness), plainer connectors.
+- Result vs r16 (cook/compare/r18/S02_r16v18.jpg, S04_r16v18.jpg): marginal gain; fins read slightly thicker, no regressions. KEEP.
+- No critic run this round (change too small to move scores). Waiting on Astra's per-image guidance on r16 comparisons before the next big pass.
+- Vercel: connector only sees team "Milan" (milan18, no projects); asked user to confirm before deploying.
