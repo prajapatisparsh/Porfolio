@@ -24,7 +24,7 @@ function LeafLeader({ from }: { from: React.RefObject<HTMLElement | null> }) {
   }, [from]);
   return (
     <svg ref={svg} className="leaf-leader" aria-hidden="true">
-      <line ref={line} stroke="rgba(255,178,36,0.7)" strokeWidth="1" strokeDasharray="3 5" />
+      <line ref={line} stroke="rgba(255,178,36,0.9)" strokeWidth="1.4" strokeDasharray="4 5" />
       <circle ref={dot} r="4" fill="none" stroke="#ffb224" strokeWidth="1.2" />
     </svg>
   );
@@ -96,6 +96,7 @@ export function HallOverlay() {
       )}
 
       <aside className="panel" aria-label="Exhibit controls">
+        <p className="panel-title">Try it · three proofs</p>
         <p className="panel-status" aria-live="polite">
           <i className={failed && exhibit === 0 ? "dot dot-fail" : "dot"} />
           {exhibit === 0

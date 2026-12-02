@@ -64,12 +64,22 @@
 .record textarea:hover { text-decoration-color: rgba(255,178,36,0.7); }
 .panel-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgba(231,235,240,0.1); padding-top: 12px; gap: 6px; }
 .tab { pointer-events: auto; min-height: 40px; background: transparent; color: #a6afbb; border: 1px solid rgba(231,235,240,0.16); font: 500 14px var(--font-body), system-ui, sans-serif; cursor: pointer; }
-.tab.is-on { color: #f2efe8; border-color: rgba(255,178,36,0.7); box-shadow: inset 0 -2px 0 var(--amber); }
+.tab.is-on { color: #f2efe8; background: rgba(255,178,36,0.12); border-color: rgba(255,178,36,0.7); box-shadow: inset 0 -2px 0 var(--amber); }
 .tab:focus-visible, .chip:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .btn-primary { min-height: 44px; font-size: 14px; }
 @media (max-width: 760px) { .tab { min-height: 44px; } .record textarea { font-size: 28px; } }
 
 .leaf-leader { position: absolute !important; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .4s; overflow: visible; }
-.panel-cap { margin: 0; font-size: 13px; line-height: 1.4; color: #9aa3ae; }
+.panel-cap { margin: 0; font-size: 13.5px; line-height: 1.45; color: #b9c1cc; }
 .scroll-hint { font-size: 14px !important; color: #c9cdd4 !important; }
 @media (max-width: 760px) { .panel-cap { display: none; } }
+
+.panel-title { margin: 0; font: 500 12.5px var(--font-mono), monospace; color: var(--amber); }
+.chip { font-size: 13px; padding: 6px 12px; animation: chip-pulse 1.6s ease-out 1.2s 2; }
+@keyframes chip-pulse { 0% { box-shadow: 0 0 0 0 rgba(255,178,36,0.6); } 100% { box-shadow: 0 0 0 12px rgba(255,178,36,0); } }
+@media (prefers-reduced-motion: reduce) { .chip { animation: none; } }
+@media (max-width: 760px) {
+  .hall-top nav { display: none; }
+  .hall-ui::before { height: 62%; background: linear-gradient(to top, rgba(7,9,12,0.9), rgba(7,9,12,0.55) 55%, transparent); }
+  .panel-title { display: none; }
+}

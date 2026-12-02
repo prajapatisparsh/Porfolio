@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 import { Kicker, Vignette } from "./ui";
+import { useHall } from "@/lib/store";
 
 async function copyText(text: string) {
   try {
@@ -73,6 +74,7 @@ export function ContactSection() {
           </ul>
         </div>
         <hr className="sx-rule" />
+        <LedgerCallback />
         <div className="ct-base">
           <p>{contact.place}</p>
           <p>{contact.colophon}</p>
@@ -80,5 +82,20 @@ export function ContactSection() {
       </div>
     </section>
     </footer>
+  );
+}
+
+// Closing callback to the hero: the visitor's ledger, still intact or still broken.
+function LedgerCallback() {
+  const h = useHall((s) => s.hashes);
+  const tampered = useHall((s) => s.tampered);
+  if (!h) return null;
+  const sh = (x: string) => `${x.slice(0, 8)}…${x.slice(-8)}`;
+  return (
+    <p className="ct-ledger mono" aria-live="polite">
+      {tampered
+        ? <>Your edit is still in the ledger. Root {sh(h.root)} does not match the signed {sh(h.signed)}. <a href="#top">Go back and undo it</a></>
+        : <>Ledger root {sh(h.signed)} · verified since you arrived.</>}
+    </p>
   );
 }

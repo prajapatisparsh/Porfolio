@@ -687,3 +687,6 @@
 @media (max-width: 860px) {
   .ps-facts { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
+
+.ct-ledger { margin: 20px 0 0; font-size: 13px; color: #9aa3ae; }
+.ct-ledger a { color: var(--amber); }

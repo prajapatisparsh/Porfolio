@@ -28,11 +28,11 @@ function ShotCamera({ shot }: { shot: Shot }) {
   useFrame(() => {
     const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix();
     const portrait = !shot.id.startsWith("S") || c.aspect < 0.8;
-    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : (shot.shift ?? 0);
+    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : -0.05;
     const fade = 1 - Math.min(1, hall.get().dive * 3);
     c.projectionMatrix.elements[9] = base * fade;
     // on wide live screens, push the subject right so the record text on the left has room
-    c.projectionMatrix.elements[8] = !window.__still && !portrait && c.aspect > 1.2 ? -0.13 * fade : 0;
+    c.projectionMatrix.elements[8] = !window.__still && !portrait && c.aspect > 1.2 ? -0.17 * fade : 0;
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     if (!window.__still) {
       const v = leafWorld.clone().project(c);

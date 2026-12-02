@@ -45,6 +45,7 @@ export function Experience() {
   return (
     <>
       <a className="skip-link" href="#privacysuraksha">Skip to the work</a>
+      <span id="top" />
       <div ref={setWrap} style={{ position: "relative", height: "420svh" }}>
         <section ref={setHero} aria-label="The hall" style={{ position: "sticky", top: 0, height: "100svh", overflow: "hidden" }}>
           <div style={{ position: "absolute", inset: 0 }}><Stage shotId="S01" active={active} dragEl={hero} /></div>
