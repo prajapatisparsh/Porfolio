@@ -49,8 +49,8 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     ...bus(N.n0, N.l0, N.l1, ["l0"], ["l1"]),
     ...bus(N.n1, N.l2, N.l3, ["l2"], ["l3"]),
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
-  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.2, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal })), [rough, normal]);
-  const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.2, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.32, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal })), [rough, normal]);
+  const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.32, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
   const barMats = useMemo(() => bars.map((b) => {
     const t = 0.085, w = Math.max(Math.abs(b.to[0] - b.from[0]), t), h = Math.max(Math.abs(b.to[1] - b.from[1]), t);
     return makeEdgeMaterial({ half: new THREE.Vector3(w / 2, h / 2, t / 2), edge: t * 0.16, glow: 0.06, roughnessMap: rough, normalMap: normal });
@@ -72,7 +72,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       u.uHeat.value = onPath ? THREE.MathUtils.smoothstep(k, 0, 0.25) : 0;
       // only the failing proof path warms up; the rest of the system stays cold
       const onProof = path.includes(n.id) && n.id !== leaf;
-      u.uGlow.value = n.id === "root" ? 0.2 * (1 - 0.6 * THREE.MathUtils.smoothstep(k, 0.6, 1)) + 0.3 * THREE.MathUtils.smoothstep(k, 0.5, 0.8) : 0.2 + (onProof ? 0.35 * THREE.MathUtils.smoothstep(k, 0.3, 0.6) : 0);
+      u.uGlow.value = n.id === "root" ? 0.32 * (1 - 0.6 * THREE.MathUtils.smoothstep(k, 0.6, 1)) + 0.3 * THREE.MathUtils.smoothstep(k, 0.5, 0.8) : 0.32 + (onProof ? 0.35 * THREE.MathUtils.smoothstep(k, 0.3, 0.6) : 0);
     });
     const L = N[leaf] ?? N.l0;
     if (leafRef.current) {
@@ -85,7 +85,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       const lit = b.path.includes(leaf);
       const level = b.from[1] < 1.6 ? 0 : 1;
       const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = 0.025 + on * 1.3; barMats[i].userData.uniforms.uHeat.value = i === 0 ? 0 : on * 0.5;
+      barMats[i].userData.uniforms.uGlow.value = 0.025 + on * 0.75; barMats[i].userData.uniforms.uHeat.value = i === 0 ? 0 : on * 0.9;
     });
     // the recomputed root splits away from the signed root
     const f = THREE.MathUtils.smoothstep(k, 0.6, 1);
@@ -106,7 +106,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
         </RoundedBox>
       ))}
       <Sparks active={tampered} still={still} position={[(N[leaf]?.x ?? -3.4) + 0.5, 0.02, 0.4]} />
-      {tampered && <pointLight position={[N[leaf]?.x ?? -3.4, 0.35, 0.6]} intensity={5} distance={3.2} decay={1.6} color="#ff8a1c" />}
+      {tampered && <pointLight position={[(N[leaf]?.x ?? -3.4) + 0.4, 0.12, 1.1]} intensity={5} distance={3.2} decay={1.6} color="#ff8a1c" />}
       <RoundedBox ref={fork} args={[N.root.w, N.root.h, TREE.depth]} radius={0.06} smoothness={3} position={[N.root.x, N.root.y, 0]} material={forkMat} visible={false}>
         {!still && <ForkLabel w={N.root.w} />}
       </RoundedBox>

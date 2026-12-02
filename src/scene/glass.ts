@@ -34,7 +34,7 @@ float gn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix
       float face = 1.0;
       float v1 = exp(-pow((xw - 0.3) / 0.025, 2.0)) * (0.35 + 0.65 * smoothstep(0.1, 0.9, yh));
       float low = (1.0 - smoothstep(0.08, 0.3, yh)) * smoothstep(0.45, 0.8, gn(vec2(xw * 3.0, yh * 14.0) + vGLocal.z * 40.0));
-      strip = (v1 * 0.55 + low * 0.35) * face; stripCol = vec3(0.85, 0.92, 1.0) * strip;` : ""}
+      strip = (v1 * 0.55 + low * 0.14) * face; stripCol = vec3(0.85, 0.92, 1.0) * strip;` : ""}
       totalEmissiveRadiance += vec3(0.62,0.74,0.9) * fr * ${(rim * 0.7).toFixed(2)} + stripCol;`)
       .replace("#include <opaque_fragment>", `#include <opaque_fragment>
       gl_FragColor.a = clamp(${(opacity * 1.4).toFixed(3)} + fr * 0.55 + dot(gl_FragColor.rgb, vec3(0.3)) * ${K === 2 ? "0.3" : "0.6"} + strip * 0.8, 0.0, 1.0);`);
