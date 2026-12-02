@@ -29,11 +29,11 @@ function ShotCamera({ shot }: { shot: Shot }) {
   useFrame(() => {
     const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix();
     const portrait = !shot.id.startsWith("S") || c.aspect < 0.8;
-    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : -0.02;
+    // portrait: lift the subject clear of the record text and the panel in the lower half of the screen
+    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.42 : -0.02;
     const fade = 1 - Math.min(1, hall.get().dive * 3);
     c.projectionMatrix.elements[9] = base * fade;
-    // on wide live screens, push the subject right so the record text on the left has room
-    c.projectionMatrix.elements[8] = !window.__still && !portrait && c.aspect > 1.2 ? -0.17 * fade : 0;
+    c.projectionMatrix.elements[8] = 0; // subject centred (user request); no sideways lens shift
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     if (!window.__still) {
       const v = leafWorld.clone().project(c);
@@ -61,7 +61,9 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
   }, [el]);
   useFrame((_, dt) => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!drag.current) { yaw.current += vel.current; vel.current *= Math.pow(0.04, dt); idle.current += dt; if (!reduced && idle.current > 3) yaw.current += Math.sin(idle.current * 0.15) * 0.0006; }
+    if (!drag.current) { yaw.current += vel.current; vel.current *= Math.pow(0.04, dt); idle.current += dt; }
+    // idle sway: a small bounded swing around where the visitor left the camera (never accumulates, same at any frame rate)
+    const sway = reduced ? 0 : 0.03 * Math.sin(idle.current * 0.22) * THREE.MathUtils.smoothstep(idle.current, 3, 7);
     const base = SHOTS.S01, r = Math.hypot(base.pos[0], base.pos[2]);
     const c = camera as THREE.PerspectiveCamera;
     // keep the horizontal field of view of the 16:9 target on any screen; portrait screens step back instead of going fisheye
@@ -71,10 +73,10 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     if (Math.abs(c.fov - wantFov) > 0.01) { c.fov = wantFov; c.updateProjectionMatrix(); }
     const d = hall.get().dive;
     const ex = hall.get().exhibit;
-    const want = ex === 1 ? { yo: -0.2, y: 1.15, r: 0.95, tx: -0.25, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: -0.62, y: 1.3, r: 0.97, tx: -2.2, ty: 1.45, tz: -4.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
+    const want = ex === 1 ? { yo: 0, y: 1.15, r: 0.95, tx: 0, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: -0.62, y: 1.3, r: 0.97, tx: -2.2, ty: 1.45, tz: -4.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
     const f = frame.current, k = reduced ? 1 : 1 - Math.exp(-2.4 * dt);
     (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
-    const yy = yaw.current + f.yo;
+    const yy = yaw.current + sway + f.yo;
     const rr = Math.min(r * back * f.r, 9.2); const pa = new THREE.Vector3(Math.sin(yy) * rr, f.y, Math.cos(yy) * rr), ta = new THREE.Vector3(f.tx, f.ty, f.tz);
     const a = THREE.MathUtils.smoothstep(d, 0.05, 0.38), b = THREE.MathUtils.smoothstep(d, 0.38, 1);
     const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);

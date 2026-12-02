@@ -369,3 +369,8 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - r27b: hairline cold highlights along each arch (vertex-colour variation), bluer dimmer sky with visible lip, beam +35%.
   Self-assessment: biggest step toward R01 so far (nested glassy arches, floor streaks). Sent empty hall + S01 to Astra.
 - r27c: front arch widened (half-span 7.6) so its legs leave the fins view; S02/S03/S04 checked in the new hall.
+
+## Live camera fixes (user: "crooked and leaning to left"; phone: tree under the text)
+- Idle sway accumulated yaw every frame (faster at 120 Hz) → camera wandered ~50° to a side wall. Now a bounded ±0.03 rad swing.
+- Removed sideways lens shift (subject centred); Sync view straight-on; portrait lift −0.22 → −0.42 so the tree clears the text.
+- User device numbers (?perf=1): laptop 120 fps (worst 16 ms, dpr 1.8); phone 57 fps (worst 27 ms, dpr 1.45).
