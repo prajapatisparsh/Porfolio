@@ -333,3 +333,4 @@ User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts 
 - r24 result (cook/compare/r24): KEEP — best round. All four closer to target: dark arches, molten failure, S04 perspective, skylight back in S02.
   Left: path slightly yellow; pipes installation small (~77% W). Sent target-vs-r24 for Astra (cook/compare/r24astra).
 ## Round 25 — path colour → orange (#FF7A0A-ish, 1.15), S02 fov 48→44.
+- r25 result: S03 path now true orange (KEEP). S02 fov 44 fills width but clips skylight → compromise fov 46 / shift .19 for next render.
