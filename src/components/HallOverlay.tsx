@@ -96,7 +96,7 @@ export function HallOverlay() {
       )}
 
       <aside className="panel" aria-label="Exhibit controls">
-        <p className="panel-title">Try it · three proofs</p>
+        <p className="panel-title">Try it · {exhibit + 1} of 3 · {EXHIBITS[exhibit]?.name}</p>
         <p className="panel-status" aria-live="polite">
           <i className={failed && exhibit === 0 ? "dot dot-fail" : "dot"} />
           {exhibit === 0
@@ -107,9 +107,13 @@ export function HallOverlay() {
         {exhibit === 1 && <button className="btn btn-primary" onClick={() => hall.set({ linked: !linked })}>{linked ? "Cut the link" : "Reconnect"}</button>}
         {exhibit === 2 && <button className="btn btn-primary" onClick={() => hall.set({ exportAt: performance.now(), exports: exports + 1 })}>Try the export</button>}
         {exhibit === 0 && failed && <button className="btn btn-primary" onClick={() => setText(RECORDS[0])}>Undo the edit</button>}
-        <div className="panel-tabs" role="tablist" aria-label="Exhibits">
+        <div className="panel-tabs" role="tablist" aria-label="Exhibits" onKeyDown={(e) => {
+          if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+          const n = (exhibit + (e.key === "ArrowRight" ? 1 : 2)) % 3; hall.set({ exhibit: n });
+          (e.currentTarget.children[n] as HTMLElement | undefined)?.focus();
+        }}>
           {EXHIBITS.map((e, i) => (
-            <button key={e.tab} role="tab" aria-selected={exhibit === i} className={exhibit === i ? "tab is-on" : "tab"} onClick={() => hall.set({ exhibit: i })}>{e.tab}</button>
+            <button key={e.tab} role="tab" aria-selected={exhibit === i} tabIndex={exhibit === i ? 0 : -1} className={exhibit === i ? "tab is-on" : "tab"} onClick={() => hall.set({ exhibit: i })}>{e.tab}</button>
           ))}
         </div>
         <p className="panel-cap">{["The ledger: every consent event, hashed into one signed root.", "The sync: 37M rows moved in chunks that survive a cut.", "The wall: role-based access that says no and writes it down."][exhibit]}</p>

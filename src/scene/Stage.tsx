@@ -105,6 +105,8 @@ function ReadySignal() {
 function Lights() {
   const spot = useRef<THREE.SpotLight>(null!);
   const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0, -0.8); return o; }, []);
+  // the skylight spot would blow out the open shaft: fade it as the dive starts
+  useFrame(() => { if (spot.current) spot.current.intensity = 125 * (1 - 0.85 * THREE.MathUtils.smoothstep(hall.get().dive, 0.06, 0.3)); });
   return (
     <>
       <primitive object={target} />
