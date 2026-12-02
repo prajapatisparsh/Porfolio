@@ -26,12 +26,18 @@ export function Experience() {
     if (!wrap) return;
     const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { threshold: 0 });
     io.observe(wrap);
+    const vv = window.visualViewport;
     const onScroll = () => {
-      const r = wrap.getBoundingClientRect(), total = r.height - window.innerHeight;
+      // Pinch-zoom on phones shrinks innerHeight and pans the page, which used to read as a scroll and sink the exhibit.
+      // While zoomed, hold the dive where it is; measure against the layout viewport, not the zoomed one.
+      if (vv && vv.scale > 1.01) return;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
+      const r = wrap.getBoundingClientRect(), total = r.height - vh;
       hall.set({ dive: Math.min(1, Math.max(0, -r.top / Math.max(1, total))) });
     };
     onScroll(); window.addEventListener("scroll", onScroll, { passive: true }); window.addEventListener("resize", onScroll);
-    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+    vv?.addEventListener("resize", onScroll);
+    return () => { io.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); vv?.removeEventListener("resize", onScroll); };
   }, [wrap]);
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);

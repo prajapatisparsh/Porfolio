@@ -19,7 +19,8 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   const exports = useHall((s) => s.exports);
   const seam = useRef<THREE.Mesh>(null!);
   const dive = useHall((s) => s.dive);
-  const exhibit = forced ? forced.exhibit : dive > 0.03 ? -1 : liveExhibit;
+  // the exhibit stays up through small scrolls and only sinks once the floor starts to open (dive > 0.08 in Stage)
+  const exhibit = forced ? forced.exhibit : dive > 0.075 ? -1 : liveExhibit;
   const tampered = forced ? !!forced.tampered : liveTampered;
   const refs = [useRef<THREE.Group>(null!), useRef<THREE.Group>(null!), useRef<THREE.Group>(null!)];
   const rise = useRef([exhibit === 0 ? 1 : 0, exhibit === 1 ? 1 : 0, exhibit === 2 ? 1 : 0]);
