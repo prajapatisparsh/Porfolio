@@ -6,8 +6,8 @@ import { makeGlass } from "../glass";
 
 // Exhibit 3: a permission boundary. A long row of thin vertical glass plates; the one that blocked
 // an unauthorized export glows red-amber around a small slot.
-export function GlassWall({ blocked = 30, count = 92, flashAt = 0 }: { blocked?: number; count?: number; flashAt?: number }) {
-  const glass = useMemo(() => makeGlass("#cbd9e8", 1.0, 0.16), []);
+export function GlassWall({ blocked = 42, count = 70, flashAt = 0 }: { blocked?: number; count?: number; flashAt?: number }) {
+  const glass = useMemo(() => { const m = makeGlass("#cbd9e8", 1.0, 0.16); m.envMapIntensity = 1.8; m.roughness = 0.12; return m; }, []);
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.22 }), []);
   const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5a2a", emissive: "#ff4d1f", emissiveIntensity: 2.4, toneMapped: true }), []);
   const base = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3a424b", metalness: 0.9, roughness: 0.3 }), []);
@@ -15,10 +15,10 @@ export function GlassWall({ blocked = 30, count = 92, flashAt = 0 }: { blocked?:
     const t = flashAt ? (performance.now() - flashAt) / 1000 : 9;
     hot.emissiveIntensity = 2.4 + (t < 1.2 ? Math.max(0, 1 - t / 1.2) * 9 * (0.6 + 0.4 * Math.sin(t * 40)) : 0);
   });
-  const H = 3.9, W = 0.46, T = 0.03, STEP = 0.2;
+  const H = 3.3, W = 0.46, T = 0.03, STEP = 0.2;
   const x0 = -((count - 1) * STEP) / 2;
   return (
-    <group rotation={[0, 0.62, 0]}>
+    <group rotation={[0, 0.305, 0]}>
       <mesh material={base} position={[0, 0.07, 0]}><boxGeometry args={[(count - 1) * STEP + 0.6, 0.14, 0.34]} /></mesh>
       {Array.from({ length: count }, (_, i) => {
         const x = x0 + i * STEP;
@@ -29,7 +29,7 @@ export function GlassWall({ blocked = 30, count = 92, flashAt = 0 }: { blocked?:
             {!isHot && <mesh material={edge} position={[W / 2, 0, 0]}><boxGeometry args={[0.008, H, T * 1.2]} /></mesh>}
             {isHot && (
               <>
-                {[[W / 2, 0, 0.007, H], [-W / 2, 0, 0.007, H], [0, H / 2, W, 0.007], [0, -H / 2, W, 0.007]].map(([px, py, w, h], k) => (
+                {[[W / 2, 0, 0.014, H], [-W / 2, 0, 0.014, H], [0, H / 2, W, 0.014], [0, -H / 2, W, 0.014]].map(([px, py, w, h], k) => (
                   <mesh key={k} material={hot} position={[px, py, 0]}><boxGeometry args={[w, h, T + 0.004]} /></mesh>
                 ))}
                 <mesh material={hot} position={[0, 0.55, 0]}><boxGeometry args={[0.32, 0.1, T + 0.01]} /></mesh>
