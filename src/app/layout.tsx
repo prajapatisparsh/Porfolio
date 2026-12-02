@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   icons: { icon: "/icon.svg" },
   description: "Full-stack engineer in Gurugram. Product interfaces and the systems underneath them: consent ledgers, data pipelines, agents.",
   // the live address: share cards (LinkedIn, X, Slack) need absolute image URLs that resolve
-  metadataBase: new URL("https://sparsh-portfolio-seven.vercel.app"),
+  metadataBase: new URL("https://sparshprajapati.com"),
   alternates: { canonical: "/" },
   openGraph: {
     title: "Sparsh Prajapati · Full-stack engineer",
