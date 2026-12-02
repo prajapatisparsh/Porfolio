@@ -68,3 +68,8 @@
 .tab:focus-visible, .chip:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 .btn-primary { min-height: 44px; font-size: 14px; }
 @media (max-width: 760px) { .tab { min-height: 44px; } .record textarea { font-size: 28px; } }
+
+.leaf-leader { position: absolute !important; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .4s; overflow: visible; }
+.panel-cap { margin: 0; font-size: 13px; line-height: 1.4; color: #9aa3ae; }
+.scroll-hint { font-size: 14px !important; color: #c9cdd4 !important; }
+@media (max-width: 760px) { .panel-cap { display: none; } }

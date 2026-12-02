@@ -1,5 +1,34 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+
+// A thin amber leader from the sentence to the leaf block it lives in.
+function LeafLeader({ from }: { from: React.RefObject<HTMLElement | null> }) {
+  const line = useRef<SVGLineElement>(null), dot = useRef<SVGCircleElement>(null), svg = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const l = window.__leaf0, a = from.current, s = svg.current;
+      if (l && a && s && line.current && dot.current) {
+        const r = a.getBoundingClientRect(), sr = s.getBoundingClientRect();
+        const show = l.on && window.innerWidth > 760;
+        s.style.opacity = show ? "1" : "0";
+        const x1 = r.right - sr.left + 12, y1 = r.top - sr.top + r.height / 2;
+        line.current.setAttribute("x1", String(x1)); line.current.setAttribute("y1", String(y1));
+        line.current.setAttribute("x2", String(l.x)); line.current.setAttribute("y2", String(l.y));
+        dot.current.setAttribute("cx", String(l.x)); dot.current.setAttribute("cy", String(l.y));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [from]);
+  return (
+    <svg ref={svg} className="leaf-leader" aria-hidden="true">
+      <line ref={line} stroke="rgba(255,178,36,0.7)" strokeWidth="1" strokeDasharray="3 5" />
+      <circle ref={dot} r="4" fill="none" stroke="#ffb224" strokeWidth="1.2" />
+    </svg>
+  );
+}
 import { RECORDS, buildTree, short, type Tree } from "@/lib/merkle";
 import { hall, useHall } from "@/lib/store";
 
@@ -17,6 +46,7 @@ export function HallOverlay() {
   const [signed, setSigned] = useState<Tree | null>(null);
   const [live, setLive] = useState<Tree | null>(null);
   const area = useRef<HTMLTextAreaElement>(null);
+  const head = useRef<HTMLDivElement>(null);
 
   useEffect(() => { buildTree(RECORDS).then((t) => { setSigned(t); setLive(t); }); }, []);
   useEffect(() => {
@@ -36,6 +66,7 @@ export function HallOverlay() {
 
   return (
     <div className="hall-ui">
+      {exhibit === 0 && <LeafLeader from={head} />}
       <header className="hall-top">
         <span>Sparsh Prajapati</span>
         <nav aria-label="Sections"><a href="#privacysuraksha">Work</a><a href="#path">About</a><a href="#contact">Contact</a></nav>
@@ -43,7 +74,7 @@ export function HallOverlay() {
 
       {exhibit === 0 ? (
         <div className={`record${failed ? " is-failed" : ""}`}>
-          <div className="record-head">
+          <div className="record-head" ref={head} style={{ width: "fit-content" }}>
             <label htmlFor="record-0" className="record-label">Leaf 0 · consent record</label>
             <button className="chip" onClick={() => area.current?.focus()}>Edit</button>
           </div>
@@ -80,9 +111,10 @@ export function HallOverlay() {
             <button key={e.tab} role="tab" aria-selected={exhibit === i} className={exhibit === i ? "tab is-on" : "tab"} onClick={() => hall.set({ exhibit: i })}>{e.tab}</button>
           ))}
         </div>
+        <p className="panel-cap">{["The ledger: every consent event, hashed into one signed root.", "The sync: 37M rows moved in chunks that survive a cut.", "The wall: role-based access that says no and writes it down."][exhibit]}</p>
       </aside>
 
-      <a className="scroll-hint" href="#privacysuraksha">Scroll to look underneath</a>
+      <a className="scroll-hint" href="#privacysuraksha">Scroll to look underneath <span aria-hidden="true">↓</span></a>
     </div>
   );
 }

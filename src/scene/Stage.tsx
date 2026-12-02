@@ -14,10 +14,11 @@ import { hall, useHall } from "@/lib/store";
 import { Haze } from "./Haze";
 import { SHOTS, type Shot } from "./shots";
 
-declare global { interface Window { __frames?: number; __ready?: boolean; __still?: boolean } }
+declare global { interface Window { __frames?: number; __ready?: boolean; __still?: boolean; __leaf0?: { x: number; y: number; on: boolean } } }
 
+const leafWorld = new THREE.Vector3(-3.42 * 0.87, (0.62 - 0.06 / 0.87) * 0.87 + 0.0, 1.0 + 0.55 * 0.87 / 2);
 function ShotCamera({ shot }: { shot: Shot }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   useEffect(() => {
     const c = camera as THREE.PerspectiveCamera;
     c.position.set(...shot.pos); c.fov = shot.fov; c.near = 0.05; c.far = 80; c.updateProjectionMatrix();
@@ -28,7 +29,15 @@ function ShotCamera({ shot }: { shot: Shot }) {
     const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix();
     const portrait = !shot.id.startsWith("S") || c.aspect < 0.8;
     const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : (shot.shift ?? 0);
-    c.projectionMatrix.elements[9] = base * (1 - Math.min(1, hall.get().dive * 3)); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+    const fade = 1 - Math.min(1, hall.get().dive * 3);
+    c.projectionMatrix.elements[9] = base * fade;
+    // on wide live screens, push the subject right so the record text on the left has room
+    c.projectionMatrix.elements[8] = !window.__still && !portrait && c.aspect > 1.2 ? -0.13 * fade : 0;
+    c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+    if (!window.__still) {
+      const v = leafWorld.clone().project(c);
+      window.__leaf0 = { x: (v.x * 0.5 + 0.5) * size.width, y: (-v.y * 0.5 + 0.5) * size.height, on: hall.get().exhibit === 0 && hall.get().dive < 0.02 && v.z < 1 };
+    }
   }, 1);
   return null;
 }
