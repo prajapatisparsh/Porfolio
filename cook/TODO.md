@@ -26,8 +26,8 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [x] P0 ribs follow the vault; P0 recessed skylight aperture (elliptical, thin lip)
 - [x] P1 intermittent rib highlights; P1 vertical concrete weathering
 - [~] P1 floor: directional reflection breakup (partly: wetness broken up, reflections −30 %, shifted toward objects; rib-foot streaks tried and removed), colder streaks under ribs, perforations +30 %, local floor brightness to target RGB
-- [ ] P1 cold wall illumination (+25–35 % local)
-- [ ] P2 trapezoid reflection on block faces (separate face/bevel roughness)
+- [-] (frozen: still-matching stopped) P1 cold wall illumination (+25–35 % local)
+- [-] (frozen) P2 trapezoid reflection on block faces (separate face/bevel roughness)
 - [x] Fins camera re-solved for the row down the hall (far end limited to ~82 % by hall width)
 - [~] Pipes: right edge ✓, amber pool ✓; still open: angle-dependent glass glints and cut-lip ellipses, feet 75 → 71 % H, smaller saddles
 - [x] Failure: orange light spill on floor, sparks at the contact corner
@@ -40,16 +40,16 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [x] Floor pools under cubes and failed leaf
 - [x] Right pipe outlet inward, glass body halved, fin edges −60 %, pinpoints
 - [~] Fins: far end accepted at ~80 % W; panes turned; still open: first pane 4–6 % W face, far top 47 → 51 % H, blocked plate taller/wider
-- [ ] Angle-dependent pipe glints (2–4 % strips), blocked fin 3 % W
+- [-] (frozen) Angle-dependent pipe glints (2–4 % strips), blocked fin 3 % W
 
 ## Finish plan (user, after stopping still-matching)
 - [x] Smoother transitions between the three exhibits (camera glide, eased text swap, default view)
 - [x] Scroll dive checked on phones (captions readable, no blown-out opening)
 - [x] No-WebGL / context-lost fallback (poster instead of black hero)
 - [x] Reduced motion end to end
-- [ ] First-load speed pass (bundle split, poster, priorities)
+- [x] First-load speed pass (3D + vignettes lazy, loader in a worker, ~636 KB initial JS; load test ready 28.4 s → 15.0 s on CPU-only phone emulation)
 - [x] Case studies: Built / Hard part / Result summary under each headline
 - [x] Share cards: metadataBase was a non-existent domain (broken LinkedIn/X previews) → live URL; new og.jpg; résumé PDF ok (2 pages, no phone); X + privacysuraksha.com live; GitHub repo links need the user's eyes (not reachable from this session)
 - [x] Sound: Astra's synthesized sound.ts, muted by default, header toggle (remembered), events: type, fail/verify, tab click+whoosh, cut/reconnect, deny, room tone, dive air
-- [ ] Final QA sweep desktop + phone → sign-off
+- [x] Final QA sweep desktop + phone (1440, 412, 375) → handed off for sign-off
 - [x] Phone block hashes back, as crisp DOM text pinned to each block (user: no text on mobile)

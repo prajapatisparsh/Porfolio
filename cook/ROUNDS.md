@@ -406,3 +406,8 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - Back bay −25 % more (side walls kept), beam top fade (no mark under the opening), gold top bevels, dull stem, healthy branches
   less glint, failed path core wider/brighter #FF9A35 with no gold edge glow, sparks at the contact corner, failed faces −22 %.
 - Rib-foot floor "lanes" read as handrails → removed. KEEP r31 otherwise.
+
+## Finish pass (after the still-matching freeze)
+- Fallback, reduced motion, exhibit transitions, phone dive, worker loader, lazy 3D, case-study summaries, share cards, muted sound toggle.
+- Final QA (1440×900, 412×846, 375×667): phone record now stacks above the measured panel — Sync/Wall/failed headlines had been
+  hidden behind the taller panel. Short-phone sizing; work-list stage chips no longer overflow. No console errors on any size.
