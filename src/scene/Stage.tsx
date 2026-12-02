@@ -28,7 +28,7 @@ function ShotCamera({ shot }: { shot: Shot }) {
   useFrame(() => {
     const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix();
     const portrait = !shot.id.startsWith("S") || c.aspect < 0.8;
-    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : 0.01;
+    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : -0.02;
     const fade = 1 - Math.min(1, hall.get().dive * 3);
     c.projectionMatrix.elements[9] = base * fade;
     // on wide live screens, push the subject right so the record text on the left has room
@@ -86,7 +86,7 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const dive = useHall((s) => s.dive);
   const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
-  return <><Floor radius={8.4} resolution={still ? 1024 : small ? 384 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
+  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 384 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
 }
 
 function ReadySignal() {

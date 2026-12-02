@@ -289,3 +289,6 @@ Root problem named: room reads as a wide low drum under a dome vs the reference'
 ## Round 17 (in progress)
 
 Changes: hall radius 9.5→8.4, wall 3.3→4.2, top 5.8→6.5; S01 camera z 7.9 fov 60; S04 camera and fin row scaled into the smaller hall; floor sheen clipped at the beam (hard slit at the back); fallen leaf rests on the floor (was clipping into a wedge). Eyeballed S01 against r16: walls read taller and closer, more like the reference vault. Rollback point: commit 4441b888e299dbae914e43aa3fe9b65fb6c4a88a (local tag r16-best; tag push refused by remote).
+Round 17 scene critic A: S01 80/72/82/68/64 · S02 62/70/78/52/58 · S03 72/62/58/48/54 · S04 48/60/72/42/52. Regression on S02-S04 vs r16 (S01 equal).
+Decision: revert hall geometry and S01/S04 cameras to r16 values; keep r17 fixes (grounded fallen leaf, sheen clipped at the beam). Live hero lens shift -0.02.
+User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts code prompt; asked for still approval and permission to deploy a Vercel preview.
