@@ -393,3 +393,9 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - Pipes: right section −16 % (outlet inward), glass body opacity ~halved. Fallen leaf toward 21 % W with clear gap, pushed back.
 - Root stem hotspot cut; intact edge glow toward #D5A65F; hot rim −35 %; fin outlines −60 %, edge strips rougher (pinpoints).
 - r29b: floor pools widened toward the camera (were thin lines at grazing angle). KEEP r29.
+
+## Round 30 (Astra review 8 on r29: hall 64 (+4) · intact 70 · pipes 56 (+2) · broken 69 (+9) · fins 50 (+4))
+- Ceiling hotspot: throat point light removed; shaft wider (bottom 1.95); rib glints on shoulders only (±25 %).
+- Broken: drop bar stretches into the fallen leaf (no mid-air end), leaf moved away from neighbour, core thinner/orange, contact pool tight.
+- Pipes: one concentrated amber pool at ~80 % H under the cubes (wash removed). Fins: panes yawed −0.55 (first pane reads as a sheet),
+  camera re-solved (near 9 %/84.5 %, far 79 %/66.5 %, hot #46 at 67 %). KEEP r30.
