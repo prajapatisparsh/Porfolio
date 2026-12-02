@@ -288,4 +288,4 @@ Root problem named: room reads as a wide low drum under a dome vs the reference'
 
 ## Round 17 (in progress)
 
-Changes: hall radius 9.5→8.4, wall 3.3→4.2, top 5.8→6.5; S01 camera z 7.9 fov 60; S04 camera and fin row scaled into the smaller hall; floor sheen clipped at the beam (hard slit at the back); fallen leaf rests on the floor (was clipping into a wedge). Eyeballed S01 against r16: walls read taller and closer, more like the reference vault. Rollback point: tag r16-best.
+Changes: hall radius 9.5→8.4, wall 3.3→4.2, top 5.8→6.5; S01 camera z 7.9 fov 60; S04 camera and fin row scaled into the smaller hall; floor sheen clipped at the beam (hard slit at the back); fallen leaf rests on the floor (was clipping into a wedge). Eyeballed S01 against r16: walls read taller and closer, more like the reference vault. Rollback point: commit 4441b888e299dbae914e43aa3fe9b65fb6c4a88a (local tag r16-best; tag push refused by remote).
