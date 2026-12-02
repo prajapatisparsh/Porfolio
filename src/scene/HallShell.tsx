@@ -59,6 +59,26 @@ function naveArch(z: number, a: number, Ht: number, w: number, d: number) {
   const g0 = new THREE.BufferGeometry(); g0.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g0.setIndex(idx);
   const g = g0.toNonIndexed(); g.computeVertexNormals(); return g;
 }
+// A hairline cold highlight running along an arch's inner front edge, brightness varying along its length
+// (the glassy steel edges catching the skylight in the target). Vertex colours carry the variation.
+function naveHighlight(z: number, a: number, Ht: number, w: number, seed: number) {
+  const h0 = 2.0, p = 2.4, N = 120, pts: [number, number][] = [];
+  for (let i = 0; i <= N; i++) { const t = i / N; let u: number, y: number;
+    if (t < 0.14) { u = -a; y = (t / 0.14) * h0; } else if (t > 0.86) { u = a; y = ((1 - t) / 0.14) * h0; }
+    else { u = -a + (2 * a * (t - 0.14)) / 0.72; y = h0 + (Ht - h0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / a, p)), 1 / p); }
+    pts.push([u, y]); }
+  const pos: number[] = [], col: number[] = [], idx: number[] = [], s = 0.018;
+  for (let i = 0; i < pts.length; i++) {
+    const t = i / N, [u, y] = pts[i];
+    // brighter where the arch faces the skylight (upper legs, shoulders), uneven, fading near the floor
+    const k = Math.max(0, (0.25 + 0.75 * Math.pow(Math.sin(Math.PI * t), 0.6)) * (0.55 + 0.45 * Math.sin(t * 23.0 + seed) * Math.sin(t * 7.0 + seed * 2.0)) * Math.min(1, y / 1.2));
+    const ix = u === 0 ? 0 : -Math.sign(u) * 0.006;
+    for (const [dx, dy] of [[-s, -s], [s, -s], [s, s], [-s, s]]) { pos.push(u + ix + dx * 0.5, y + dy * 0.5, z + w / 2 + 0.006); col.push(k, k * 1.04, k * 1.1); }
+  }
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, b0 = i * 4 + ((k + 1) % 4); idx.push(a0, a0 + 4, b0, b0, a0 + 4, b0 + 4); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  return g;
+}
 // One continuous shell (wall flowing into the vault), resampled by arc length so the concrete panels run up into the ceiling.
 function resample(pts: THREE.Vector2[], n: number) {
   const acc = [0]; for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + pts[i].distanceTo(pts[i - 1]));
@@ -77,6 +97,8 @@ export function HallShell() {
     wcol.colorSpace = THREE.SRGBColorSpace; wnor.colorSpace = THREE.NoColorSpace;
   }, [rou, wcol, wnor]);
   const shellGeo = useMemo(() => new THREE.LatheGeometry(SHELL.pts, 28), []);
+  const glints = useMemo(() => NAVE.map(([z, a, h], i) => naveHighlight(z, a, h, 0.22, i * 1.7 + 0.4)), []);
+  const glintMat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color("#9fb6c8").multiplyScalar(1.6), toneMapped: true }), []);
   const ribs = useMemo(() => [...NAVE.map(([z, a, h]) => naveArch(z, a, h, 0.22, 0.3)), archGeometry("x", -5.3, 0.08, 0.12, 0.1), archGeometry("x", 5.3, 0.08, 0.12, 0.1)], []);
   const steel = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: "#101820", metalness: 0.95, roughness: 0.2, envMapIntensity: 1.0 });
@@ -104,16 +126,17 @@ export function HallShell() {
     <group>
       <mesh geometry={shellGeo} material={concrete} receiveShadow />
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
+      {glints.map((g, i) => <mesh key={`g${i}`} geometry={g} material={glintMat} />)}
       {/* oculus ring and sky */}
 
       <pointLight position={[0, HALL.top - 0.6, 0]} intensity={5} distance={4.5} decay={1.4} color="#c3cdd9" />
       <mesh position={[0, HALL.top + 0.17, 0]}>
         <cylinderGeometry args={[HALL.oculus, HALL.oculus, 0.35, 64, 1, true]} />
-        <meshStandardMaterial color="#56606c" roughness={0.9} side={THREE.BackSide} emissive="#9fb7d6" emissiveIntensity={0.3} />
+        <meshStandardMaterial color="#6b7784" roughness={0.85} side={THREE.BackSide} emissive="#9fb7d6" emissiveIntensity={0.55} />
       </mesh>
       <mesh position={[0, HALL.top + 0.35, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <circleGeometry args={[HALL.oculus, 64]} />
-        <meshBasicMaterial color={new THREE.Color("#d3e8f8").multiplyScalar(1.9)} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial color={new THREE.Color("#a9c8e6").multiplyScalar(1.15)} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );

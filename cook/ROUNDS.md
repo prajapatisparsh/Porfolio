@@ -361,3 +361,10 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - Fixes: CSS/SVG loader (compositor-only); floor maps baked (cook/scripts/bake_floor.py); ImageBitmapLoader (off-thread decode);
   two unused textures dropped; compileAsync before first frame; vignettes start after the hall; ready after 15 frames.
 - Measured (CPU-only renderer, phone viewport): ready 28.4 s → 15.0 s, main-thread long tasks 68 → 20 (cook/scripts/load-test.mjs).
+
+## Round 27 (Astra review 5: plateau at 64.2 → rebuild the empty hall first)
+- Empty-hall shot S00. Free-standing nave arches (tall, rounded, from the floor) at z 3.2/-2.6/-5.2/-7.3 replace dome-following ribs.
+- Procedural HDR light rig (src/scene/hallEnv.ts: zenith sky 15, side strips 4, secondary cards 1.2–1.5, dark 0.02) replaces the panorama.
+- Vault darker (0.2 at top), floor blur −35%, stronger skylight sheen.
+- r27b: hairline cold highlights along each arch (vertex-colour variation), bluer dimmer sky with visible lip, beam +35%.
+  Self-assessment: biggest step toward R01 so far (nested glassy arches, floor streaks). Sent empty hall + S01 to Astra.
