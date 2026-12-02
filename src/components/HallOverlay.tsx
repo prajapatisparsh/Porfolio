@@ -90,9 +90,9 @@ export function HallOverlay() {
   return (
     <div className="hall-ui" ref={root}>
       {exhibit === 0 && <LeafLeader from={head} />}
-      <h1 className="sr-only">Sparsh Prajapati, full-stack engineer in Gurugram, India: the interface and the system underneath it</h1>
       <header className="hall-top">
-        <span>Sparsh Prajapati</span>
+        {/* the page's one visible main heading: the name (no hidden text) */}
+        <h1 className="hall-name">Sparsh Prajapati</h1>
         <nav aria-label="Sections"><a href="#privacysuraksha">Work</a><a href="#path">About</a><a href="#contact">Contact</a><SoundToggle /></nav>
       </header>
 

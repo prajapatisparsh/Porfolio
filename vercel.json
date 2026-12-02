@@ -1,5 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "sparsh-portfolio-seven.vercel.app" }],
+      "destination": "https://sparshprajapati.com/:path*",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     { "source": "/google59a7056e8c424968.html", "destination": "/google59a7056e8c424968" }
   ]
