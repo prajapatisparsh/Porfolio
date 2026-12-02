@@ -15,16 +15,19 @@ export function PrivacySection() {
             <Kicker>{privacy.kicker}</Kicker>
             <Headline id="ps-h" lines={privacy.headline} />
             <p className="sx-lede" data-reveal>{privacy.lede}</p>
-            <hr className="sx-rule" />
-            <Stats items={privacy.stats} label="PrivacySuraksha in numbers" />
-            <p className="sx-proof mono" data-reveal>{privacy.proof}</p>
-            <p className="ps-visit" data-reveal>
-              <ExtLink href={privacy.url}>privacysuraksha.com</ExtLink>
-              <span className="sx-meta">Live</span>
-            </p>
           </div>
           <div className="ps-demo" data-reveal>
             <ConsentDemo {...consent} />
+          </div>
+          <div className="ps-facts">
+            <Stats items={privacy.stats} label="PrivacySuraksha in numbers" />
+            <div className="ps-facts-side" data-reveal>
+              <p className="sx-proof mono">{privacy.proof}</p>
+              <p className="ps-visit">
+                <ExtLink href={privacy.url}>privacysuraksha.com</ExtLink>
+                <span className="sx-meta">Live</span>
+              </p>
+            </div>
           </div>
         </div>
 

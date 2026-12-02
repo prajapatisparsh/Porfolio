@@ -111,6 +111,7 @@ export function ConsentDemo({ lang, setLang, decision, decide, on }: Props) {
       </div>
 
       <div className="cs-controls">
+        <p className="sx-meta cs-rail-label">Widget language</p>
         <div className="cs-chips" role="radiogroup" aria-label="Widget language">
           {consentLocales.map((c, i) => (
             <button

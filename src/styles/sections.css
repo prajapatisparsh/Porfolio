@@ -654,3 +654,36 @@
 @media (prefers-reduced-motion: reduce) {
   .sx *, .sx *::before, .sx *::after { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Round 3: distinct compositions ---------- */
+#privacysuraksha { overflow-x: clip; }
+.ps-facts { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 96px); align-items: end; margin-top: clamp(48px, 5vw, 72px); padding-top: 32px; border-top: 1px solid var(--line); }
+.ps-facts .sx-proof { margin-top: 0; }
+.ps-facts .ps-visit { margin-top: 18px; }
+.cs-rail-label { margin-bottom: 12px; }
+.sx-chip { height: 36px; padding: 0 14px; font-size: 14px; }
+
+@media (min-width: 1181px) {
+  /* PrivacySuraksha: intro above, the live widget as the stage, bleeding off the right edge. */
+  .ps-hero { display: block; }
+  .ps-copy { max-width: 760px; }
+  .ps-demo { margin-top: clamp(48px, 4.5vw, 72px); }
+  .cs { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: clamp(32px, 3vw, 48px); align-items: start; }
+  .cs-controls { order: -1; margin-top: 0; padding-top: 4px; }
+  .cs-chips { gap: 8px; }
+  .cs-foot { flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 24px; }
+  .cs-browser { margin-right: calc(-1 * max(clamp(20px, 4.4vw, 72px), (100vw - 1440px) / 2 + clamp(20px, 4.4vw, 72px)) - 6vw); }
+  .cs-view { height: clamp(560px, 45vw, 680px); }
+  .cs-card { width: 440px; padding: 30px 30px 22px; left: calc(50% - 3vw); }
+  .cs-title { font-size: 24px; }
+  .cs-body { font-size: 16px; }
+  .cs-btn { height: 48px; font-size: 16px; }
+
+  /* CRM: inverted, demo on the left. */
+  .crm-hero { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .crm-demo { order: -1; }
+}
+
+@media (max-width: 860px) {
+  .ps-facts { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
