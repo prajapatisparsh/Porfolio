@@ -7,7 +7,7 @@ const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftsha
 const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const cdp = await p.context().newCDPSession(p);
 await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 1000 }); await cdp.send("Profiler.start");
-p.goto("http://localhost:3000/", { waitUntil: "load", timeout: 120000 }).catch(() => {});
+p.goto("http://localhost:3000/?gl=force", { waitUntil: "load", timeout: 120000 }).catch(() => {});
 await p.waitForTimeout(secs * 1000);
 const { profile } = await cdp.send("Profiler.stop");
 const byId = new Map(profile.nodes.map((n) => [n.id, n])); const self = new Map();

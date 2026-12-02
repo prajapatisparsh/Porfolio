@@ -11,7 +11,7 @@ await p.addInitScript(() => {
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__lt.push([Math.round(e.startTime), Math.round(e.duration)]); }).observe({ type: "longtask", buffered: true }); } catch {}
 });
 const t0 = Date.now();
-await p.goto("http://localhost:3000/", { waitUntil: "load", timeout: 120000 });
+await p.goto("http://localhost:3000/?gl=force", { waitUntil: "load", timeout: 120000 });
 await p.waitForFunction(() => window.__ready === true, null, { timeout: 300000, polling: 200 }).catch(() => console.log("no __ready"));
 const readyMs = Date.now() - t0;
 const lt = await p.evaluate(() => window.__lt);
