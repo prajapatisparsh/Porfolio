@@ -112,18 +112,55 @@ function Lights() {
   );
 }
 
+// ?perf=1: a small readout of real frame rate, pixel ratio and draw calls, for checking phones and laptops.
+function PerfProbe() {
+  const { gl } = useThree();
+  const st = useRef({ n: 0, t: performance.now(), el: null as HTMLDivElement | null, worst: 0, last: performance.now() });
+  useEffect(() => {
+    const el = document.createElement("div");
+    el.style.cssText = "position:fixed;left:8px;top:8px;z-index:99;font:12px/1.4 ui-monospace,monospace;color:#ffb224;background:rgba(0,0,0,.7);padding:6px 8px;border-radius:4px;pointer-events:none;white-space:pre";
+    document.body.appendChild(el); st.current.el = el; return () => el.remove();
+  }, []);
+  useFrame(() => {
+    const s = st.current, now = performance.now(); s.n++; s.worst = Math.max(s.worst, now - s.last); s.last = now;
+    if (now - s.t > 1000 && s.el) {
+      const fps = (s.n * 1000) / (now - s.t), i = gl.info.render;
+      s.el.textContent = `${fps.toFixed(0)} fps  worst ${s.worst.toFixed(0)} ms\ndpr ${gl.getPixelRatio().toFixed(2)}  ${gl.domElement.width}x${gl.domElement.height}\ncalls ${i.calls}  tris ${(i.triangles / 1000).toFixed(0)}k`;
+      s.n = 0; s.t = now; s.worst = 0;
+    }
+  });
+  return null;
+}
+
+function Precompile({ onDone }: { onDone: () => void }) {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    let off = false;
+    const done = () => { if (!off) { off = true; onDone(); } };
+    const fail = setTimeout(done, 6000);
+    requestAnimationFrame(() => {
+      const r = gl as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
+      (r.compileAsync ? r.compileAsync(scene, camera) : Promise.resolve()).catch(() => {}).finally(() => { clearTimeout(fail); done(); });
+    });
+    return () => { clearTimeout(fail); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 export function Stage({ shotId = "S01", still = false, active = true, dragEl = null }: { shotId?: string; still?: boolean; active?: boolean; dragEl?: HTMLElement | null }) {
   const shot = SHOTS[shotId] ?? SHOTS.S01;
   if (typeof window !== "undefined") window.__still = still;
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const [dpr, setDpr] = useState(still ? 1 : small ? 1.25 : 1.6);
+  // first frame waits for shaders compiled in the background (KHR_parallel_shader_compile) so the loader never freezes
+  const [compiled, setCompiled] = useState(still);
   return (
     <Canvas
       shadows
       dpr={dpr}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12, preserveDrawingBuffer: still }}
       camera={{ position: shot.pos, fov: shot.fov }}
-      frameloop={active ? "always" : "never"}
+      frameloop={active && compiled ? "always" : "never"}
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#0a0e13"]} />
@@ -140,6 +177,8 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
         <Exhibits still={still} forced={still ? { exhibit: shot.exhibit, tampered: shot.state === "tampered" } : undefined} />
         {(still || true) && <HazeLive still={still} />}
         <ReadySignal />
+        {!still && <Precompile onDone={() => setCompiled(true)} />}
+        {!still && typeof window !== "undefined" && new URLSearchParams(window.location.search).get("perf") === "1" && <PerfProbe />}
       </Suspense>
       <EffectComposer multisampling={0}>
         <SMAA />

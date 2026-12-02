@@ -60,7 +60,8 @@ export function Experience() {
         </section>
       </div>
       <Sections />
-      <VignetteLayer />
+      {/* the vignette canvas (8 small scenes) starts only after the hall is up, so first load compiles one scene at a time */}
+      {ready && <VignetteLayer />}
       <SmoothScroll />
       <Loader ready={ready} />
     </>

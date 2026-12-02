@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 // Loading screen: the 7-block Merkle tree drawn in amber dots, assembling leaves-first while the hall loads.
 type Seg = [number, number, number, number];
@@ -20,47 +20,32 @@ function treeSegments(): Seg[] {
   return segs;
 }
 
+// Each level is its own layer so the build-up runs on the compositor (CSS opacity/transform only):
+// it stays smooth even while the main thread is busy decoding textures and compiling shaders.
+const LEVELS: [number, number][] = [[0, 36], [36, 44], [44, 62], [62, 66], [66, 75]];
+function pathFor(segs: Seg[]) { return segs.map(([x0, y0, x1, y1]) => `M${x0.toFixed(4)} ${y0.toFixed(4)}L${x1.toFixed(4)} ${y1.toFixed(4)}`).join(""); }
+const SEGS = treeSegments();
+const PATHS = LEVELS.map(([a, b]) => pathFor(SEGS.slice(a, b)));
+const FLOOR = Array.from({ length: 9 }, (_, r) => { const z = 1 + r * 0.3, y = 0.5 + r * r * 0.004 + r * 0.02;
+  return Array.from({ length: 41 }, (_, k) => `M${(((k - 20) * 0.03) / z).toFixed(4)} ${y.toFixed(4)}h0.0001`).join(""); });
+
 export function Loader({ ready }: { ready: boolean }) {
-  const canvas = useRef<HTMLCanvasElement>(null);
   const [pct, setPct] = useState(0);
   const [gone, setGone] = useState(false);
-  const target = useRef(0);
   useEffect(() => {
-    let raf = 0, shown = 0;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const segs = treeSegments();
-    const dots: [number, number][] = [];
-    for (const [x0, y0, x1, y1] of segs) { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 0.008)); for (let i = 0; i <= n; i++) dots.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); }
-    const draw = () => {
-      const c = canvas.current; if (!c) return;
-      const dpr = Math.min(2, window.devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight;
-      if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
-      const g = c.getContext("2d")!; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-      const s = Math.min(W * 0.95, H * 1.4) * 0.62, ox = W / 2, oy = H * 0.42 - s * 0.14;
-      // faint perforated floor
-      for (let r = 0; r < 14; r++) for (let k = -30; k <= 30; k++) {
-        const z = 1 + r * 0.22, x = ox + (k * 0.03 * s) / z, y = oy + s * 0.42 + (r * r * 0.9 + r * 6) * (s / 900);
-        g.fillStyle = `rgba(80,92,108,${0.32 * (1 - r / 14) * (1 - Math.abs(k) / 30)})`; g.fillRect(x, y, 1.2, 1.2);
-      }
-      shown += ((reduced ? target.current : target.current) - shown) * (reduced ? 1 : 0.08);
-      const count = Math.floor(dots.length * shown);
-      for (let i = 0; i < count; i++) {
-        const [x, y] = dots[i]; const fresh = Math.min(1, (count - i) / 40);
-        g.fillStyle = `rgba(255,178,36,${0.35 + 0.65 * fresh})`; g.beginPath(); g.arc(ox + x * s, oy + y * s, 1.25, 0, Math.PI * 2); g.fill();
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
     const t0 = performance.now();
-    const fake = setInterval(() => { const el = (performance.now() - t0) / 1000; target.current = Math.max(target.current, Math.min(0.92, 1 - Math.exp(-el / 2.2))); setPct(Math.round(target.current * 100)); }, 120);
-    return () => { cancelAnimationFrame(raf); clearInterval(fake); };
+    const tick = setInterval(() => { const el = (performance.now() - t0) / 1000; setPct((p) => Math.max(p, Math.round(Math.min(0.92, 1 - Math.exp(-el / 2.2)) * 100))); }, 250);
+    return () => clearInterval(tick);
   }, []);
-  useEffect(() => { if (!ready) return; target.current = 1; setPct(100); const t = setTimeout(() => setGone(true), 900); return () => clearTimeout(t); }, [ready]);
+  useEffect(() => { if (!ready) return; setPct(100); const t = setTimeout(() => setGone(true), 900); return () => clearTimeout(t); }, [ready]);
   if (gone) return null;
   return (
-    <div role="status" aria-live="polite" aria-label={`Loading the hall, ${pct} percent`} style={{ position: "fixed", inset: 0, zIndex: 50, background: "#07090c", transition: "opacity .7s ease", opacity: ready && pct >= 100 ? 0 : 1, pointerEvents: ready ? "none" : "auto" }}>
-      <canvas ref={canvas} style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
-      <p style={{ position: "absolute", left: 0, right: 0, bottom: "24%", textAlign: "center", margin: 0, fontFamily: "var(--font-mono), monospace", fontSize: 13, color: "#9ca3af" }}>Loading the ledger · {pct}%</p>
+    <div className="ldr" role="status" aria-live="polite" aria-label={`Loading the hall, ${pct} percent`} data-done={ready ? "1" : "0"}>
+      <svg className="ldr-svg" viewBox="-0.52 -0.2 1.04 0.86" aria-hidden="true">
+        <g className="ldr-floor">{FLOOR.map((d, r) => <path key={r} d={d} style={{ opacity: 0.5 * (1 - r / 9) }} />)}</g>
+        {PATHS.map((d, i) => <path key={i} d={d} className="ldr-lvl" style={{ animationDelay: `${0.15 + i * 0.32}s` }} />)}
+      </svg>
+      <p className="ldr-txt">Loading the ledger · {pct}%</p>
     </div>
   );
 }

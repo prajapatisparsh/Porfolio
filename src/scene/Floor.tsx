@@ -5,64 +5,9 @@ import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
-// Perforated steel plates, made in code. One tile = 2m x 2m = 4 plates of 1m.
-// Holes every 125mm on a staggered grid; seams between plates. The wetness comes from an ambientCG roughness scan.
-const PX = 1024, TILE_M = 2, HOLE_SP = 0.065, HOLE_R = 0.0072, SEAM = 0.007;
-
-function buildMaps(wet: HTMLImageElement) {
-  const m2px = PX / TILE_M;
-  const height = new Float32Array(PX * PX).fill(1);
-  const holeR = HOLE_R * m2px, sp = HOLE_SP * m2px, seam = SEAM * m2px;
-  for (let gy = 0; gy * sp < PX + sp; gy++) {
-    for (let gx = 0; gx * sp < PX + sp; gx++) {
-      const cx = gx * sp + (gy % 2 ? sp / 2 : 0) + sp / 4, cy = gy * sp + sp / 2;
-      const r = Math.ceil(holeR + 2);
-      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) {
-        const px = Math.round(cx + x), py = Math.round(cy + y);
-        if (px < 0 || py < 0 || px >= PX || py >= PX) continue;
-        const d = Math.hypot(px - cx, py - cy);
-        const h = THREE.MathUtils.smoothstep(d, holeR - 0.8, holeR + 1.2);
-        const i = py * PX + px; height[i] = Math.min(height[i], h);
-      }
-    }
-  }
-  const half = PX / 2;
-  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
-    const dx = Math.min(Math.abs(x - half), x, PX - 1 - x), dy = Math.min(Math.abs(y - half), y, PX - 1 - y);
-    const ds = Math.min(dx, dy);
-    if (ds < seam + 2) { const i = y * PX + x; height[i] = Math.min(height[i], THREE.MathUtils.smoothstep(ds, seam * 0.5, seam + 1.5) * 0.62 + 0.38); }
-  }
-  // wet roughness scan, sampled into the same tile
-  const c0 = document.createElement("canvas"); c0.width = c0.height = PX;
-  const g0 = c0.getContext("2d")!; g0.drawImage(wet, 0, 0, PX, PX);
-  const wetData = g0.getImageData(0, 0, PX, PX).data;
-
-  const mk = () => { const c = document.createElement("canvas"); c.width = c.height = PX; return c; };
-  const cCol = mk(), cNor = mk(), cRou = mk();
-  const iCol = cCol.getContext("2d")!.createImageData(PX, PX), iNor = cNor.getContext("2d")!.createImageData(PX, PX), iRou = cRou.getContext("2d")!.createImageData(PX, PX);
-  for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
-    const i = y * PX + x, o = i * 4;
-    const h = height[i];
-    const hl = height[y * PX + ((x + PX - 1) % PX)], hr = height[y * PX + ((x + 1) % PX)];
-    const hu = height[((y + PX - 1) % PX) * PX + x], hd = height[((y + 1) % PX) * PX + x];
-    const nx = (hl - hr) * 4.3, ny = (hd - hu) * 4.3, nz = 1;
-    const len = Math.hypot(nx, ny, nz);
-    iNor.data[o] = (nx / len * 0.5 + 0.5) * 255; iNor.data[o + 1] = (ny / len * 0.5 + 0.5) * 255; iNor.data[o + 2] = (nz / len * 0.5 + 0.5) * 255; iNor.data[o + 3] = 255;
-    const w = wetData[o] / 255;
-    const base = 0.13 + w * 0.05;
-    const v = base * (0.18 + 0.82 * h) * 255;
-    iCol.data[o] = v * 0.9; iCol.data[o + 1] = v * 0.95; iCol.data[o + 2] = v * 1.04; iCol.data[o + 3] = h * 255;
-    const rough = THREE.MathUtils.lerp(0.95, 0.04 + Math.pow(w, 2.2) * 0.6, h);
-    iRou.data[o] = iRou.data[o + 1] = iRou.data[o + 2] = rough * 255; iRou.data[o + 3] = 255;
-  }
-  cCol.getContext("2d")!.putImageData(iCol, 0, 0); cNor.getContext("2d")!.putImageData(iNor, 0, 0); cRou.getContext("2d")!.putImageData(iRou, 0, 0);
-  const tex = (c: HTMLCanvasElement, srgb: boolean) => {
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; return t;
-  };
-  return { color: tex(cCol, true), normal: tex(cNor, false), rough: tex(cRou, false) };
-}
-
+// Perforated steel plates, made in code: the maps are baked by cook/scripts/bake_floor.py (holes every 65 mm,
+// 1 m plates with seams, wetness from an ambientCG roughness scan) so phones don't compute them on load.
+const TILE_M = 2;
 
 // Wet floor: base plate color lit by a soft ambient and the beam pool, plus a planar reflection that is
 // added (not multiplied), blurred into vertical streaks by roughness, and stronger at grazing angles.
@@ -122,9 +67,11 @@ const shader = {
 
 export function Floor({ radius = 10, resolution = 1024, strength = 2.5, hole = 0 }: { radius?: number; resolution?: number; strength?: number; hole?: number }) {
   const holeRef = useRef(hole); holeRef.current = hole;
-  const [wet, pud] = useTexture(["/tex/wet_rough.jpg", "/tex/puddle.jpg"]);
+  const [fCol, fNor, fRou, pud] = useTexture(["/tex/floor_color.webp", "/tex/floor_normal.png", "/tex/floor_rough.webp", "/tex/puddle.jpg"]);
   const reflector = useMemo(() => {
-    const m = buildMaps(wet.image as HTMLImageElement);
+    for (const t of [fCol, fNor, fRou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; }
+    fCol.colorSpace = THREE.SRGBColorSpace;
+    const m = { color: fCol, normal: fNor, rough: fRou };
     const geo = new THREE.CircleGeometry(radius, 128);
     const r = new Reflector(geo, { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 0 });
     const rt = r.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
@@ -135,7 +82,7 @@ export function Floor({ radius = 10, resolution = 1024, strength = 2.5, hole = 0
     u.uRadius.value = radius;
     r.rotation.x = -Math.PI / 2;
     return r;
-  }, [wet, pud, radius, resolution]);
+  }, [fCol, fNor, fRou, pud, radius, resolution]);
   useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength; u.uHole.value = holeRef.current; });
   return <primitive object={reflector} />;
 }
