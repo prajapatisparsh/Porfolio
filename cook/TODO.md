@@ -25,11 +25,19 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [~] P0 arches calibrated to projected landmarks (barrel vault; rib feet 8.5/20/32 % W)
 - [~] P0 ribs follow the vault; P0 recessed skylight aperture (elliptical, thin lip)
 - [~] P1 intermittent rib highlights; P1 vertical concrete weathering
-- [ ] P1 floor: directional reflection breakup, colder streaks under ribs, perforations +30 %, local floor brightness to target RGB
+- [~] P1 floor: directional reflection breakup, colder streaks under ribs, perforations +30 %, local floor brightness to target RGB
 - [ ] P1 cold wall illumination (+25–35 % local)
 - [ ] P2 trapezoid reflection on block faces (separate face/bevel roughness)
 - [x] Fins camera re-solved for the row down the hall (far end limited to ~82 % by hall width)
 - [ ] Pipes: view-dependent reflections, camera (right edge 94 %, feet 70 %), amber floor pool
-- [ ] Failure: orange light spill on floor, sparks at the contact corner
+- [~] Failure: orange light spill on floor (done), sparks at the contact corner (todo)
 - [ ] Send r28 empty hall + four shots back to Astra for scoring
 - [x] Remove the word "Neon" everywhere (dive caption, case study, stack list)
+
+## Astra review 7 (r29)
+- [x] Broken path continuous (material/geometry mismatch bug)
+- [x] Rear light mask, skylight reveal, beam falloff
+- [x] Floor pools under cubes and failed leaf
+- [x] Right pipe outlet inward, glass body halved, fin edges −60 %, pinpoints
+- [ ] Fins reframe to rail 14 %/83 % → 94 %/64 % (hall width limits far end)
+- [ ] Angle-dependent pipe glints (2–4 % strips), blocked fin 3 % W

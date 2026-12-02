@@ -392,3 +392,4 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - Floor: reflection strength 2.5 → 1.7, wetness broken over ~0.5 m; exhibit light pools (amber under cubes, orange at fallen leaf).
 - Pipes: right section −16 % (outlet inward), glass body opacity ~halved. Fallen leaf toward 21 % W with clear gap, pushed back.
 - Root stem hotspot cut; intact edge glow toward #D5A65F; hot rim −35 %; fin outlines −60 %, edge strips rougher (pinpoints).
+- r29b: floor pools widened toward the camera (were thin lines at grazing angle). KEEP r29.

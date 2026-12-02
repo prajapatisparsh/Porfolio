@@ -103,7 +103,7 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const liveEx = useHall((s) => s.exhibit), liveT = useHall((s) => s.tampered);
   const ex = still ? shot.exhibit : dive > 0.075 ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
   // amber pool under the queued cubes; orange pool where the failed leaf touches the floor (Astra r29)
-  const hot: FloorHot = ex === 1 ? { x: -1.3, z: 0.6, rx: 2.0, rz: 0.9, color: "#ff9208", k: 0.55 } : ex === 0 && failed ? { x: -2.85, z: 0.6, rx: 1.3, rz: 0.85, color: "#ff7400", k: 0.75 } : null;
+  const hot: FloorHot = ex === 1 ? { x: -1.3, z: 1.4, rx: 2.3, rz: 2.0, color: "#ff9208", k: 0.3 } : ex === 0 && failed ? { x: -2.7, z: 1.3, rx: 1.5, rz: 1.8, color: "#ff7400", k: 0.55 } : null;
   return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} hot={hot} /><Shaft open={open} /></>;
 }
 
