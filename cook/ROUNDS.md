@@ -269,3 +269,12 @@ Changes: hashes printed on every block (leaf 0 = the editable sentence's hash; r
 Usage pacing: one scene critic (A, the stricter one) + one UI jury this round.
 Scene critic A (single, stricter; compare with A-raw history, not medians): S01 72/62/70/58/55 · S02 55/58/62/50/50 · S03 60/55/55/45/48 · S04 40/50/65/45/40. A-raw r13: S01 72/62/70/55/50 · S04 45/50/62/35/40.
 UI jury r14 (sonnet): design 8.5, usability 7, creativity 9, content 8 (~8.2). Top: link sentence to leaf 0 visibly, move tree away from text, tab captions, bigger scroll cue, meta text ≥12-13px, case-study compositions too similar.
+
+## Round 15
+
+Time (real): 01:45 to 02:30 UTC | elapsed 8.8h (container restart cost one batch re-run)
+Changes: leaf-0 leader line; subject offset right on wide screens; tab captions; scroll cue; floor wet sheen toward the shaft; meta text ≥11-12.5px; builder: distinct case-study compositions (consent demo as centrepiece bleeding right, CRM inverted).
+Scene critic A: S01 80/70/78/66/62 (best yet; A r14 72/62/70/58/55) · S02 60/64/74/52/56 · S03 66/60/68/48/54 · S04 38/50/70/40/44.
+UI jury (sonnet): 8.0/6.5/9.0/7.5 (r14 8.5/7/9/8; within noise). Items taken: leaf 0 clear of the text, panel title "Try it · three proofs", active tab fill, pulsing Edit chip, brighter leader, mobile nav hidden + stronger scrim, footer ledger callback (shows the visitor's root, or the mismatch if they left it broken).
+After scoring: dive ends on the anchored root block with the signed hash; S04 rebuilt: fin row across the hall diameter, camera near the wall looking down it (first fin near the left edge, vanishing point right of centre).
+Best so far: round 15 for S01-S03; S04 from round 16.
