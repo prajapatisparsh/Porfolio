@@ -399,3 +399,10 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - Broken: drop bar stretches into the fallen leaf (no mid-air end), leaf moved away from neighbour, core thinner/orange, contact pool tight.
 - Pipes: one concentrated amber pool at ~80 % H under the cubes (wash removed). Fins: panes yawed −0.55 (first pane reads as a sheet),
   camera re-solved (near 9 %/84.5 %, far 79 %/66.5 %, hot #46 at 67 %). KEEP r30.
+
+## Round 31 (Astra review 9 on r30: hall 65 · intact 71 · pipes 59 · broken 73 · fins 54)
+- Reflection lookup shifted ~5 % toward objects (tree reflections up; pipes reflection partly up — a true mirror cannot reach
+  the target's 80 % with tubes 54 % / feet 71 %; best physical camera would shrink the installation to 18–81 % W, rejected).
+- Back bay −25 % more (side walls kept), beam top fade (no mark under the opening), gold top bevels, dull stem, healthy branches
+  less glint, failed path core wider/brighter #FF9A35 with no gold edge glow, sparks at the contact corner, failed faces −22 %.
+- Rib-foot floor "lanes" read as handrails → removed. KEEP r31 otherwise.

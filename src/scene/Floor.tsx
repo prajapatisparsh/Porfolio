@@ -65,9 +65,6 @@ const shader = {
       // warm light pool from an exhibit (amber cubes, failed leaf): lights the plate and its wet patches, not just a mirror image
       vec2 hq = (vWorld.xz - uHotPos) / uHotR; float hk = exp(-dot(hq, hq)) * (0.6 + 0.4 * n2(vWorld.xz * 2.3));
       col += uHotCol * hk * (0.18 + 0.6 * wet) * solid + albedo * uHotCol * hk * 2.5;
-      // cool wet streaks running toward the viewer from the rib feet (along the side walls)
-      float lane = exp(-pow((abs(vWorld.x) - 5.6) / 0.28, 2.0)) * (0.45 + 0.55 * n2(vec2(vWorld.z * 1.6, vWorld.x * 3.0))) * smoothstep(-10.0, -8.6, vWorld.z);
-      col += uPool * lane * 0.22 * (0.3 + 0.7 * wet) * solid;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
