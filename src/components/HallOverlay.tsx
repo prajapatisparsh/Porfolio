@@ -75,12 +75,20 @@ export function HallOverlay() {
     return () => ro.disconnect();
   }, []);
 
+  // on phones the record sits directly above the panel, whose height changes with its button
+  const panel = useRef<HTMLElement>(null), root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const pn = panel.current, r = root.current; if (!pn || !r) return;
+    const ro = new ResizeObserver(() => r.style.setProperty("--panel-h", pn.offsetHeight + "px")); ro.observe(pn);
+    return () => ro.disconnect();
+  }, []);
+
   const failed = !!signed && !!live && live.root !== signed.root;
   const diffAt = (() => { const a = RECORDS[0]; let i = 0; while (i < a.length && i < text.length && a[i] === text[i]) i++; return i; })();
   const diffNote = failed ? (diffAt < RECORDS[0].length && diffAt < text.length ? `“${RECORDS[0][diffAt]}” became “${text[diffAt]}” at character ${diffAt + 1}` : `length changed at character ${diffAt + 1}`) : "";
 
   return (
-    <div className="hall-ui">
+    <div className="hall-ui" ref={root}>
       {exhibit === 0 && <LeafLeader from={head} />}
       <header className="hall-top">
         <span>Sparsh Prajapati</span>
@@ -110,7 +118,7 @@ export function HallOverlay() {
         </div>
       )}
 
-      <aside className="panel" aria-label="Exhibit controls">
+      <aside ref={panel} className="panel" aria-label="Exhibit controls">
         <p className="panel-title">Try it · {exhibit + 1} of 3 · {EXHIBITS[exhibit]?.name}</p>
         <p key={`st-${exhibit}`} className="panel-status swap" aria-live="polite">
           <i className={failed && exhibit === 0 ? "dot dot-fail" : "dot"} />

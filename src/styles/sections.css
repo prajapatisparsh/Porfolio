@@ -400,7 +400,8 @@
 .wk-preview img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
 .mini { aspect-ratio: 16 / 10; padding: 14px; display: flex; font-size: 11px; }
 .mini-stages { align-items: center; gap: 4px; }
-.mini-stages span { flex: 1; text-align: center; padding: 6px 0; border: 1px solid var(--line2); border-radius: 4px; color: var(--muted); }
+.mini-stages { min-width: 0; }
+.mini-stages span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; text-align: center; padding: 6px 0; border: 1px solid var(--line2); border-radius: 4px; color: var(--muted); }
 .mini-stages span[data-on="true"] { color: var(--head); background: #161d27; }
 .mini-check { flex-direction: column; justify-content: center; gap: 7px; }
 .mini-check span { display: flex; align-items: center; justify-content: space-between; }
