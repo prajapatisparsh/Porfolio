@@ -93,6 +93,9 @@ export function CrmSection() {
         </div>
         <div className="crm-hero">
           <div className="crm-copy">
+            <dl className="cs-tldr" data-reveal>
+              {crm.tldr.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+            </dl>
             <p className="sx-lede" data-reveal>{crm.lede}</p>
             <hr className="sx-rule" />
             <Stats items={crm.stats} label="CRM layer in numbers" />

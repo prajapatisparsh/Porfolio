@@ -41,6 +41,12 @@ export const privacy = {
     { value: "22", count: 22, suffix: "", caption: "Indian languages" },
     { value: "1 ledger root", caption: "per day, signed" },
   ] satisfies Stat[],
+  // the 10-second version, for a recruiter skimming
+  tldr: [
+    ["Built", "A DPDP compliance platform: the consent widget, the scanners that find personal data, and a ledger of every consent event."],
+    ["Hard part", "Proving consent to an auditor without asking them to trust our database."],
+    ["Result", "Daily Merkle roots signed with Ed25519 and anchored to Bitcoin. An 11.8 KB widget in 22 Indian languages."],
+  ] as [string, string][],
   proof: "SHA-256 → Ed25519 → Bitcoin",
   url: "https://privacysuraksha.com",
   widget:
@@ -96,6 +102,11 @@ export const crm = {
     { value: "12 roles", count: 12, suffix: " roles", caption: "field officer to CMO" },
     { value: "LLM insights", caption: "with rule-based fallback" },
   ] satisfies Stat[],
+  tldr: [
+    ["Built", "The sync, lead scoring and role-based views behind a listed steel manufacturer's CRM."],
+    ["Hard part", "Moving 37 million rows from SQL Server to Postgres without duplicates when the link drops mid-chunk."],
+    ["Result", "A resumable sync, lead scores with a rule-based fallback, and the right view for each of 12 roles."],
+  ] as [string, string][],
   stack: ["React 18", "TypeScript", "Vite", "FastAPI", "SQLAlchemy", "SQL Server", "PostgreSQL", "Groq LLM", "Google Cloud Run"],
   sync:
     "The sync runs in chunks. Each chunk commits in one transaction and writes a checkpoint. If the connection drops, the open chunk rolls back and the next run starts at the checkpoint. Upserts keyed on the source id mean a retried chunk can't create duplicates.",

@@ -14,6 +14,9 @@ export function PrivacySection() {
           <div className="ps-copy">
             <Kicker>{privacy.kicker}</Kicker>
             <Headline id="ps-h" lines={privacy.headline} />
+            <dl className="cs-tldr" data-reveal>
+              {privacy.tldr.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
+            </dl>
             <p className="sx-lede" data-reveal>{privacy.lede}</p>
           </div>
           <div className="ps-demo" data-reveal>

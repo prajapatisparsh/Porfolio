@@ -694,3 +694,10 @@
 /* work row previews with a 3D vignette: the card frames the vignette; its flat mini-UI would sit underneath it */
 .wk-row[data-vig="true"] .wk-preview .mini { visibility: hidden; }
 .wk-row[data-vig="true"] .wk-media .vignette-slot { top: calc(50% + 12px); z-index: 1; }
+
+/* case-study summary: what was built, the hard part, the result (readable in ~10 s) */
+.cs-tldr { margin: 22px 0 18px; display: grid; gap: 10px; max-width: 62ch; }
+.cs-tldr > div { display: grid; grid-template-columns: 92px 1fr; gap: 14px; align-items: baseline; padding-top: 10px; border-top: 1px solid rgba(231,235,240,0.1); }
+.cs-tldr dt { font-size: 13px; color: var(--amber); }
+.cs-tldr dd { margin: 0; font-size: 16px; line-height: 1.45; color: #e6e8ea; }
+@media (max-width: 640px) { .cs-tldr > div { grid-template-columns: 1fr; gap: 4px; } }

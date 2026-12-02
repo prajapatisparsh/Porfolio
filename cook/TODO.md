@@ -48,8 +48,8 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [x] No-WebGL / context-lost fallback (poster instead of black hero)
 - [x] Reduced motion end to end
 - [ ] First-load speed pass (bundle split, poster, priorities)
-- [ ] Case studies: what / why hard / result in 10 s
-- [ ] Résumé link, contact, social cards (OG/Twitter, absolute URLs, fresh image)
+- [x] Case studies: Built / Hard part / Result summary under each headline
+- [x] Share cards: metadataBase was a non-existent domain (broken LinkedIn/X previews) → live URL; new og.jpg; résumé PDF ok (2 pages, no phone); X + privacysuraksha.com live; GitHub repo links need the user's eyes (not reachable from this session)
 - [ ] Sound: muted default, clear toggle
 - [ ] Final QA sweep desktop + phone → sign-off
 - [x] Phone block hashes back, as crisp DOM text pinned to each block (user: no text on mobile)

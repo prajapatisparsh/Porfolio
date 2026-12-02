@@ -10,9 +10,21 @@ export const metadata: Metadata = {
   title: "Sparsh Prajapati · Full-stack engineer",
   icons: { icon: "/icon.svg" },
   description: "Full-stack engineer in Gurugram. Product interfaces and the systems underneath them: consent ledgers, data pipelines, agents.",
-  metadataBase: new URL("https://sparshprajapati.vercel.app"),
-  openGraph: { title: "Sparsh Prajapati", description: "Change one letter. Watch the proof fail.", images: [{ url: "/og.jpg", width: 1200, height: 630 }], type: "website" },
-  twitter: { card: "summary_large_image", creator: "@SparshP420", images: ["/og.jpg"] },
+  // the live address: share cards (LinkedIn, X, Slack) need absolute image URLs that resolve
+  metadataBase: new URL("https://sparsh-portfolio-seven.vercel.app"),
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Sparsh Prajapati · Full-stack engineer",
+    description: "The interface and the system underneath it. Edit a consent record in a live Merkle tree and watch the proof fail.",
+    url: "/", siteName: "Sparsh Prajapati", locale: "en_IN", type: "website",
+    images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "A dark concrete hall with a glowing Merkle tree of seven blocks under a skylight" }],
+  },
+  twitter: {
+    card: "summary_large_image", creator: "@SparshP420",
+    title: "Sparsh Prajapati · Full-stack engineer",
+    description: "The interface and the system underneath it. Change one letter, watch the proof fail.",
+    images: ["/og.jpg"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
