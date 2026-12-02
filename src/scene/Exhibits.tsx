@@ -10,6 +10,9 @@ import { SceneNote } from "./HashLabels";
 
 // One exhibit stands on the central plinth at a time. Switching sinks the current one into the floor
 // and raises the next, so the hall always has one clear subject under the beam.
+// the fin row runs down the vaulted hall (it no longer fits across it)
+export const WALL_ROT = Math.PI / 2 - 0.24, WALL_POS: [number, number] = [0.3, -1.1];
+
 export function Exhibits({ still = false, forced }: { still?: boolean; forced?: { exhibit: number; tampered?: boolean } }) {
   const liveExhibit = useHall((s) => s.exhibit);
   const liveTampered = useHall((s) => s.tampered);
@@ -43,7 +46,7 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
     <>
       <group ref={refs[0]}><Merkle position={[0, 0.08, 1.0]} tampered={tampered} leaf={leaf} still={still} /></group>
       <group ref={refs[1]} position={[0, 0, 0.6]}><Pipes still={still} connected={!forced && linked} />{!still && <SceneNote text={linked ? "resumed from chunk 412 · duplicates 0" : "link cut · checkpoint at chunk 412"} position={[0, 2.2, 0]} color={linked ? "#c9d3de" : "#ffc46b"} />}</group>
-      <group ref={refs[2]} position={[0.48, 0, -0.15]}><GlassWall flashAt={forced ? 0 : exportAt} />{!still && exports > 0 && <group rotation={[0, 0.305, 0]}><SceneNote text={`denied · audit row ${4811 + exports} · after-hours`} position={[(32 - 42.5) * 0.2, 3.75, 0.3]} color="#ff8a66" size={0.16} /></group>}</group>
+      <group ref={refs[2]} position={[WALL_POS[0], 0, WALL_POS[1]]}><GlassWall flashAt={forced ? 0 : exportAt} rot={WALL_ROT} />{!still && exports > 0 && <group rotation={[0, WALL_ROT, 0]}><SceneNote text={`denied · audit row ${4811 + exports} · after-hours`} position={[(32 - 42.5) * 0.2, 3.75, 0.3]} color="#ff8a66" size={0.16} /></group>}</group>
       <mesh ref={seam} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0.6]} visible={false}>
         <ringGeometry args={[4.6, 4.64, 160]} />
         <meshBasicMaterial color={new THREE.Color("#dbe8ff").multiplyScalar(2.2)} transparent opacity={0} toneMapped={false} />

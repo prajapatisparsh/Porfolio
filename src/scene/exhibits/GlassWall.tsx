@@ -6,7 +6,7 @@ import { makeGlass } from "../glass";
 
 // Exhibit 3: a permission boundary. A long row of thin vertical glass plates; the one that blocked
 // an unauthorized export glows red-amber around a small slot.
-export function GlassWall({ blocked = 32, count = 86, flashAt = 0 }: { blocked?: number; count?: number; flashAt?: number }) {
+export function GlassWall({ blocked = 32, count = 86, flashAt = 0, rot = 0.305 }: { blocked?: number; count?: number; flashAt?: number; rot?: number }) {
   const glass = useMemo(() => { const m = makeGlass("#cbd9e8", 0.75, 0.025, "fin"); m.envMapIntensity = 0.45; m.roughness = 0.06; return m; }, []);
   const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.11 }), []);
   const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5426", emissive: "#ff5426", emissiveIntensity: 2.6, toneMapped: true }), []);
@@ -18,7 +18,7 @@ export function GlassWall({ blocked = 32, count = 86, flashAt = 0 }: { blocked?:
   const H = 3.3, W = 0.46, T = 0.03, STEP = 0.2;
   const x0 = -((count - 1) * STEP) / 2;
   return (
-    <group rotation={[0, 0.305, 0]}>
+    <group rotation={[0, rot, 0]}>
       <mesh material={base} position={[0, 0.025, 0]}><boxGeometry args={[(count - 1) * STEP + 0.5, 0.05, 0.26]} /></mesh>
       {Array.from({ length: count }, (_, i) => {
         const x = x0 + i * STEP;

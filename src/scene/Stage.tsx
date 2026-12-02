@@ -12,7 +12,7 @@ import { Exhibits } from "./Exhibits";
 import { Shaft, SHAFT } from "./Shaft";
 import { hall, useHall } from "@/lib/store";
 import { Haze } from "./Haze";
-import { SHOTS, type Shot } from "./shots";
+import { SHOTS, VAULT, type Shot } from "./shots";
 import { hallEnv } from "./hallEnv";
 
 declare global { interface Window { __frames?: number; __ready?: boolean; __still?: boolean; __leaf0?: { x: number; y: number; on: boolean } } }
@@ -77,7 +77,7 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     const f = frame.current, k = reduced ? 1 : 1 - Math.exp(-2.4 * dt);
     (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
     const yy = yaw.current + sway + f.yo;
-    const rr = Math.min(r * back * f.r, 9.2); const pa = new THREE.Vector3(Math.sin(yy) * rr, f.y, Math.cos(yy) * rr), ta = new THREE.Vector3(f.tx, f.ty, f.tz);
+    const rr = Math.min(r * back * f.r, 9.2); const pa = new THREE.Vector3(THREE.MathUtils.clamp(Math.sin(yy) * rr, -(VAULT.halfW - 0.7), VAULT.halfW - 0.7), f.y, THREE.MathUtils.clamp(Math.cos(yy) * rr, VAULT.zBack + 1, VAULT.zFront - 0.8)), ta = new THREE.Vector3(f.tx, f.ty, f.tz);
     const a = THREE.MathUtils.smoothstep(d, 0.05, 0.38), b = THREE.MathUtils.smoothstep(d, 0.38, 1);
     const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);
     const pc = new THREE.Vector3(0, -SHAFT.depth + 4.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
@@ -107,19 +107,19 @@ function ReadySignal() {
 
 function Lights() {
   const spot = useRef<THREE.SpotLight>(null!);
-  const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0, -0.8); return o; }, []);
+  const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0, VAULT.sky.z - 0.2); return o; }, []);
   // the skylight spot would blow out the open shaft: fade it as the dive starts
   useFrame(() => { if (spot.current) spot.current.intensity = 125 * (1 - 0.85 * THREE.MathUtils.smoothstep(hall.get().dive, 0.06, 0.3)); });
   return (
     <>
       <primitive object={target} />
-      <spotLight ref={spot} position={[0, 7.8, -0.6]} target={target} angle={0.36} penumbra={1} intensity={125} distance={22} decay={1.6}
+      <spotLight ref={spot} position={[0, VAULT.crown + 1.6, VAULT.sky.z]} target={target} angle={0.36} penumbra={1} intensity={125} distance={22} decay={1.6}
         color="#bcd0e6" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
       <pointLight position={[0, 6.5, -6]} intensity={14} distance={16} decay={1.5} color="#6d88ad" />
       <hemisphereLight args={["#4f6075", "#0e1218", 0.65]} />
       <directionalLight position={[0.5, 2.2, 9]} intensity={0.55} color="#c9d3df" />
-      <pointLight position={[-6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
-      <pointLight position={[6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
+      <pointLight position={[-4.6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
+      <pointLight position={[4.6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
     </>
   );
 }

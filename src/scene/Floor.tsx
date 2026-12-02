@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useTex } from "./useTex";
+import { VAULT } from "./shots";
 import { useFrame } from "@react-three/fiber";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -72,13 +73,15 @@ export function Floor({ radius = 10, resolution = 1024, strength = 2.5, hole = 0
     for (const t of [fCol, fNor, fRou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; }
     fCol.colorSpace = THREE.SRGBColorSpace;
     const m = { color: fCol, normal: fNor, rough: fRou };
-    const geo = new THREE.CircleGeometry(radius, 128);
+    // floor of the barrel-vaulted hall: a rectangle between the walls and end walls
+    const L = VAULT.zFront - VAULT.zBack, zc = (VAULT.zFront + VAULT.zBack) / 2;
+    const geo = new THREE.PlaneGeometry(VAULT.halfW * 2, L, 1, 1); geo.translate(0, -zc, 0);
     const r = new Reflector(geo, { textureWidth: resolution, textureHeight: resolution, shader: shader as never, clipBias: 0.002, multisample: 0 });
     const rt = r.getRenderTarget(); rt.texture.generateMipmaps = true; rt.texture.minFilter = THREE.LinearMipmapLinearFilter;
     const u = (r.material as THREE.ShaderMaterial).uniforms;
     u.tColor.value = m.color; u.tRough.value = m.rough; u.tNormal.value = m.normal;
     pud.wrapS = pud.wrapT = THREE.RepeatWrapping; pud.colorSpace = THREE.NoColorSpace; u.tPuddle.value = pud;
-    const rep = (radius * 2) / TILE_M; u.uRepeat.value = new THREE.Vector2(rep, rep);
+    u.uRepeat.value = new THREE.Vector2((VAULT.halfW * 2) / TILE_M, L / TILE_M); u.uPoolCenter.value = new THREE.Vector2(0, VAULT.sky.z);
     u.uRadius.value = radius;
     r.rotation.x = -Math.PI / 2;
     return r;

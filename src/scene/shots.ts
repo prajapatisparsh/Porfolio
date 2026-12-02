@@ -12,3 +12,5 @@ export const SHOTS: Record<string, Shot> = {
 };
 
 export const HALL = { radius: 9.5, wallHeight: 3.3, top: 5.8, oculus: 1.4 };
+// r28 barrel vault (calibrated against the target's projected landmarks from the S01 camera)
+export const VAULT = { halfW: 6, spring: 2.6, crown: 6.4, p: 2.3, zBack: -11.5, zFront: 10.6, ribs: [1.13, -1.82, -8.9], sky: { z: -1.5, rx: 1.65, rz: 1.1 } };

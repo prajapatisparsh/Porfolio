@@ -2,141 +2,133 @@
 import * as THREE from "three";
 import { useMemo } from "react";
 import { useTex } from "./useTex";
-import { HALL } from "./shots";
+import { HALL, VAULT } from "./shots";
 
-// Profile of the room in (r, y): vertical wall, then a shallow dome that curves in to the oculus ring.
-function profile(steps = 40, stopAt = 0) {
-  const { radius: R, wallHeight: H, top: T } = HALL; const r0 = HALL.oculus + stopAt;
-  const pts: THREE.Vector2[] = [new THREE.Vector2(R, 0), new THREE.Vector2(R, H)];
-  for (let i = 1; i <= steps; i++) {
-    const a = (i / steps) * Math.PI / 2;
-    const c = Math.cos(a), s2 = Math.sin(a); pts.push(new THREE.Vector2(r0 + (R - r0) * Math.sign(c) * Math.pow(Math.abs(c), 0.8), H + (T - H) * Math.pow(s2, 0.6)));
-  }
+// The hall (r28, Astra review 6): a long barrel-vaulted chamber. Cross-section: vertical walls to VAULT.spring, then a
+// rounded superellipse crown at VAULT.crown, extruded along z between two end walls. Calibrated so that, from the
+// intact-tree camera, the rib feet land at 8.5 / 20 / 32 % of the frame like the target (cook/ROUNDS.md, r28).
+const { halfW: W, spring: H0, crown: HC, p: PW, zBack: ZB, zFront: ZF } = VAULT;
+function vaultY(x: number, inset = 0) {
+  const a = W - inset, u = Math.min(1, Math.abs(x) / a);
+  return H0 + (HC - inset - H0) * Math.pow(Math.max(0, 1 - Math.pow(u, PW)), 1 / PW);
+}
+// cross-section polyline (x, y) from the left foot over the crown to the right foot
+function section(inset = 0, n = 120): [number, number][] {
+  const a = W - inset, pts: [number, number][] = [[-a, 0], [-a, H0]];
+  for (let i = 1; i < n; i++) { const x = -a + (2 * a * i) / n; pts.push([x, vaultY(x, inset)]); }
+  pts.push([a, H0], [a, 0]);
   return pts;
 }
+function arcLen(pts: [number, number][]) { const acc = [0]; for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return acc; }
 
-// Height of the room surface at horizontal distance r from the axis (wall below R, dome above).
-const PROF = profile(400);
-function surfY(r: number) {
-  for (let i = PROF.length - 1; i > 0; i--) { const a = PROF[i], b = PROF[i - 1]; if (r >= a.x && r <= b.x) { const t = (r - a.x) / (b.x - a.x || 1); return a.y + (b.y - a.y) * t; } }
-  return HALL.top;
-}
-// Transverse arch: the curve where the plane {axis = c} meets the wall and vault, swept with a w x d box section.
-// Seen from inside, parallel arches recede like the ribs of a barrel-vaulted tunnel.
-function archGeometry(axis: "x" | "z", c: number, w: number, d: number, inset: number) {
-  const R = HALL.radius - inset; const s = Math.sqrt(R * R - c * c);
-  const pts: [number, number][] = [[-s, 0], [-s, HALL.wallHeight]];
-  const N = 90;
-  for (let i = 1; i < N; i++) { const u = -s + (2 * s * i) / N; const r = Math.hypot(u, c) + inset; const y = Math.min(surfY(Math.min(r, HALL.radius)), HALL.top) - inset * 0.6; if (y > HALL.wallHeight) pts.push([u, y]); }
-  pts.push([s, HALL.wallHeight], [s, 0]);
-  const pos: number[] = [], idx: number[] = [];
-  const toW = (u: number, y: number, off: number) => axis === "z" ? new THREE.Vector3(u, y, c + off) : new THREE.Vector3(c + off, y, u);
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], pr = pts[Math.max(i - 1, 0)];
-    const tu = q[0] - pr[0], ty = q[1] - pr[1]; const tl = Math.hypot(tu, ty) || 1;
-    const nu = ty / tl, ny = -tu / tl; // inward normal in the arch plane
-    for (const [a, b] of [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]] as const) { const v = toW(p[0] + nu * b, p[1] + ny * b, a); pos.push(v.x, v.y, v.z); }
-  }
-  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b = i * 4 + ((k + 1) % 4); idx.push(a, a + 4, b, b, a + 4, b + 4); }
-  const g0 = new THREE.BufferGeometry(); g0.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g0.setIndex(idx);
-  const g = g0.toNonIndexed(); g.computeVertexNormals(); // flat faces: a machined box section, not a round pipe
+// Shell: the section extruded along z, UVs in metres so the concrete panels keep their size up the vault.
+function shellGeometry() {
+  const sec = section(0, 140), acc = arcLen(sec), nz = 60;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let j = 0; j <= nz; j++) { const z = ZB + ((ZF - ZB) * j) / nz;
+    for (let i = 0; i < sec.length; i++) { pos.push(sec[i][0], sec[i][1], z); uv.push(z / 2.13, acc[i] / 2.87); } }
+  const S = sec.length;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < S - 1; i++) { const a = j * S + i, b = a + 1, c = a + S, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
-// Free-standing nave arches (Astra review 5): tall, rounded, springing from the floor, so the hall reads as a vaulted
-// chamber rather than a low tunnel. Profile: vertical legs to h0, then a superellipse crown up to H. [z, half-span, H]
-const NAVE: [number, number, number][] = [[3.2, 7.6, 5.5], [-2.6, 5.6, 5.5], [-5.2, 5.4, 5.35], [-7.3, 4.4, 4.9]];
-function naveArch(z: number, a: number, Ht: number, w: number, d: number) {
-  const h0 = 2.0, p = 2.4, pts: [number, number][] = [[-a, 0], [-a, h0]];
-  for (let i = 1; i < 80; i++) { const u = -a + (2 * a * i) / 80; pts.push([u, h0 + (Ht - h0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / a, p)), 1 / p)]); }
-  pts.push([a, h0], [a, 0]);
-  const pos: number[] = [], idx: number[] = [];
+// End walls: the section outline filled flat.
+function endWall(z: number) {
+  const sh = new THREE.Shape(); const sec = section(0, 80); sh.moveTo(sec[0][0], sec[0][1]); sec.slice(1).forEach(([x, y]) => sh.lineTo(x, y));
+  const g = new THREE.ShapeGeometry(sh); g.translate(0, 0, z);
+  const uv = g.attributes.uv as THREE.BufferAttribute, p = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 2.13, p.getY(i) / 2.87);
+  return g;
+}
+// A transverse rib that follows the vault (inset slightly), swept with a w x d box section, flat-shaded.
+function rib(z: number, w: number, d: number) {
+  const pts = section(0.1, 100), pos: number[] = [], idx: number[] = [];
   for (let i = 0; i < pts.length; i++) {
     const pp = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], pr = pts[Math.max(i - 1, 0)];
-    const tu = q[0] - pr[0], ty = q[1] - pr[1]; const tl = Math.hypot(tu, ty) || 1; const nu = ty / tl, ny = -tu / tl;
-    for (const [s, t] of [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]] as const) pos.push(pp[0] - nu * t, pp[1] - ny * t, z + s);
+    const tu = q[0] - pr[0], ty = q[1] - pr[1]; const tl = Math.hypot(tu, ty) || 1; const nu = ty / tl, ny = -tu / tl; // inward
+    for (const [s, t] of [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]] as const) pos.push(pp[0] + nu * t, pp[1] + ny * t, z + s);
   }
   for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, b0 = i * 4 + ((k + 1) % 4); idx.push(a0, a0 + 4, b0, b0, a0 + 4, b0 + 4); }
   const g0 = new THREE.BufferGeometry(); g0.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g0.setIndex(idx);
   const g = g0.toNonIndexed(); g.computeVertexNormals(); return g;
 }
-// A hairline cold highlight running along an arch's inner front edge, brightness varying along its length
-// (the glassy steel edges catching the skylight in the target). Vertex colours carry the variation.
-function naveHighlight(z: number, a: number, Ht: number, w: number, seed: number) {
-  const h0 = 2.0, p = 2.4, N = 120, pts: [number, number][] = [];
-  for (let i = 0; i <= N; i++) { const t = i / N; let u: number, y: number;
-    if (t < 0.14) { u = -a; y = (t / 0.14) * h0; } else if (t > 0.86) { u = a; y = ((1 - t) / 0.14) * h0; }
-    else { u = -a + (2 * a * (t - 0.14)) / 0.72; y = h0 + (Ht - h0) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u) / a, p)), 1 / p); }
-    pts.push([u, y]); }
-  const pos: number[] = [], col: number[] = [], idx: number[] = [], s = 0.018;
-  for (let i = 0; i < pts.length; i++) {
-    const t = i / N, [u, y] = pts[i];
-    // brighter where the arch faces the skylight (upper legs, shoulders), uneven, fading near the floor
-    const k = Math.max(0, (0.25 + 0.75 * Math.pow(Math.sin(Math.PI * t), 0.6)) * (0.55 + 0.45 * Math.sin(t * 23.0 + seed) * Math.sin(t * 7.0 + seed * 2.0)) * Math.min(1, y / 1.2));
-    const ix = u === 0 ? 0 : -Math.sign(u) * 0.006;
-    for (const [dx, dy] of [[-s, -s], [s, -s], [s, s], [-s, s]]) { pos.push(u + ix + dx * 0.5, y + dy * 0.5, z + w / 2 + 0.006); col.push(k, k * 1.04, k * 1.1); }
+// Intermittent cold highlight along a rib's inner front edge: broken into segments of varying brightness (Astra r28).
+function ribGlint(z: number, w: number, d: number, seed: number) {
+  const pts = section(0.1 + d, 160), N = pts.length - 1, pos: number[] = [], col: number[] = [], idx: number[] = [], s = 0.016;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, [x, y] = pts[i];
+    const seg = THREE.MathUtils.smoothstep(Math.sin(t * 41 + seed) * 0.5 + 0.5 + Math.sin(t * 13 + seed * 3) * 0.3, 0.55, 0.75);
+    const k = Math.max(0, (0.3 + 0.7 * Math.pow(Math.sin(Math.PI * t), 0.5)) * seg * Math.min(1, y / 1.4)) * 0.55;
+    for (const [dx, dy] of [[-s, -s], [s, -s], [s, s], [-s, s]]) { pos.push(x + dx * 0.5, y + dy * 0.5, z + w / 2 + 0.006); col.push(k, k * 1.04, k * 1.1); }
   }
-  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, b0 = i * 4 + ((k + 1) % 4); idx.push(a0, a0 + 4, b0, b0, a0 + 4, b0 + 4); }
+  for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const a0 = i * 4 + k, b0 = i * 4 + ((k + 1) % 4); idx.push(a0, a0 + 4, b0, b0, a0 + 4, b0 + 4); }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
   return g;
 }
-// One continuous shell (wall flowing into the vault), resampled by arc length so the concrete panels run up into the ceiling.
-function resample(pts: THREE.Vector2[], n: number) {
-  const acc = [0]; for (let i = 1; i < pts.length; i++) acc.push(acc[i - 1] + pts[i].distanceTo(pts[i - 1]));
-  const L = acc[acc.length - 1], out: THREE.Vector2[] = [];
-  for (let k = 0; k < n; k++) { const d = (k / (n - 1)) * L; let i = 1; while (i < acc.length - 1 && acc[i] < d) i++;
-    const t = (d - acc[i - 1]) / Math.max(1e-6, acc[i] - acc[i - 1]); out.push(pts[i - 1].clone().lerp(pts[i], t)); }
-  return { pts: out, len: L };
-}
-const SHELL = resample(profile(120), 110);
 
 export function HallShell() {
   const [rou, wcol, wnor] = useTex(["/tex/concrete_rough.jpg", "/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
   useMemo(() => {
-    for (const t of [rou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 1.6); t.anisotropy = 8; }
-    for (const t of [wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(28, 1.15 * SHELL.len / HALL.wallHeight); t.anisotropy = 8; }
+    for (const t of [rou, wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; }
     wcol.colorSpace = THREE.SRGBColorSpace; wnor.colorSpace = THREE.NoColorSpace;
   }, [rou, wcol, wnor]);
-  const shellGeo = useMemo(() => new THREE.LatheGeometry(SHELL.pts, 28), []);
-  const glints = useMemo(() => NAVE.map(([z, a, h], i) => naveHighlight(z, a, h, 0.22, i * 1.7 + 0.4)), []);
-  const glintMat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color("#9fb6c8").multiplyScalar(1.6), toneMapped: true }), []);
-  const ribs = useMemo(() => [...NAVE.map(([z, a, h]) => naveArch(z, a, h, 0.22, 0.3)), archGeometry("x", -5.3, 0.08, 0.12, 0.1), archGeometry("x", 5.3, 0.08, 0.12, 0.1)], []);
+  const shellGeo = useMemo(() => shellGeometry(), []);
+  const ends = useMemo(() => [endWall(ZB), endWall(ZF)], []);
+  const ribs = useMemo(() => VAULT.ribs.map((z) => rib(z, 0.26, 0.32)), []);
+  const glints = useMemo(() => VAULT.ribs.map((z, i) => ribGlint(z, 0.26, 0.32, i * 1.9 + 0.7)), []);
+  const glintMat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color("#a6bccd").multiplyScalar(1.7) }), []);
+  const beams = useMemo(() => [-1, 1].map((sx) => { const g = new THREE.BoxGeometry(0.16, 0.22, ZF - ZB); g.translate(sx * (W - 0.1), H0, (ZF + ZB) / 2); return g; }), []);
   const steel = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ color: "#101820", metalness: 0.95, roughness: 0.2, envMapIntensity: 1.0 });
-    // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target
+    const m = new THREE.MeshStandardMaterial({ color: "#19232d", metalness: 0.95, roughness: 0.26, envMapIntensity: 0.65 });
     m.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWorldY = (modelMatrix * vec4(transformed, 1.0)).y;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         float rimF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 7.0);
-        totalEmissiveRadiance += vec3(0.51, 0.61, 0.67) * rimF * 0.75 * (1.0 - smoothstep(4.2, 5.4, vWorldY));`);
+        totalEmissiveRadiance += vec3(0.51, 0.61, 0.67) * rimF * 0.4;`);
     };
+    m.customProgramCacheKey = () => "hall-steel";
     return m;
   }, []);
-  const concrete = useMemo(() => new THREE.MeshStandardMaterial({
-    map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.18, emissiveMap: wcol, emissive: new THREE.Color("#182230"),
-    normalScale: new THREE.Vector2(2.0, 2.0),
-  }), [wcol, wnor, rou]);
-  // the concrete fades into darkness as it climbs into the vault (no hard wall/ceiling line)
-  useMemo(() => { concrete.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vShellY;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvShellY = (modelMatrix * vec4(transformed, 1.0)).y;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vShellY;")
-      .replace("#include <color_fragment>", "#include <color_fragment>\nfloat shellK = mix(1.0, 0.2, smoothstep(2.8, 5.2, vShellY));\ndiffuseColor.rgb *= shellK;")
-      .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= shellK;");
-  }; }, [concrete]);
+  const concrete = useMemo(() => {
+    const m = new THREE.MeshStandardMaterial({
+      map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.18,
+      emissiveMap: wcol, emissive: new THREE.Color("#1f2b3a"), normalScale: new THREE.Vector2(2.0, 2.0),
+    });
+    // darker with height (no hard wall/ceiling line), vertical weathering streaks, and the skylight cut through the crown
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vShellW;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvShellW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+varying vec3 vShellW;
+float sh1(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float sn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(sh1(i),sh1(i+vec2(1,0)),f.x),mix(sh1(i+vec2(0,1)),sh1(i+vec2(1,1)),f.x),f.y); }`)
+        .replace("#include <clipping_planes_fragment>", `#include <clipping_planes_fragment>
+{ vec2 q = vec2(vShellW.x / ${VAULT.sky.rx.toFixed(3)}, (vShellW.z - (${VAULT.sky.z.toFixed(3)})) / ${VAULT.sky.rz.toFixed(3)}); if (vShellW.y > ${(HC - 0.8).toFixed(3)} && dot(q, q) < 1.0) discard; }`)
+        .replace("#include <color_fragment>", `#include <color_fragment>
+float along = abs(vShellW.x) > ${(W - 0.05).toFixed(3)} ? vShellW.z : vShellW.x;
+float streak = smoothstep(0.45, 0.85, sn(vec2(along * 1.7, vShellW.y * 0.22)) * 0.7 + sn(vec2(along * 5.0, vShellW.y * 0.6)) * 0.3);
+float shellK = mix(1.0, 0.22, smoothstep(3.0, 5.6, vShellW.y)) * (1.0 - 0.28 * streak);
+diffuseColor.rgb *= shellK;`)
+        .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= shellK;");
+    };
+    m.customProgramCacheKey = () => "hall-concrete";
+    return m;
+  }, [wcol, wnor, rou]);
+  const { z: SZ, rx: SRX, rz: SRZ } = VAULT.sky;
   return (
     <group>
       <mesh geometry={shellGeo} material={concrete} receiveShadow />
+      {ends.map((g, i) => <mesh key={`e${i}`} geometry={g} material={concrete} />)}
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
       {glints.map((g, i) => <mesh key={`g${i}`} geometry={g} material={glintMat} />)}
-      {/* oculus ring and sky */}
-
-      <pointLight position={[0, HALL.top - 0.6, 0]} intensity={5} distance={4.5} decay={1.4} color="#c3cdd9" />
-      <mesh position={[0, HALL.top + 0.17, 0]}>
-        <cylinderGeometry args={[HALL.oculus, HALL.oculus, 0.35, 64, 1, true]} />
-        <meshStandardMaterial color="#6b7784" roughness={0.85} side={THREE.BackSide} emissive="#9fb7d6" emissiveIntensity={0.55} />
+      {beams.map((g, i) => <mesh key={`b${i}`} geometry={g} material={steel} />)}
+      {/* skylight: a recessed elliptical opening through thick concrete, lit inner surface, sky beyond */}
+      <pointLight position={[0, HC + 0.1, SZ]} intensity={6} distance={4.5} decay={1.4} color="#c3cdd9" />
+      <mesh position={[0, HC + 0.05, SZ]} scale={[SRX, 1, SRZ]}>
+        <cylinderGeometry args={[1, 1, 1.1, 64, 1, true]} />
+        <meshStandardMaterial color="#6b7784" roughness={0.85} side={THREE.BackSide} emissive="#a8bfd9" emissiveIntensity={0.42} />
       </mesh>
-      <mesh position={[0, HALL.top + 0.35, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[HALL.oculus, 64]} />
-        <meshBasicMaterial color={new THREE.Color("#a9c8e6").multiplyScalar(1.15)} toneMapped={false} side={THREE.DoubleSide} />
+      <mesh position={[0, HC + 0.58, SZ]} rotation={[Math.PI / 2, 0, 0]} scale={[SRX, SRZ, 1]}>
+        <circleGeometry args={[1, 64]} />
+        <meshBasicMaterial color={new THREE.Color("#d5e9f9").multiplyScalar(1.25)} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );

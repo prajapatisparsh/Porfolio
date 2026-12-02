@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
-import { HALL } from "./shots";
+import { VAULT } from "./shots";
 import { hall } from "@/lib/store";
 
 // Volumetric-looking light shaft: an open cone with a view-dependent soft falloff and drifting 3D noise for dust and haze.
@@ -38,11 +38,11 @@ export function Beam({ still = false }: { still?: boolean }) {
     uniforms: { uTime: { value: 3.0 }, uColor: { value: new THREE.Color("#86a9cc") }, uIntensity: { value: 0.3 } },
   }), []);
   useFrame((_, dt) => { if (!still) mat.uniforms.uTime.value += dt; const d = hall.get().dive; mat.uniforms.uIntensity.value = 0.3 * Math.max(0, 1 - d * 5); });
-  const h = HALL.top + 0.5;
+  const h = VAULT.crown + 0.5;
   return (
-    <group position={[0, 0, -0.4]}>
+    <group position={[0, 0, VAULT.sky.z]} scale={[VAULT.sky.rx, 1, VAULT.sky.rz]}>
       <mesh position={[0, h / 2, 0]} material={mat}>
-        <cylinderGeometry args={[HALL.oculus * 0.98, HALL.oculus * 1.7, h, 64, 1, true]} />
+        <cylinderGeometry args={[0.98, 1.55, h, 64, 1, true]} />
       </mesh>
 
     </group>
