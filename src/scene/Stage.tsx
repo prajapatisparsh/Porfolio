@@ -28,7 +28,7 @@ function ShotCamera({ shot }: { shot: Shot }) {
   useFrame(() => {
     const c = camera as THREE.PerspectiveCamera; c.updateProjectionMatrix();
     const portrait = !shot.id.startsWith("S") || c.aspect < 0.8;
-    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : -0.05;
+    const base = window.__still ? (shot.shift ?? 0) : portrait ? -0.22 : 0.01;
     const fade = 1 - Math.min(1, hall.get().dive * 3);
     c.projectionMatrix.elements[9] = base * fade;
     // on wide live screens, push the subject right so the record text on the left has room
