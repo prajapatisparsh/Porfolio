@@ -2,7 +2,8 @@
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
+import { RoundedBox, Text, useTexture } from "@react-three/drei";
+import { useHall } from "@/lib/store";
 import { makeEdgeMaterial } from "./edgeMaterial";
 
 // "Look underneath": a shaft under the plinth. Two lids slide apart, the camera descends past
@@ -21,7 +22,9 @@ export function Shaft({ open = 0 }: { open?: number }) {
   const lidMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#20262d", metalness: 0.7, roughness: 0.45 }), []);
   const ringCold = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#dbe8ff").multiplyScalar(2.4), toneMapped: false }), []);
   const ringAmber = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#ffb224").multiplyScalar(2.2), toneMapped: false }), []);
-  const block = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(0.45, 0.14, 0.25), edge: 0.03, glow: 1.2 }), []);
+  const [br, bn] = useTexture(["/tex/brushed_rough.jpg", "/tex/brushed_normal.jpg"]);
+  const block = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(0.6, 0.18, 0.14), edge: 0.022, glow: 0.9, roughnessMap: br, normalMap: bn }), [br, bn]);
+  const hashes = useHall((s) => s.hashes);
   const collar = useRef<THREE.Group>(null!);
   useFrame(() => { const v = THREE.MathUtils.smoothstep(open, 0, 0.6); collar.current.visible = v > 0.01; collar.current.scale.set(1, v, 1); });
   const bolts = useMemo(() => Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2), []);
@@ -46,7 +49,14 @@ export function Shaft({ open = 0 }: { open?: number }) {
       ))}
       {/* platform and the anchored block at the bottom */}
       <mesh material={lidMat} position={[0, -SHAFT.depth + 0.05, 0]}><boxGeometry args={[1.3, 0.1, 1.3]} /></mesh>
-      <mesh material={block} position={[0, -SHAFT.depth + 0.25, 0]}><boxGeometry args={[0.9, 0.28, 0.5]} /></mesh>
+      {/* the signed root, anchored: the same block as the hall's root, lying face up on the platform */}
+      <group position={[0, -SHAFT.depth + 0.25, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <RoundedBox args={[1.2, 0.36, 0.28]} radius={0.02} smoothness={1} material={block} />
+        <group position={[-0.5, 0, 0.142]}>
+          <Text font="/fonts/GeistMono-500.ttf" fontSize={0.05} anchorX="left" anchorY="bottom" position={[0, 0.03, 0]} color="#8d97a5">anchored root · OpenTimestamps → Bitcoin</Text>
+          <Text font="/fonts/GeistMono-500.ttf" fontSize={0.075} anchorX="left" anchorY="top" color="#e8c98d">{hashes ? `${hashes.signed.slice(0, 10)}…${hashes.signed.slice(-10)}` : "··········…··········"}</Text>
+        </group>
+      </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -SHAFT.depth + 0.002, 0]}><circleGeometry args={[SHAFT.r, 48]} /><meshStandardMaterial color="#0c0f13" roughness={0.6} /></mesh>
       <pointLight position={[0, -SHAFT.depth + 1.5, 0]} intensity={3} distance={5} color="#ffb224" />
       <pointLight position={[0, -6, 0]} intensity={6} distance={10} color="#b9c9e0" />
