@@ -3,14 +3,31 @@ import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Sections } from "@/components/sections/Sections";
 import { HallOverlay } from "@/components/HallOverlay";
-import { VignetteLayer } from "@/vignettes/VignetteLayer";
+import { Component, type ReactNode } from "react";
+import { canWebGL2 } from "@/lib/webgl";
 import { DiveLabels } from "@/components/DiveLabels";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Loader } from "@/components/Loader";
 import { hall, useHall } from "@/lib/store";
-import { VignettePreview } from "@/vignettes/Preview";
+// the 3D layers load on demand so the page, text and loader hydrate before three.js arrives
+const VignetteLayer = dynamic(() => import("@/vignettes/VignetteLayer").then((m) => m.VignetteLayer), { ssr: false });
+const VignettePreview = dynamic(() => import("@/vignettes/Preview").then((m) => m.VignettePreview), { ssr: false });
 
 const Stage = dynamic(() => import("@/scene/Stage").then((m) => m.Stage), { ssr: false });
+
+// If the 3D hall can't run (no WebGL2, a crash, or a lost GPU context) the hero shows a still of it instead of a black screen.
+class HallBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+function HallPoster() {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/hero-poster.webp" alt="" aria-hidden="true" className="hall-poster" decoding="async" />
+  );
+}
 
 type Mode = { kind: "still"; shot: string } | { kind: "sections" } | { kind: "vignettes" } | { kind: "site" };
 
@@ -21,6 +38,9 @@ export function Experience() {
   const [wrap, setWrap] = useState<HTMLElement | null>(null);
   const dive = useHall((s) => s.dive);
   const [ready, setReady] = useState(false);
+  const [gl, setGl] = useState<"unknown" | "ok" | "none">("unknown");
+  useEffect(() => { setGl(canWebGL2() ? "ok" : "none"); }, []);
+  useEffect(() => { if (gl === "none") setReady(true); }, [gl]);
   useEffect(() => { if (mode.kind !== "site") return; const t = setInterval(() => { if (window.__ready) { setReady(true); clearInterval(t); } }, 150); const cap = setTimeout(() => setReady(true), 20000); return () => { clearInterval(t); clearTimeout(cap); }; }, [mode]);
   useEffect(() => {
     if (!wrap) return;
@@ -52,16 +72,18 @@ export function Experience() {
     <>
       <a className="skip-link" href="#privacysuraksha">Skip to the work</a>
       <span id="top" />
-      <div ref={setWrap} style={{ position: "relative", height: "420svh" }}>
+      <div ref={setWrap} style={{ position: "relative", height: gl === "none" ? "100svh" : "420svh" }}>
         <section ref={setHero} aria-label="The hall" style={{ position: "sticky", top: 0, height: "100svh", overflow: "hidden" }}>
-          <div style={{ position: "absolute", inset: 0 }}><Stage shotId="S01" active={active} dragEl={hero} /></div>
+          <div style={{ position: "absolute", inset: 0 }}>
+            {gl === "none" ? <HallPoster /> : gl === "ok" && <HallBoundary onFail={() => setGl("none")}><Stage shotId="S01" active={active} dragEl={hero} onFail={() => setGl("none")} /></HallBoundary>}
+          </div>
           <div style={{ opacity: Math.max(0, 1 - dive * 12), visibility: dive > 0.12 ? "hidden" : "visible" }}><HallOverlay /></div>
-          <DiveLabels />
+          {gl !== "none" && <DiveLabels />}
         </section>
       </div>
       <Sections />
       {/* the vignette canvas (8 small scenes) starts only after the hall is up, so first load compiles one scene at a time */}
-      {ready && <VignetteLayer />}
+      {ready && gl === "ok" && <VignetteLayer />}
       <SmoothScroll />
       <Loader ready={ready} />
     </>

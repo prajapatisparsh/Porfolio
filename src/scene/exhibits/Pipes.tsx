@@ -1,5 +1,6 @@
 "use client";
 import * as THREE from "three";
+import { reducedMotion } from "@/lib/motion";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
@@ -39,7 +40,7 @@ export function Pipes({ connected = false, still = false }: { connected?: boolea
   const group = useRef<THREE.Group>(null!);
   const t = useRef(0);
   useFrame((_, dt) => {
-    if (!still) t.current += dt;
+    if (!still && !reducedMotion()) t.current += dt;
     const kids = group.current.children;
     for (let i = 0; i < N; i++) {
       const base = -GAP / 2 - S / 2 - 0.06 - (N - 1 - i) * (S + 0.035);

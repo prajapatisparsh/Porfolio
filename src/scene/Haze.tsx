@@ -1,5 +1,6 @@
 "use client";
 import * as THREE from "three";
+import { reducedMotion } from "@/lib/motion";
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 
@@ -24,7 +25,7 @@ function Card({ pos, scale, amount, seed, still }: { pos: [number, number, numbe
     vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uTime: { value: 5 }, uColor: { value: new THREE.Color("#7f9dbd") }, uAmount: { value: amount }, uSeed: { value: seed } },
   }), [amount, seed]);
-  useFrame(({ camera }, dt) => { if (!still) mat.uniforms.uTime.value += dt; });
+  useFrame(({ camera }, dt) => { if (!still && !reducedMotion()) mat.uniforms.uTime.value += dt; });
   return (
     <mesh position={pos} material={mat}>
       <planeGeometry args={[scale[0], scale[1]]} />

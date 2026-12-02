@@ -81,7 +81,7 @@ export function HallOverlay() {
       </header>
 
       {exhibit === 0 ? (
-        <div className={`record${failed ? " is-failed" : ""}`}>
+        <div key="rec-0" className={`record swap${failed ? " is-failed" : ""}`}>
           <div className="record-head" ref={head} style={{ width: "fit-content" }}>
             <label htmlFor="record-0" className="record-label">Leaf 0 · consent record</label>
             <button className="chip" onClick={() => area.current?.focus()}>Edit</button>
@@ -97,7 +97,7 @@ export function HallOverlay() {
           ) : <p id="record-hint" className="record-hint">{EXHIBITS[0].hint}</p>}
         </div>
       ) : (
-        <div className="record">
+        <div key={`rec-${exhibit}`} className="record swap">
           <p className="record-label">{EXHIBITS[exhibit].name}</p>
           <p className="record-static">{EXHIBITS[exhibit].hint}</p>
         </div>
@@ -105,7 +105,7 @@ export function HallOverlay() {
 
       <aside className="panel" aria-label="Exhibit controls">
         <p className="panel-title">Try it · {exhibit + 1} of 3 · {EXHIBITS[exhibit]?.name}</p>
-        <p className="panel-status" aria-live="polite">
+        <p key={`st-${exhibit}`} className="panel-status swap" aria-live="polite">
           <i className={failed && exhibit === 0 ? "dot dot-fail" : "dot"} />
           {exhibit === 0
             ? failed ? <>Verification failed · root mismatch</> : <>Root {signed ? short(signed.root) : "…"} · verified</>
@@ -124,7 +124,7 @@ export function HallOverlay() {
             <button key={e.tab} role="tab" aria-selected={exhibit === i} tabIndex={exhibit === i ? 0 : -1} className={exhibit === i ? "tab is-on" : "tab"} onClick={() => hall.set({ exhibit: i })}>{e.tab}</button>
           ))}
         </div>
-        <p className="panel-cap">{["The ledger: every consent event, hashed into one signed root.", "The sync: 37M rows moved in chunks that survive a cut.", "The wall: role-based access that says no and writes it down."][exhibit]}</p>
+        <p key={`cap-${exhibit}`} className="panel-cap swap">{["The ledger: every consent event, hashed into one signed root.", "The sync: 37M rows moved in chunks that survive a cut.", "The wall: role-based access that says no and writes it down."][exhibit]}</p>
       </aside>
 
       <a className="scroll-hint" href="#privacysuraksha">Scroll to look underneath <span aria-hidden="true">↓</span></a>

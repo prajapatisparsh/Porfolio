@@ -1,5 +1,6 @@
 "use client";
 import * as THREE from "three";
+import { reducedMotion } from "@/lib/motion";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Merkle } from "./Merkle";
@@ -32,7 +33,7 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
     refs.forEach((r, i) => {
       if (r.current) r.current.scale.setScalar(k);
       const target = i === exhibit ? 1 : 0;
-      rise.current[i] = still ? target : THREE.MathUtils.damp(rise.current[i], target, i === exhibit ? 2.4 : 8, dt); // outgoing exhibit clears fast: less double drawing
+      rise.current[i] = still || reducedMotion() ? target : THREE.MathUtils.damp(rise.current[i], target, i === exhibit ? 2.4 : 8, dt); // outgoing exhibit clears fast: less double drawing
       const v = rise.current[i];
       if (!r.current) return;
       r.current.visible = v > 0.002;

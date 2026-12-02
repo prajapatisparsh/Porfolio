@@ -175,7 +175,7 @@ function Precompile({ onDone }: { onDone: () => void }) {
   return null;
 }
 
-export function Stage({ shotId = "S01", still = false, active = true, dragEl = null }: { shotId?: string; still?: boolean; active?: boolean; dragEl?: HTMLElement | null }) {
+export function Stage({ shotId = "S01", still = false, active = true, dragEl = null, onFail }: { shotId?: string; still?: boolean; active?: boolean; dragEl?: HTMLElement | null; onFail?: () => void }) {
   const shot = SHOTS[shotId] ?? SHOTS.S01;
   if (typeof window !== "undefined") window.__still = still;
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
@@ -187,6 +187,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
   const [compiled, setCompiled] = useState(still);
   return (
     <Canvas
+      onCreated={({ gl }) => { gl.domElement.addEventListener("webglcontextlost", (e) => { e.preventDefault(); onFail?.(); }); }}
       shadows
       dpr={dpr}
       gl={{ antialias: false, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12, preserveDrawingBuffer: still }}

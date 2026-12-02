@@ -1,5 +1,6 @@
 "use client";
 import * as THREE from "three";
+import { reducedMotion } from "@/lib/motion";
 import { useMemo } from "react";
 import { useFrame } from "@react-three/fiber";
 import { makeGlass } from "../glass";
@@ -13,7 +14,7 @@ export function GlassWall({ blocked = 46, count = 86, flashAt = 0, rot = 0.305 }
   const base = useMemo(() => new THREE.MeshStandardMaterial({ color: "#59626c", metalness: 0.95, roughness: 0.26, envMapIntensity: 1.4 }), []);
   useFrame(() => {
     const t = flashAt ? (performance.now() - flashAt) / 1000 : 9;
-    hot.emissiveIntensity = 2.6 + (t < 1.2 ? Math.max(0, 1 - t / 1.2) * 9 * (0.6 + 0.4 * Math.sin(t * 40)) : 0);
+    hot.emissiveIntensity = 2.6 + (reducedMotion() ? 0 : t < 1.2 ? Math.pow(Math.max(0, 1 - t / 1.2), 2) * 7 : 0);
   });
   const H = 3.3, W = 0.46, T = 0.03, STEP = 0.2;
   const x0 = -((count - 1) * STEP) / 2;

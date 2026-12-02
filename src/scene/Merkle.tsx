@@ -1,5 +1,6 @@
 "use client";
 import * as THREE from "three";
+import { reducedMotion } from "@/lib/motion";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
@@ -66,7 +67,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
   const root = useRef<THREE.Mesh>(null!);
   useFrame((_, dt) => {
     const target = tampered ? 1 : 0;
-    p.current = still ? target : THREE.MathUtils.damp(p.current, target, tampered ? 2.2 : 4, dt);
+    p.current = still || reducedMotion() ? target : THREE.MathUtils.damp(p.current, target, tampered ? 2.2 : 4, dt);
     const k = p.current;
     const path = LEAF_PATH[leaf] ?? LEAF_PATH.l0;
     // tampered leaf: heats up and tips over
