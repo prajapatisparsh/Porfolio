@@ -32,17 +32,25 @@ export function Sections() {
       const mm = gsap.matchMedia();
       const splits: SplitText[] = [];
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
+      // each headline split is a small layout job; run them one per idle slice instead of one long task at load
+      const idle = (fn: () => void) => { const w = window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }; if (w.requestIdleCallback) w.requestIdleCallback(fn, { timeout: 400 }); else setTimeout(fn, 16); };
+      mm.add("(prefers-reduced-motion: no-preference)", (context) => {
         const ease = "expo.out";
         const once = (trigger: Element, start = "top 86%") => ({ trigger, start, once: true });
 
-        // Headlines: line-by-line masks.
-        el.querySelectorAll<HTMLElement>("[data-split]").forEach((h) => {
-          const lines = h.querySelectorAll<HTMLElement>(".sx-line");
-          const s = SplitText.create(lines.length ? Array.from(lines) : h, { type: "lines", mask: "lines", linesClass: "sx-split-line", aria: "none" });
-          splits.push(s);
-          gsap.from(s.lines, { yPercent: 105, duration: 1.15, ease, stagger: 0.09, scrollTrigger: once(h, "top 88%") });
-        });
+        // Headlines: line-by-line masks, one per idle slice (added to this matchMedia context so they revert with it)
+        const heads = Array.from(el.querySelectorAll<HTMLElement>("[data-split]"));
+        const next = () => {
+          const h = heads.shift(); if (!h || cancelled) { ScrollTrigger.refresh(); return; }
+          context.add(() => {
+            const lines = h.querySelectorAll<HTMLElement>(".sx-line");
+            const s = SplitText.create(lines.length ? Array.from(lines) : h, { type: "lines", mask: "lines", linesClass: "sx-split-line", aria: "none" });
+            splits.push(s);
+            gsap.from(s.lines, { yPercent: 105, duration: 1.15, ease, stagger: 0.09, scrollTrigger: once(h, "top 88%") });
+          });
+          idle(next);
+        };
+        idle(next);
 
         // Generic reveals: short rise, staggered within each parent.
         el.querySelectorAll<HTMLElement>("[data-reveal]").forEach((n) => {
