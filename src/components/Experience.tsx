@@ -27,7 +27,7 @@ class HallBoundary extends Component<{ onFail: () => void; children: ReactNode }
 function HallPoster() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/hero-poster.webp" alt="" aria-hidden="true" className="hall-poster" decoding="async" />
+    <img src="/hero-poster.webp" alt="" aria-hidden="true" className="hall-poster" width={1600} height={900} fetchPriority="high" />
   );
 }
 
@@ -79,7 +79,9 @@ export function Experience() {
       <div ref={setWrap} style={{ position: "relative", height: gl === "none" ? "100svh" : "420svh" }}>
         <section ref={setHero} aria-label="The hall" style={{ position: "sticky", top: 0, height: "100svh", overflow: "hidden" }}>
           <div style={{ position: "absolute", inset: 0 }}>
-            {gl === "none" ? <HallPoster /> : gl === "ok" && <HallBoundary onFail={() => setGl("none")}><Stage shotId="S01" active={active} dragEl={hero} onFail={() => setGl("none")} /></HallBoundary>}
+            {/* the poster is in the static HTML (fetched at once, the first big paint); the live hall draws over it and replaces it once ready */}
+            {(gl !== "ok" || !ready) && <HallPoster />}
+            {gl === "ok" && <HallBoundary onFail={() => setGl("none")}><Stage shotId="S01" active={active} dragEl={hero} onFail={() => setGl("none")} /></HallBoundary>}
           </div>
           <div style={{ opacity: Math.max(0, 1 - dive * 12), visibility: dive > 0.12 ? "hidden" : "visible" }}><HallOverlay /></div>
           {gl !== "none" && <DiveLabels />}
