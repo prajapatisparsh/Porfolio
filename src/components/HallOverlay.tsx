@@ -59,6 +59,14 @@ export function HallOverlay() {
     return () => { alive = false; };
   }, [text, signed]);
   useEffect(() => { const a = area.current; if (a) { a.style.height = "auto"; a.style.height = a.scrollHeight + "px"; } }, [text]);
+  // re-fit when the web font arrives or the width changes (a 2-row box used to clip the third line on phones)
+  useEffect(() => {
+    const a = area.current; if (!a) return;
+    const fit = () => { a.style.height = "auto"; a.style.height = a.scrollHeight + "px"; };
+    document.fonts?.ready.then(fit).catch(() => {});
+    const ro = new ResizeObserver(fit); ro.observe(a);
+    return () => ro.disconnect();
+  }, []);
 
   const failed = !!signed && !!live && live.root !== signed.root;
   const diffAt = (() => { const a = RECORDS[0]; let i = 0; while (i < a.length && i < text.length && a[i] === text[i]) i++; return i; })();

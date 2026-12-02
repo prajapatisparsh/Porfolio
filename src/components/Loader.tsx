@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 // Loading screen: the 7-block Merkle tree drawn in amber dots, assembling leaves-first while the hall loads.
 type Seg = [number, number, number, number];
@@ -20,32 +20,80 @@ function treeSegments(): Seg[] {
   return segs;
 }
 
-// Each level is its own layer so the build-up runs on the compositor (CSS opacity/transform only):
-// it stays smooth even while the main thread is busy decoding textures and compiling shaders.
-const LEVELS: [number, number][] = [[0, 36], [36, 44], [44, 62], [62, 66], [66, 75]];
-function pathFor(segs: Seg[]) { return segs.map(([x0, y0, x1, y1]) => `M${x0.toFixed(4)} ${y0.toFixed(4)}L${x1.toFixed(4)} ${y1.toFixed(4)}`).join(""); }
-const SEGS = treeSegments();
-const PATHS = LEVELS.map(([a, b]) => pathFor(SEGS.slice(a, b)));
-const FLOOR = Array.from({ length: 9 }, (_, r) => { const z = 1 + r * 0.3, y = 0.5 + r * r * 0.004 + r * 0.02;
-  return Array.from({ length: 41 }, (_, k) => `M${(((k - 20) * 0.03) / z).toFixed(4)} ${y.toFixed(4)}h0.0001`).join(""); });
+// The tracing animation (dots assembling the tree leaves-first) is drawn by a self-contained painter. Where supported it runs
+// in a Web Worker on an OffscreenCanvas, so it keeps moving while the main thread is busy compiling shaders and uploading
+// textures; otherwise the same painter runs on the main thread. painter must not reference anything outside itself.
+function painter(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, dots: [number, number][], reduced: boolean) {
+  let W = 1, H = 1, dpr = 1, shown = 0, target = 0, done = false; const t0 = performance.now();
+  return {
+    size(w: number, h: number, r: number) { W = w; H = h; dpr = r; ctx.canvas.width = Math.round(w * r); ctx.canvas.height = Math.round(h * r); },
+    ready() { done = true; },
+    frame() {
+      const el = (performance.now() - t0) / 1000;
+      target = done ? 1 : Math.max(target, Math.min(0.92, 1 - Math.exp(-el / 2.2)));
+      shown += (target - shown) * (reduced ? 1 : 0.08);
+      const g = ctx; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const s = Math.min(W * 0.95, H * 1.4) * 0.62, ox = W / 2, oy = H * 0.42 - s * 0.14;
+      for (let r = 0; r < 14; r++) for (let k = -30; k <= 30; k++) {
+        const z = 1 + r * 0.22, x = ox + (k * 0.03 * s) / z, y = oy + s * 0.42 + (r * r * 0.9 + r * 6) * (s / 900);
+        g.fillStyle = "rgba(80,92,108," + (0.32 * (1 - r / 14) * (1 - Math.abs(k) / 30)).toFixed(3) + ")"; g.fillRect(x, y, 1.2, 1.2);
+      }
+      const count = Math.floor(dots.length * shown);
+      for (let i = 0; i < count; i++) {
+        const fresh = Math.min(1, (count - i) / 40);
+        g.fillStyle = "rgba(255,178,36," + (0.35 + 0.65 * fresh).toFixed(3) + ")"; g.beginPath(); g.arc(ox + dots[i][0] * s, oy + dots[i][1] * s, 1.25, 0, Math.PI * 2); g.fill();
+      }
+      g.font = "13px ui-monospace, SFMono-Regular, Menlo, monospace"; g.textAlign = "center"; g.fillStyle = "#9ca3af";
+      g.fillText("Loading the ledger \u00b7 " + Math.round(Math.min(1, done ? shown : target) * 100) + "%", W / 2, H * 0.84);
+    },
+  };
+}
+const WORKER_SRC = `const painter = ${"__PAINTER__"};
+let p = null;
+const tick = () => { if (p) p.frame(); (self.requestAnimationFrame ? self.requestAnimationFrame(tick) : setTimeout(tick, 16)); };
+onmessage = (e) => { const m = e.data;
+  if (m.canvas) { p = painter(m.canvas.getContext("2d"), m.dots, m.reduced); p.size(m.w, m.h, m.dpr); tick(); }
+  if (m.size && p) p.size(m.w, m.h, m.dpr);
+  if (m.ready && p) p.ready(); };`;
+
+function buildDots() {
+  const dots: [number, number][] = [];
+  for (const [x0, y0, x1, y1] of treeSegments()) { const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 0.008)); for (let i = 0; i <= n; i++) dots.push([x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n]); }
+  return dots;
+}
 
 export function Loader({ ready }: { ready: boolean }) {
-  const [pct, setPct] = useState(0);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const ctl = useRef<{ ready: () => void } | null>(null);
   const [gone, setGone] = useState(false);
   useEffect(() => {
-    const t0 = performance.now();
-    const tick = setInterval(() => { const el = (performance.now() - t0) / 1000; setPct((p) => Math.max(p, Math.round(Math.min(0.92, 1 - Math.exp(-el / 2.2)) * 100))); }, 250);
-    return () => clearInterval(tick);
+    const c = canvas.current; if (!c) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dpr = Math.min(2, window.devicePixelRatio || 1), dots = buildDots();
+    const dims = () => ({ w: c.clientWidth, h: c.clientHeight, dpr });
+    let worker: Worker | null = null, raf = 0, url = "";
+    const onResize = () => { if (worker) worker.postMessage({ size: true, ...dims() }); else if (main) { const d = dims(); main.size(d.w, d.h, d.dpr); } };
+    let main: ReturnType<typeof painter> | null = null;
+    try {
+      if (!("transferControlToOffscreen" in c)) throw new Error("no offscreen");
+      url = URL.createObjectURL(new Blob([WORKER_SRC.replace('"__PAINTER__"', painter.toString())], { type: "text/javascript" }));
+      worker = new Worker(url);
+      const off = c.transferControlToOffscreen();
+      worker.postMessage({ canvas: off, dots, reduced, ...dims() }, [off]);
+      ctl.current = { ready: () => worker?.postMessage({ ready: true }) };
+    } catch {
+      worker = null;
+      const g = c.getContext("2d");
+      if (g) { main = painter(g, dots, reduced); const d = dims(); main.size(d.w, d.h, d.dpr); const loop = () => { main!.frame(); raf = requestAnimationFrame(loop); }; loop(); ctl.current = { ready: () => main?.ready() }; }
+    }
+    window.addEventListener("resize", onResize);
+    return () => { window.removeEventListener("resize", onResize); cancelAnimationFrame(raf); worker?.terminate(); if (url) URL.revokeObjectURL(url); };
   }, []);
-  useEffect(() => { if (!ready) return; setPct(100); const t = setTimeout(() => setGone(true), 900); return () => clearTimeout(t); }, [ready]);
+  useEffect(() => { if (!ready) return; ctl.current?.ready(); const t = setTimeout(() => setGone(true), 1100); return () => clearTimeout(t); }, [ready]);
   if (gone) return null;
   return (
-    <div className="ldr" role="status" aria-live="polite" aria-label={`Loading the hall, ${pct} percent`} data-done={ready ? "1" : "0"}>
-      <svg className="ldr-svg" viewBox="-0.52 -0.2 1.04 0.86" aria-hidden="true">
-        <g className="ldr-floor">{FLOOR.map((d, r) => <path key={r} d={d} style={{ opacity: 0.5 * (1 - r / 9) }} />)}</g>
-        {PATHS.map((d, i) => <path key={i} d={d} className="ldr-lvl" style={{ animationDelay: `${0.15 + i * 0.32}s` }} />)}
-      </svg>
-      <p className="ldr-txt">Loading the ledger · {pct}%</p>
+    <div className="ldr" role="status" aria-live="polite" aria-label={ready ? "The hall is ready" : "Loading the hall"} data-done={ready ? "1" : "0"}>
+      <canvas ref={canvas} aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }} />
     </div>
   );
 }

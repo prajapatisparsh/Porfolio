@@ -1,5 +1,6 @@
 "use client";
 import { Text } from "@react-three/drei";
+import { useThree } from "@react-three/fiber";
 import { useHall } from "@/lib/store";
 import { TREE } from "./Merkle";
 
@@ -10,9 +11,12 @@ const NAMES: Record<string, string> = { root: "root", n0: "node 0", n1: "node 1"
 
 export function NodeLabel({ id, w, tampered }: { id: string; w: number; tampered: boolean }) {
   const h = useHall((s) => s.hashes);
+  // on narrow screens these are only a few pixels tall and smear; the panel shows the root hash as real text instead
+  const narrow = useThree((s) => s.size.width < 700);
   let v: string | undefined;
   if (h) v = id === "root" ? h.signed : id === "n0" ? h.nodes[0] : id === "n1" ? h.nodes[1] : h.leaves[+id.slice(1)];
   const hot = tampered && (id === "l0" || id === "n0");
+  if (narrow) return null;
   return (
     <group position={[-w / 2 + 0.16, 0, TREE.depth / 2 + 0.004]}>
       <Text font={FONT} fontSize={0.085} anchorX="left" anchorY="bottom" position={[0, 0.04, 0]} color="#8d97a5">{NAMES[id]}</Text>
@@ -23,6 +27,8 @@ export function NodeLabel({ id, w, tampered }: { id: string; w: number; tampered
 
 export function ForkLabel({ w }: { w: number }) {
   const h = useHall((s) => s.hashes);
+  const narrow = useThree((s) => s.size.width < 700);
+  if (narrow) return null;
   return (
     <group position={[-w / 2 + 0.16, 0, TREE.depth / 2 + 0.006]}>
       <Text font={FONT} fontSize={0.085} anchorX="left" anchorY="bottom" position={[0, 0.04, 0]} color="#3a1606">recomputed root</Text>
