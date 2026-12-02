@@ -124,3 +124,7 @@
 .swap { animation: hall-swap .6s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes hall-swap { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .swap { animation: none; } }
+/* phone block labels: DOM text pinned to each block (crisp at any pixel ratio) */
+.blk-hash { display: block; font-family: var(--font-mono), monospace; font-size: 10px; line-height: 1; letter-spacing: 0.01em; color: #d9c08a; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.8); user-select: none; }
+.blk-hash.is-hot { color: #ffb06a; }
+@media (max-aspect-ratio: 1/1) { .hall-poster { object-fit: contain; object-position: 50% 22%; background: #07090c; } }

@@ -43,12 +43,13 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [ ] Angle-dependent pipe glints (2–4 % strips), blocked fin 3 % W
 
 ## Finish plan (user, after stopping still-matching)
-- [ ] Smoother transitions between the three exhibits (3D + panel/text)
-- [ ] Scroll dive cinematic on phones
-- [ ] No-WebGL / context-lost fallback (poster instead of black hero)
-- [ ] Reduced motion end to end
+- [x] Smoother transitions between the three exhibits (camera glide, eased text swap, default view)
+- [x] Scroll dive checked on phones (captions readable, no blown-out opening)
+- [x] No-WebGL / context-lost fallback (poster instead of black hero)
+- [x] Reduced motion end to end
 - [ ] First-load speed pass (bundle split, poster, priorities)
 - [ ] Case studies: what / why hard / result in 10 s
 - [ ] Résumé link, contact, social cards (OG/Twitter, absolute URLs, fresh image)
 - [ ] Sound: muted default, clear toggle
 - [ ] Final QA sweep desktop + phone → sign-off
+- [x] Phone block hashes back, as crisp DOM text pinned to each block (user: no text on mobile)

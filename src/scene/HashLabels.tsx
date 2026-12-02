@@ -1,5 +1,5 @@
 "use client";
-import { Text } from "@react-three/drei";
+import { Html, Text } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useHall } from "@/lib/store";
 import { TREE } from "./Merkle";
@@ -16,7 +16,13 @@ export function NodeLabel({ id, w, tampered }: { id: string; w: number; tampered
   let v: string | undefined;
   if (h) v = id === "root" ? h.signed : id === "n0" ? h.nodes[0] : id === "n1" ? h.nodes[1] : h.leaves[+id.slice(1)];
   const hot = tampered && (id === "l0" || id === "n0");
-  if (narrow) return null;
+  const ex = useHall((s) => s.exhibit), dive = useHall((s) => s.dive);
+  // phones: the hash as real DOM text pinned to the block face (always sharp at the device's pixel ratio)
+  if (narrow) return ex === 0 && dive < 0.06 ? (
+    <Html center position={[0, 0, TREE.depth / 2 + 0.01]} zIndexRange={[4, 0]} style={{ pointerEvents: "none" }}>
+      <span className={`blk-hash${hot ? " is-hot" : ""}`}>{v ? `${v.slice(0, 4)}…${v.slice(-4)}` : "····…····"}</span>
+    </Html>
+  ) : null;
   return (
     <group position={[-w / 2 + 0.16, 0, TREE.depth / 2 + 0.004]}>
       <Text font={FONT} fontSize={0.085} sdfGlyphSize={128} anchorX="left" anchorY="bottom" position={[0, 0.04, 0]} color="#8d97a5">{NAMES[id]}</Text>
