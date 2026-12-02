@@ -3,6 +3,7 @@ import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useTex } from "./useTex";
 import { VAULT } from "./shots";
+import { hall } from "@/lib/store";
 import { useFrame } from "@react-three/fiber";
 import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
@@ -72,6 +73,7 @@ const shader = {
 };
 
 export type FloorHot = { x: number; z: number; rx: number; rz: number; color: string; k: number } | null;
+const POOL = new THREE.Color("#a3bcd8");
 export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0, hot = null }: { radius?: number; resolution?: number; strength?: number; hole?: number; hot?: FloorHot }) {
   const hotRef = useRef(hot); hotRef.current = hot;
   const holeRef = useRef(hole); holeRef.current = hole;
@@ -93,7 +95,8 @@ export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0
     r.rotation.x = -Math.PI / 2;
     return r;
   }, [fCol, fNor, fRou, pud, radius, resolution]);
-  useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength; u.uHole.value = holeRef.current;
+  useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength * (1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.1, 0.22)); u.uPool.value.copy(POOL).multiplyScalar(1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.12, 0.28));
+    u.uHole.value = holeRef.current; // (looking down the shaft, the mirrored skylight and its pool read as a white blob: both fade with the dive)
     const h = hotRef.current; if (h) { u.uHotPos.value.set(h.x, h.z); u.uHotR.value.set(h.rx, h.rz); u.uHotCol.value.set(h.color).multiplyScalar(h.k); } else u.uHotCol.value.setRGB(0, 0, 0); });
   return <primitive object={reflector} />;
 }

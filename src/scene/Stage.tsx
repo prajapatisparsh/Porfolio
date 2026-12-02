@@ -82,7 +82,8 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
     const yy = yaw.current + sway + f.yo;
     const rr = Math.min(r * back * f.r, 9.2); const pa = new THREE.Vector3(THREE.MathUtils.clamp(Math.sin(yy) * rr, -(VAULT.halfW - 0.7), VAULT.halfW - 0.7), f.y, THREE.MathUtils.clamp(Math.cos(yy) * rr, VAULT.zBack + 1, VAULT.zFront - 0.8)), ta = new THREE.Vector3(f.tx, f.ty, f.tz);
-    const a = THREE.MathUtils.smoothstep(d, 0.05, 0.38), b = THREE.MathUtils.smoothstep(d, 0.38, 1);
+    // beat 1 (dive < 0.2): camera holds while the exhibit sinks; beat 2: hatch opens and the camera tilts down
+    const a = THREE.MathUtils.smoothstep(d, 0.2, 0.45), b = THREE.MathUtils.smoothstep(d, 0.45, 1);
     const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);
     const pc = new THREE.Vector3(0, -SHAFT.depth + 4.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
     const p = pa.lerp(pb, a).lerp(pc, b), t = ta.lerp(tb, a).lerp(tc, b);
@@ -99,9 +100,9 @@ function HazeLive({ still }: { still: boolean }) {
 function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const dive = useHall((s) => s.dive);
-  const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
+  const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.2) / 0.22, 0, 1);
   const liveEx = useHall((s) => s.exhibit), liveT = useHall((s) => s.tampered);
-  const ex = still ? shot.exhibit : dive > 0.075 ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
+  const ex = still ? shot.exhibit : dive > 0.04 ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
   // amber pool under the queued cubes; orange pool where the failed leaf touches the floor (Astra r29)
   const hot: FloorHot = ex === 1 ? { x: -1.15, z: 2.6, rx: 1.4, rz: 0.75, color: "#ff9208", k: 0.32 } : ex === 0 && failed ? { x: -3.05, z: 0.75, rx: 0.95, rz: 0.7, color: "#ff7400", k: 0.32 } : null;
   return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} hot={hot} /><Shaft open={open} /></>;
@@ -117,7 +118,7 @@ function Lights() {
   const spot = useRef<THREE.SpotLight>(null!);
   const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0, VAULT.sky.z - 0.2); return o; }, []);
   // the skylight spot would blow out the open shaft: fade it as the dive starts
-  useFrame(() => { if (spot.current) spot.current.intensity = 125 * (1 - 0.85 * THREE.MathUtils.smoothstep(hall.get().dive, 0.06, 0.3)); });
+  useFrame(() => { if (spot.current) spot.current.intensity = 125 * (1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.03, 0.2)); });
   return (
     <>
       <primitive object={target} />

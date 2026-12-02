@@ -23,10 +23,10 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   const exports = useHall((s) => s.exports);
   const seam = useRef<THREE.Mesh>(null!);
   const dive = useHall((s) => s.dive);
-  // the exhibit stays up through small scrolls, then sinks with the scroll itself (not on a timer),
+  // the exhibit stays up through small scrolls, then sinks with the scroll itself (not on a timer) into a still-closed floor,
   // so it lowers slowly as the floor opens and rises again when you scroll back
   const exhibit = forced ? forced.exhibit : liveExhibit;
-  const diveLift = forced ? 1 : 1 - THREE.MathUtils.smoothstep(dive, 0.075, 0.34);
+  const diveLift = forced ? 1 : 1 - THREE.MathUtils.smoothstep(dive, 0.012, 0.19);
   const tampered = forced ? !!forced.tampered : liveTampered;
   const refs = [useRef<THREE.Group>(null!), useRef<THREE.Group>(null!), useRef<THREE.Group>(null!)];
   const rise = useRef([exhibit === 0 ? 1 : 0, exhibit === 1 ? 1 : 0, exhibit === 2 ? 1 : 0]);
@@ -36,7 +36,7 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
       if (r.current) r.current.scale.setScalar(k);
       const target = i === exhibit ? diveLift : 0;
       // tab switch: outgoing exhibit clears fast (less double drawing). Scroll: follow the scroll gently.
-      const rate = i !== exhibit ? 8 : target < rise.current[i] ? 3.2 : 2.4;
+      const rate = i !== exhibit ? 8 : 2.2;
       rise.current[i] = still || reducedMotion() ? target : THREE.MathUtils.damp(rise.current[i], target, rate, dt);
       const v = rise.current[i];
       if (!r.current) return;
