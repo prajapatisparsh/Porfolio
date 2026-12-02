@@ -77,7 +77,6 @@ export function HallShell() {
   const ribs = useMemo(() => VAULT.ribs.map((z) => rib(z, 0.26, 0.32)), []);
   const glints = useMemo(() => VAULT.ribs.map((z, i) => ribGlint(z, 0.26, 0.32, i * 1.9 + 0.7)), []);
   const glintMat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color("#a6bccd").multiplyScalar(1.7) }), []);
-  const beams = useMemo(() => [-1, 1].map((sx) => { const g = new THREE.BoxGeometry(0.16, 0.22, ZF - ZB); g.translate(sx * (W - 0.1), H0, (ZF + ZB) / 2); return g; }), []);
   const steel = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: "#19232d", metalness: 0.95, roughness: 0.26, envMapIntensity: 0.65 });
     m.onBeforeCompile = (sh) => {
@@ -119,14 +118,13 @@ diffuseColor.rgb *= shellK;`)
       {ends.map((g, i) => <mesh key={`e${i}`} geometry={g} material={concrete} />)}
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
       {glints.map((g, i) => <mesh key={`g${i}`} geometry={g} material={glintMat} />)}
-      {beams.map((g, i) => <mesh key={`b${i}`} geometry={g} material={steel} />)}
       {/* skylight: a recessed elliptical opening through thick concrete, lit inner surface, sky beyond */}
-      <pointLight position={[0, HC + 0.1, SZ]} intensity={6} distance={4.5} decay={1.4} color="#c3cdd9" />
-      <mesh position={[0, HC + 0.05, SZ]} scale={[SRX, 1, SRZ]}>
-        <cylinderGeometry args={[1, 1, 1.1, 64, 1, true]} />
-        <meshStandardMaterial color="#6b7784" roughness={0.85} side={THREE.BackSide} emissive="#a8bfd9" emissiveIntensity={0.42} />
+      <pointLight position={[0, HC - 0.4, SZ]} intensity={3} distance={3} decay={1.6} color="#c3cdd9" />
+      <mesh position={[0, HC - 0.05, SZ]} scale={[SRX, 1, SRZ]}>
+        <cylinderGeometry args={[1, 1, 0.55, 64, 1, true]} />
+        <meshStandardMaterial color="#4b5560" roughness={0.9} side={THREE.BackSide} emissive="#8fa8c4" emissiveIntensity={0.16} />
       </mesh>
-      <mesh position={[0, HC + 0.58, SZ]} rotation={[Math.PI / 2, 0, 0]} scale={[SRX, SRZ, 1]}>
+      <mesh position={[0, HC + 0.22, SZ]} rotation={[Math.PI / 2, 0, 0]} scale={[SRX, SRZ, 1]}>
         <circleGeometry args={[1, 64]} />
         <meshBasicMaterial color={new THREE.Color("#d5e9f9").multiplyScalar(1.25)} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>

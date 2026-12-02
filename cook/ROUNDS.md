@@ -374,3 +374,13 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 - Idle sway accumulated yaw every frame (faster at 120 Hz) → camera wandered ~50° to a side wall. Now a bounded ±0.03 rad swing.
 - Removed sideways lens shift (subject centred); Sync view straight-on; portrait lift −0.22 → −0.42 so the tree clears the text.
 - User device numbers (?perf=1): laptop 120 fps (worst 16 ms, dpr 1.8); phone 57 fps (worst 27 ms, dpr 1.45).
+
+## Round 28 (Astra review 6: empty hall 58.6 — "geometry calibration, not shader tuning")
+- Hall rebuilt as a barrel vault (half-width 6, spring 2.6, crown 6.4, z −11.5…10.6) solved against target landmarks from the frozen
+  S01 camera: rib feet at 8.5/20/32 % W (z 1.13/−1.82/−8.9), middle crown at frame top, root top 29.2 % (target 29 %).
+- Ribs follow the vault (no free-standing gateways), intermittent glints; elliptical recessed skylight (rx 1.65, rz 1.1) at z −1.5,
+  thin lip; vertical weathering streaks; floor rectangle; beam/spot moved under the skylight; camera clamped inside; fin row runs
+  down the hall (needs S04 re-solve). r28b: thinner darker skylight throat, wall beams removed.
+## User fixes (phone): DPR floor 1.3 (was dropping to 0.75 → blurry/blocky), reflector 512/640; connector z-fighting at joints;
+  tab switch resets to each exhibit's default view; shaft anchor label shortened to fit; block hashes hidden <700 px; hero headline
+  box re-fits after font load; loader tracing dots in a Web Worker; calmer hero/dive typography.

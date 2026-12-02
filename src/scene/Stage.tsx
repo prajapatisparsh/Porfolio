@@ -50,6 +50,7 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
   const yaw = useRef(0), vel = useRef(0), drag = useRef<{ x: number; id: number } | null>(null), idle = useRef(0);
   // per-exhibit framing; the rig glides between them when the tab changes (yaw offset, height, radius, look-at)
   const frame = useRef({ yo: 0, y: SHOTS.S01.pos[1], r: 1, tx: 0, ty: SHOTS.S01.target[1], tz: 0 });
+  const lastEx = useRef(0), homing = useRef(false);
   useEffect(() => {
     if (!el) return;
     const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest("button,a,textarea,input")) return; drag.current = { x: e.clientX, id: e.pointerId }; idle.current = 0; };
@@ -73,6 +74,9 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     if (Math.abs(c.fov - wantFov) > 0.01) { c.fov = wantFov; c.updateProjectionMatrix(); }
     const d = hall.get().dive;
     const ex = hall.get().exhibit;
+    // switching exhibits opens the new one at its default view (the visitor's drag angle is reset), then they can look around
+    if (ex !== lastEx.current) { lastEx.current = ex; homing.current = true; vel.current = 0; idle.current = 0; yaw.current = Math.atan2(Math.sin(yaw.current), Math.cos(yaw.current)); }
+    if (homing.current) { if (drag.current) homing.current = false; else { yaw.current *= reduced ? 0 : Math.exp(-3 * dt); if (Math.abs(yaw.current) < 0.001) { yaw.current = 0; homing.current = false; } } }
     const want = ex === 1 ? { yo: 0, y: 1.15, r: 0.95, tx: 0, ty: 1.4, tz: 0.6 } : ex === 2 ? { yo: -0.62, y: 1.3, r: 0.97, tx: -2.2, ty: 1.45, tz: -4.0 } : { yo: 0, y: base.pos[1], r: 1, tx: 0, ty: base.target[1], tz: 0 };
     const f = frame.current, k = reduced ? 1 : 1 - Math.exp(-2.4 * dt);
     (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
@@ -96,7 +100,7 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const dive = useHall((s) => s.dive);
   const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
-  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 384 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
+  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
 }
 
 function ReadySignal() {
@@ -171,7 +175,10 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
   const shot = SHOTS[shotId] ?? SHOTS.S01;
   if (typeof window !== "undefined") window.__still = still;
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
-  const [dpr, setDpr] = useState(still ? 1 : small ? 1.25 : 1.6);
+  // phones have 2.5–3x screens: never render them below 1.3x or everything goes soft (user report)
+  const dprMax = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, small ? 2 : 1.8) : 1.6;
+  const dprMin = small ? Math.min(1.3, dprMax) : 1;
+  const [dpr, setDpr] = useState(still ? 1 : small ? Math.min(1.5, dprMax) : Math.min(1.6, dprMax));
   // first frame waits for shaders compiled in the background (KHR_parallel_shader_compile) so the loader never freezes
   const [compiled, setCompiled] = useState(still);
   return (
@@ -185,7 +192,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
     >
       <color attach="background" args={["#0a0e13"]} />
       <fogExp2 attach="fog" args={["#17212c", 0.0135]} />
-      {!still && <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.75, d - 0.35))} onIncline={() => setDpr((d) => Math.min(small ? 1.5 : 1.8, d + 0.2))} flipflops={3} />}
+      {!still && <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(dprMin, d - 0.25))} onIncline={() => setDpr((d) => Math.min(dprMax, d + 0.2))} flipflops={3} />}
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
       <Suspense fallback={null}>

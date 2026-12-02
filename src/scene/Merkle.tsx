@@ -122,7 +122,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       {bars.map((b, i) => {
         const t = 0.125, [x0, y0] = b.from, [x1, y1] = b.to;
         const w = Math.max(Math.abs(x1 - x0), t), h = Math.max(Math.abs(y1 - y0), t);
-        return <mesh key={i} position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={barMats[i]}><boxGeometry args={[w, h, t]} /></mesh>;
+        return <mesh key={i} position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={barMats[i]}><boxGeometry args={w > h ? [w, h * 0.92, t * 0.92] : [w, h, t]} /></mesh>;
       })}
     </group>
   );

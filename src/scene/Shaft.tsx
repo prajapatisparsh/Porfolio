@@ -54,8 +54,8 @@ export function Shaft({ open = 0 }: { open?: number }) {
       <group position={[0, -SHAFT.depth + 0.25, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <RoundedBox args={[1.2, 0.36, 0.28]} radius={0.02} smoothness={1} material={block} />
         <group position={[-0.5, 0, 0.142]}>
-          <Text font="/fonts/GeistMono-500.ttf" fontSize={0.05} anchorX="left" anchorY="bottom" position={[0, 0.03, 0]} color="#8d97a5">anchored root · OpenTimestamps → Bitcoin</Text>
-          <Text font="/fonts/GeistMono-500.ttf" fontSize={0.075} anchorX="left" anchorY="top" color="#e8c98d">{hashes ? `${hashes.signed.slice(0, 10)}…${hashes.signed.slice(-10)}` : "··········…··········"}</Text>
+          <Text font="/fonts/GeistMono-500.ttf" fontSize={0.05} anchorX="left" anchorY="bottom" position={[0, 0.03, 0]} color="#8d97a5" sdfGlyphSize={128}>root · anchored on Bitcoin</Text>
+          <Text font="/fonts/GeistMono-500.ttf" fontSize={0.075} anchorX="left" anchorY="top" color="#e8c98d" sdfGlyphSize={128}>{hashes ? `${hashes.signed.slice(0, 10)}…${hashes.signed.slice(-10)}` : "··········…··········"}</Text>
         </group>
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -SHAFT.depth + 0.002, 0]}><circleGeometry args={[SHAFT.r, 48]} /><meshStandardMaterial color="#0c0f13" roughness={0.6} /></mesh>
