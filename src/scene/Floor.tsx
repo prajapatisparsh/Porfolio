@@ -95,8 +95,8 @@ export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0
     r.rotation.x = -Math.PI / 2;
     return r;
   }, [fCol, fNor, fRou, pud, radius, resolution]);
-  useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength * (1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.1, 0.22)); u.uPool.value.copy(POOL).multiplyScalar(1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.12, 0.28));
-    u.uHole.value = holeRef.current; // (looking down the shaft, the mirrored skylight and its pool read as a white blob: both fade with the dive)
+  useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength; u.uPool.value.copy(POOL).multiplyScalar(1 - 0.5 * THREE.MathUtils.smoothstep(hall.get().dive, 0.1, 0.28));
+    u.uHole.value = holeRef.current; // (the skylight pool softens during the dive; the skylight itself dims in HallShell)
     const h = hotRef.current; if (h) { u.uHotPos.value.set(h.x, h.z); u.uHotR.value.set(h.rx, h.rz); u.uHotCol.value.set(h.color).multiplyScalar(h.k); } else u.uHotCol.value.setRGB(0, 0, 0); });
   return <primitive object={reflector} />;
 }

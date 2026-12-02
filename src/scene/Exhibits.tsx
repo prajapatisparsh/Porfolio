@@ -23,10 +23,10 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   const exports = useHall((s) => s.exports);
   const seam = useRef<THREE.Mesh>(null!);
   const dive = useHall((s) => s.dive);
-  // the exhibit stays up through small scrolls, then sinks with the scroll itself (not on a timer) into a still-closed floor,
+  // the exhibit stays up through small scrolls, then sinks with the scroll itself (not on a timer) into a still-closed floor while the camera rises,
   // so it lowers slowly as the floor opens and rises again when you scroll back
   const exhibit = forced ? forced.exhibit : liveExhibit;
-  const diveLift = forced ? 1 : 1 - THREE.MathUtils.smoothstep(dive, 0.012, 0.19);
+  const diveLift = forced ? 1 : 1 - THREE.MathUtils.smoothstep(dive, 0.01, 0.16);
   const tampered = forced ? !!forced.tampered : liveTampered;
   const refs = [useRef<THREE.Group>(null!), useRef<THREE.Group>(null!), useRef<THREE.Group>(null!)];
   const rise = useRef([exhibit === 0 ? 1 : 0, exhibit === 1 ? 1 : 0, exhibit === 2 ? 1 : 0]);
@@ -40,7 +40,7 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
       rise.current[i] = still || reducedMotion() ? target : THREE.MathUtils.damp(rise.current[i], target, rate, dt);
       const v = rise.current[i];
       if (!r.current) return;
-      r.current.visible = v > 0.002;
+      r.current.visible = v > 0.3; // below ~0.3 the exhibit is entirely under the floor; hiding it keeps it out of the open shaft
       r.current.position.y = (1 - v) * -5.2;
     });
     // glowing seam in the floor while an exhibit sinks or rises

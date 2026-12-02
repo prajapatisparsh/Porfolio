@@ -12,7 +12,7 @@ const LAYERS = [
 
 export function DiveLabels() {
   const dive = useHall((s) => s.dive);
-  const intro = Math.max(0, 1 - Math.abs(dive - 0.35) / 0.1);
+  const intro = Math.max(0, 1 - Math.abs(dive - 0.32) / 0.1);
   return (
     <div className="dive-ui" aria-hidden={dive < 0.05}>
       <p className="dive-intro" style={{ opacity: intro }}>Look underneath. This is the stack behind the ledger you just edited.</p>
@@ -28,7 +28,7 @@ export function DiveLabels() {
           );
         })}
       </ol>
-      <div className="dive-rail" aria-hidden="true"><i style={{ height: `${Math.min(1, Math.max(0, (dive - 0.45) / 0.55)) * 100}%` }} /></div>
+      <div className="dive-rail" aria-hidden="true"><i style={{ height: `${Math.min(1, Math.max(0, (dive - 0.42) / 0.58)) * 100}%` }} /></div>
     </div>
   );
 }

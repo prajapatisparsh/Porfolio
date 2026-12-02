@@ -1,6 +1,8 @@
 "use client";
 import * as THREE from "three";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { hall } from "@/lib/store";
 import { useTex } from "./useTex";
 import { HALL, VAULT } from "./shots";
 
@@ -115,6 +117,15 @@ diffuseColor.rgb *= shellK;`)
     return m;
   }, [wcol, wnor, rou]);
   const { z: SZ, rx: SRX, rz: SRZ } = VAULT.sky;
+  // during the dive the camera looks down at the wet floor, which mirrors the skylight as a white blob:
+  // dim the skylight itself (the floor keeps its reflections)
+  const skyMat = useRef<THREE.MeshBasicMaterial>(null!), throatMat = useRef<THREE.MeshStandardMaterial>(null!);
+  const SKY = useMemo(() => new THREE.Color("#d5e9f9").multiplyScalar(1.25), []);
+  useFrame(() => {
+    const k = 1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.04, 0.16);
+    if (skyMat.current) skyMat.current.color.copy(SKY).multiplyScalar(k);
+    if (throatMat.current) throatMat.current.emissiveIntensity = 0.34 * k;
+  });
   return (
     <group>
       <mesh geometry={shellGeo} material={concrete} receiveShadow />
@@ -124,11 +135,11 @@ diffuseColor.rgb *= shellK;`)
       {/* skylight: a recessed elliptical opening through thick concrete, lit inner surface, sky beyond */}
       <mesh position={[0, HC + 0.25, SZ]} scale={[SRX, 1, SRZ]}>
         <cylinderGeometry args={[1, 1, 0.55, 64, 1, true]} />
-        <meshStandardMaterial color="#56626e" roughness={0.9} side={THREE.BackSide} emissive="#9fbbd0" emissiveIntensity={0.34} />
+        <meshStandardMaterial ref={throatMat} color="#56626e" roughness={0.9} side={THREE.BackSide} emissive="#9fbbd0" emissiveIntensity={0.34} />
       </mesh>
       <mesh position={[0, HC + 0.5, SZ]} rotation={[Math.PI / 2, 0, 0]} scale={[SRX, SRZ, 1]}>
         <circleGeometry args={[1, 64]} />
-        <meshBasicMaterial color={new THREE.Color("#d5e9f9").multiplyScalar(1.25)} toneMapped={false} side={THREE.DoubleSide} />
+        <meshBasicMaterial ref={skyMat} color={SKY} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );

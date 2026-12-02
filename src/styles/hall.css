@@ -85,17 +85,8 @@
 }
 
 /* loading screen: compositor-only animation (opacity/transform), no per-frame JS */
-.ldr { position: fixed; inset: 0; z-index: 50; background: #07090c; transition: opacity .7s ease; display: grid; place-items: center; }
-.ldr[data-done="1"] { opacity: 0; pointer-events: none; transition-delay: .35s; }
-.ldr-svg { width: min(86vw, 88vh); height: auto; max-height: 72vh; margin-top: -6vh; overflow: visible; }
-.ldr-svg path { fill: none; stroke-linecap: round; }
-.ldr-floor path { stroke: #505c6c; stroke-width: 0.004; }
-.ldr-lvl { stroke: #ffb224; stroke-width: 0.0052; stroke-dasharray: 0 0.0105; opacity: 0; transform: translateY(0.012px);
-  animation: ldr-in .55s cubic-bezier(.2,.7,.2,1) forwards, ldr-pulse 2.4s ease-in-out 2.2s infinite; will-change: opacity; }
-@keyframes ldr-in { to { opacity: 1; transform: none; } }
-@keyframes ldr-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .62; } }
-.ldr-txt { position: absolute; left: 0; right: 0; bottom: 9%; margin: 0; text-align: center; font-family: var(--font-mono), monospace; font-size: 13px; color: #9ca3af; }
-@media (prefers-reduced-motion: reduce) { .ldr-lvl { animation: none; opacity: 1; } }
+.ldr { position: fixed; inset: 0; z-index: 50; background: #07090c; transition: opacity .45s cubic-bezier(.4,0,.2,1); display: grid; place-items: center; }
+.ldr[data-done="1"] { opacity: 0; pointer-events: none; transition-delay: .38s; }
 
 /* r28 typography (user + concept U02 + Astra): calm, light hero text; dive captions without boxes */
 .record { width: min(620px, calc(100% - 440px)); bottom: 64px; }

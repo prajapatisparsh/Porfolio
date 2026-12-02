@@ -11,6 +11,7 @@ import { Beam } from "./Beam";
 import { Exhibits } from "./Exhibits";
 import { Shaft, SHAFT } from "./Shaft";
 import { hall, useHall } from "@/lib/store";
+import { reportLoad } from "@/lib/loadProgress";
 import { Haze } from "./Haze";
 import { SHOTS, VAULT, type Shot } from "./shots";
 import { hallEnv } from "./hallEnv";
@@ -82,8 +83,8 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     (Object.keys(want) as (keyof typeof want)[]).forEach((key) => { f[key] += (want[key] - f[key]) * k; });
     const yy = yaw.current + sway + f.yo;
     const rr = Math.min(r * back * f.r, 9.2); const pa = new THREE.Vector3(THREE.MathUtils.clamp(Math.sin(yy) * rr, -(VAULT.halfW - 0.7), VAULT.halfW - 0.7), f.y, THREE.MathUtils.clamp(Math.cos(yy) * rr, VAULT.zBack + 1, VAULT.zFront - 0.8)), ta = new THREE.Vector3(f.tx, f.ty, f.tz);
-    // beat 1 (dive < 0.2): camera holds while the exhibit sinks; beat 2: hatch opens and the camera tilts down
-    const a = THREE.MathUtils.smoothstep(d, 0.2, 0.45), b = THREE.MathUtils.smoothstep(d, 0.45, 1);
+    // the camera rises and tilts down from the first scroll, while the exhibit sinks; the hatch opens once the exhibit is gone
+    const a = THREE.MathUtils.smoothstep(d, 0.04, 0.42), b = THREE.MathUtils.smoothstep(d, 0.42, 1);
     const pb = new THREE.Vector3(Math.sin(yaw.current) * 0.9, 4.0, Math.cos(yaw.current) * 0.9), tb = new THREE.Vector3(0, -8, 0);
     const pc = new THREE.Vector3(0, -SHAFT.depth + 4.2, 0.05), tc = new THREE.Vector3(0, -SHAFT.depth - 2, 0);
     const p = pa.lerp(pb, a).lerp(pc, b), t = ta.lerp(tb, a).lerp(tc, b);
@@ -100,7 +101,7 @@ function HazeLive({ still }: { still: boolean }) {
 function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const dive = useHall((s) => s.dive);
-  const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.2) / 0.22, 0, 1);
+  const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.15) / 0.23, 0, 1);
   const liveEx = useHall((s) => s.exhibit), liveT = useHall((s) => s.tampered);
   const ex = still ? shot.exhibit : dive > 0.04 ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
   // amber pool under the queued cubes; orange pool where the failed leaf touches the floor (Astra r29)
@@ -118,7 +119,7 @@ function Lights() {
   const spot = useRef<THREE.SpotLight>(null!);
   const target = useMemo(() => { const o = new THREE.Object3D(); o.position.set(0, 0, VAULT.sky.z - 0.2); return o; }, []);
   // the skylight spot would blow out the open shaft: fade it as the dive starts
-  useFrame(() => { if (spot.current) spot.current.intensity = 125 * (1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.03, 0.2)); });
+  useFrame(() => { if (spot.current) spot.current.intensity = 125 * (1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.05, 0.2)); });
   return (
     <>
       <primitive object={target} />
@@ -159,6 +160,7 @@ function Precompile({ onDone }: { onDone: () => void }) {
     let off = false;
     const done = () => { if (!off) { off = true; onDone(); } };
     const fail = setTimeout(done, 6000);
+    reportLoad(0.74, "compiling");
     requestAnimationFrame(() => {
       const r = gl as THREE.WebGLRenderer & { compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown> };
       // compile the hidden exhibits too (compile only walks visible objects), or the first tab switch freezes
@@ -168,7 +170,7 @@ function Precompile({ onDone }: { onDone: () => void }) {
       (r.compileAsync ? r.compileAsync(scene, camera) : Promise.resolve()).catch(() => {}).finally(() => {
         // one warm-up draw with every exhibit visible (still behind the loader): shadow programs, geometry and textures upload now, not on the first tab click
         try { gl.render(scene, camera); } catch { /* ignore */ }
-        restore(); clearTimeout(fail); done();
+        restore(); clearTimeout(fail); reportLoad(0.92, "warming up"); done();
       });
     });
     return () => { clearTimeout(fail); };
@@ -179,6 +181,14 @@ function Precompile({ onDone }: { onDone: () => void }) {
 export function Stage({ shotId = "S01", still = false, active = true, dragEl = null, onFail }: { shotId?: string; still?: boolean; active?: boolean; dragEl?: HTMLElement | null; onFail?: () => void }) {
   const shot = SHOTS[shotId] ?? SHOTS.S01;
   if (typeof window !== "undefined") window.__still = still;
+  // loader stages: the 3D code has arrived; textures report through three's default loading manager
+  useEffect(() => {
+    if (still) return;
+    reportLoad(0.28, "textures");
+    const m = THREE.DefaultLoadingManager, prev = m.onProgress;
+    m.onProgress = (url, loaded, total) => { reportLoad(0.28 + 0.42 * (total ? loaded / total : 0), "textures"); prev?.(url, loaded, total); };
+    return () => { m.onProgress = prev; };
+  }, [still]);
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   // phones have 2.5–3x screens: never render them below 1.3x or everything goes soft (user report)
   const dprMax = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, small ? 2 : 1.8) : 1.6;

@@ -8,6 +8,7 @@ import { canWebGL2 } from "@/lib/webgl";
 import { DiveLabels } from "@/components/DiveLabels";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Loader } from "@/components/Loader";
+import { reportLoad } from "@/lib/loadProgress";
 import { hall, useHall } from "@/lib/store";
 import { play } from "@/lib/sound";
 // the 3D layers load on demand so the page, text and loader hydrate before three.js arrives
@@ -41,7 +42,7 @@ export function Experience() {
   const [ready, setReady] = useState(false);
   const [gl, setGl] = useState<"unknown" | "ok" | "none">("unknown");
   useEffect(() => { setGl(canWebGL2() ? "ok" : "none"); }, []);
-  useEffect(() => { if (gl === "none") setReady(true); }, [gl]);
+  useEffect(() => { if (gl === "none") setReady(true); if (gl === "ok") reportLoad(0.1, "3d engine"); }, [gl]);
   useEffect(() => { if (mode.kind !== "site") return; const t = setInterval(() => { if (window.__ready) { setReady(true); clearInterval(t); } }, 150); const cap = setTimeout(() => setReady(true), 20000); return () => { clearInterval(t); clearTimeout(cap); }; }, [mode]);
   useEffect(() => {
     if (!wrap) return;
