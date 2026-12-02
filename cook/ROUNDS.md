@@ -278,3 +278,14 @@ Scene critic A: S01 80/70/78/66/62 (best yet; A r14 72/62/70/58/55) · S02 60/64
 UI jury (sonnet): 8.0/6.5/9.0/7.5 (r14 8.5/7/9/8; within noise). Items taken: leaf 0 clear of the text, panel title "Try it · three proofs", active tab fill, pulsing Edit chip, brighter leader, mobile nav hidden + stronger scrim, footer ledger callback (shows the visitor's root, or the mismatch if they left it broken).
 After scoring: dive ends on the anchored root block with the signed hash; S04 rebuilt: fin row across the hall diameter, camera near the wall looking down it (first fin near the left edge, vanishing point right of centre).
 Best so far: round 15 for S01-S03; S04 from round 16.
+
+## Round 16
+
+Time (real): 02:30 to 03:10 UTC | elapsed 9.5h
+Changes: hero (tree lifted/right, panel title, tab fill, pulsing Edit, brighter leader, mobile nav hidden, stronger mobile scrim), footer ledger callback, anchored root at the shaft bottom, S04 rebuilt across the hall diameter.
+Scene critic A: S01 80/72/82/68/65 · S02 70/70/78/60/62 · S03 68/70/72/55/55 · S04 55/62/75/55/55. Best round on every shot (git tag r16-best).
+Root problem named: room reads as a wide low drum under a dome vs the reference's tall narrow vault.
+
+## Round 17 (in progress)
+
+Changes: hall radius 9.5→8.4, wall 3.3→4.2, top 5.8→6.5; S01 camera z 7.9 fov 60; S04 camera and fin row scaled into the smaller hall; floor sheen clipped at the beam (hard slit at the back); fallen leaf rests on the floor (was clipping into a wedge). Eyeballed S01 against r16: walls read taller and closer, more like the reference vault. Rollback point: tag r16-best.

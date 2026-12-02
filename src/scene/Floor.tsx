@@ -107,7 +107,7 @@ const shader = {
       float fade = exp(-max(vWorld.z - uFadeZ, 0.0) * uFadeK);
       // wet sheen: the floor along the line from the viewer to the light shaft reflects it as a long cool streak
       vec2 cam = cameraPosition.xz, beam = uPoolCenter;
-      vec2 ab = beam - cam; float tl = clamp(dot(vWorld.xz - cam, ab) / dot(ab, ab), 0.0, 1.6);
+      vec2 ab = beam - cam; float tl = clamp(dot(vWorld.xz - cam, ab) / dot(ab, ab), 0.0, 1.05);
       float dl = length(vWorld.xz - (cam + ab * tl));
       float sheen = exp(-dl * dl / (0.18 + 0.35 * tl * tl)) * smoothstep(0.15, 0.9, tl) * (0.25 + 0.75 * puddle) * wet * solid;
       vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * uStrength * mix(0.35, 1.0, fade) * mix(0.3, 1.0, solid)

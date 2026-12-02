@@ -42,7 +42,7 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
     <>
       <group ref={refs[0]}><Merkle position={[0, -0.06, 1.0]} tampered={tampered} leaf={leaf} still={still} /></group>
       <group ref={refs[1]} position={[0, 0, 0.6]}><Pipes still={still} connected={!forced && linked} />{!still && <SceneNote text={linked ? "resumed from chunk 412 · duplicates 0" : "link cut · checkpoint at chunk 412"} position={[0, 1.62, 0]} color={linked ? "#c9d3de" : "#ffc46b"} />}</group>
-      <group ref={refs[2]} position={[-0.45, 0, -2.5]}><GlassWall flashAt={forced ? 0 : exportAt} />{!still && exports > 0 && <group rotation={[0, 0.305, 0]}><SceneNote text={`denied · audit row ${4811 + exports} · after-hours`} position={[(42 - 34.5) * 0.2, 3.75, 0.3]} color="#ff8a66" size={0.16} /></group>}</group>
+      <group ref={refs[2]} position={[-0.4, 0, -2.2]}><GlassWall flashAt={forced ? 0 : exportAt} />{!still && exports > 0 && <group rotation={[0, 0.305, 0]}><SceneNote text={`denied · audit row ${4811 + exports} · after-hours`} position={[(42 - 34.5) * 0.2, 3.75, 0.3]} color="#ff8a66" size={0.16} /></group>}</group>
       <mesh ref={seam} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, 0.6]} visible={false}>
         <ringGeometry args={[4.6, 4.64, 160]} />
         <meshBasicMaterial color={new THREE.Color("#dbe8ff").multiplyScalar(2.2)} transparent opacity={0} toneMapped={false} />

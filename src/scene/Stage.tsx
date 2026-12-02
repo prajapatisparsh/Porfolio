@@ -86,7 +86,7 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const dive = useHall((s) => s.dive);
   const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
-  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 384 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
+  return <><Floor radius={8.4} resolution={still ? 1024 : small ? 384 : 512} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
 }
 
 function ReadySignal() {
