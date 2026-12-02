@@ -6,6 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { useTex } from "./useTex";
 import { makeEdgeMaterial } from "./edgeMaterial";
+import { makeRodShared, makeRodMaterial, type RodShared } from "./rodMaterial";
 import { Sparks } from "./Sparks";
 import { NodeLabel, ForkLabel } from "./HashLabels";
 
@@ -23,19 +24,33 @@ export const TREE = {
   ],
 };
 type Node = (typeof TREE.nodes)[number];
-type BarDef = { from: [number, number]; to: [number, number]; path: string[] };
-
-// Connectors from a parent to its two children. Each segment records which leaves sit below it,
-// so a tampered leaf can light only its own path to the root.
-function bus(p: Node, a: Node, b: Node, leavesA: string[], leavesB: string[]): BarDef[] {
-  const top = p.y - p.h / 2, low = a.y + a.h / 2, mid = (top + low) / 2 + 0.06;
-  return [
-    { from: [p.x, top], to: [p.x, mid], path: [...leavesA, ...leavesB] },
-    { from: [a.x, mid], to: [p.x, mid], path: leavesA },
-    { from: [p.x, mid], to: [b.x, mid], path: leavesB },
-    { from: [a.x, mid], to: [a.x, low], path: leavesA },
-    { from: [b.x, mid], to: [b.x, low], path: leavesB },
-  ];
+// One parent→children link. Rects describe the link's shape (they overlap at joints and run into the blocks);
+// tiles are the boxes actually drawn (they never overlap, so there is no z-fighting). The outline is computed
+// from the union of the rects, so the link reads as one bent piece of metal.
+type Rect = { cx: number; cy: number; hx: number; hy: number; leaves: string[]; level: number };
+type Tile = { x0: number; x1: number; y0: number; y1: number; child?: string; stem?: boolean };
+type Link = { rects: Rect[]; tiles: Tile[]; root: boolean };
+const T = 0.125;
+function link(p: Node, a: Node, b: Node, leavesA: string[], leavesB: string[]): Link {
+  const h = T / 2, top = p.y - p.h / 2, low = a.y + a.h / 2, mid = (top + low) / 2 + 0.06, lv = mid < 1.6 ? 0 : 1;
+  const R = (x0: number, x1: number, y0: number, y1: number, leaves: string[], level: number): Rect => ({ cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, hx: (x1 - x0) / 2, hy: (y1 - y0) / 2, leaves, level });
+  return {
+    root: p.id === "root",
+    rects: [
+      R(p.x - h, p.x + h, mid - h, top + 0.3, [...leavesA, ...leavesB], 1), // stem, into the parent
+      R(a.x - h, p.x + h, mid - h, mid + h, leavesA, lv),                  // left run
+      R(p.x - h, b.x + h, mid - h, mid + h, leavesB, lv),                  // right run
+      R(a.x - h, a.x + h, low - 0.6, mid + h, leavesA, lv),                // drops, into the children
+      R(b.x - h, b.x + h, low - 0.6, mid + h, leavesB, lv),
+    ],
+    tiles: [
+      { x0: p.x - h, x1: p.x + h, y0: mid - h, y1: top, stem: true },
+      { x0: a.x - h, x1: p.x - h, y0: mid - h, y1: mid + h },
+      { x0: p.x + h, x1: b.x + h, y0: mid - h, y1: mid + h },
+      { x0: a.x - h, x1: a.x + h, y0: low, y1: mid - h, child: a.id },
+      { x0: b.x - h, x1: b.x + h, y0: low, y1: mid - h, child: b.id },
+    ],
+  };
 }
 export const LEAF_PATH: Record<string, string[]> = { l0: ["l0", "n0", "root"], l1: ["l1", "n0", "root"], l2: ["l2", "n1", "root"], l3: ["l3", "n1", "root"] };
 
@@ -46,20 +61,21 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     normal.colorSpace = THREE.NoColorSpace;
   }, [rough, normal]);
   const N = Object.fromEntries(TREE.nodes.map((n) => [n.id, n])) as Record<string, Node>;
-  const bars = useMemo<BarDef[]>(() => [
-    ...bus(N.root, N.n0, N.n1, ["l0", "l1"], ["l2", "l3"]),
-    ...bus(N.n0, N.l0, N.l1, ["l0"], ["l1"]),
-    ...bus(N.n1, N.l2, N.l3, ["l2"], ["l3"]),
+  const links = useMemo<Link[]>(() => [
+    link(N.root, N.n0, N.n1, ["l0", "l1"], ["l2", "l3"]),
+    link(N.n0, N.l0, N.l1, ["l0"], ["l1"]),
+    link(N.n1, N.l2, N.l3, ["l2"], ["l3"]),
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
   const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.22, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal, amber: "#d3a461" })), [rough, normal]);
   const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.32, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
-  const barMats = useMemo(() => bars.map((b) => {
-    const t = 0.125, w = Math.max(Math.abs(b.to[0] - b.from[0]), t), h = Math.max(Math.abs(b.to[1] - b.from[1]), t);
-    // bronze-black rods: no glow when intact, solid orange core when on the failing path
-    const hz = w > h; // horizontal runs are built 8 % thinner (no z-fighting at joints); the material must know their real size
-    const m = makeEdgeMaterial({ half: new THREE.Vector3(w / 2, (hz ? h * 0.92 : h) / 2, (hz ? t * 0.92 : t) / 2), edge: t * 0.2, glow: 0.0, base: "#3b2c1c", metalness: 0.9, roughness: 0.5, roughnessMap: rough, normalMap: normal }); const stem = b.from[1] > 2.8 && b.to[1] > 2.8 && b.from[0] === b.to[0]; m.envMapIntensity = stem ? 0.15 : 0.3; if (stem) m.roughness = 0.95; return m; // root stem dull; healthy branches no white glint
-  }), [bars, rough, normal]);
-
+  // per link: shared uniforms; tiles share one material (the root stem gets a duller twin with the same uniforms)
+  const rods = useMemo(() => links.map((l) => {
+    const shared: RodShared = makeRodShared(l.rects.map((r) => new THREE.Vector4(r.cx, r.cy, r.hx, r.hy)), T);
+    const mat = makeRodMaterial(shared, { roughnessMap: rough, normalMap: normal });
+    const stemMat = l.root ? makeRodMaterial(shared, { roughnessMap: rough, normalMap: normal, roughness: 0.95, env: 0.15 }) : mat;
+    return { shared, mat, stemMat };
+  }), [links, rough, normal]);
+  const group = useRef<THREE.Group>(null!);
   const p = useRef(tampered && still ? 1 : 0);
   const leafRef = useRef<THREE.Mesh>(null!);
   const barRefs = useRef<(THREE.Mesh | null)[]>([]);
@@ -86,15 +102,17 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       leafRef.current.rotation.set(0, 0.3 * s, -0.2 * s * Math.sign(L.x || -1));
     }
     // light the path bottom-up, one level at a time
-    bars.forEach((b, i) => {
-      const lit = b.path.includes(leaf);
-      const level = b.from[1] < 1.6 ? 0 : 1;
-      const on = lit ? THREE.MathUtils.smoothstep(k, 0.2 + level * 0.2, 0.4 + level * 0.2) : 0;
-      barMats[i].userData.uniforms.uGlow.value = 0; barMats[i].userData.uniforms.uHeat.value = 0; barMats[i].userData.uniforms.uSolid.value = on * 2.4;
+    if (group.current) group.current.updateWorldMatrix(true, false);
+    links.forEach((l, li) => {
+      const sh = rods[li].shared;
+      if (group.current) sh.uGroupInv.value.copy(group.current.matrixWorld).invert();
+      l.rects.forEach((r, i) => { sh.uLit.value[i] = r.leaves.includes(leaf) ? 2.4 * THREE.MathUtils.smoothstep(k, 0.2 + r.level * 0.2, 0.4 + r.level * 0.2) : 0; });
       // the drop into the failed leaf stretches down with it, so the path lands on the block instead of ending in mid-air
-      const m = barRefs.current[i];
-      if (m) { const into = b.to[0] === L.x && Math.abs(b.to[1] - (L.y + L.h / 2)) < 1e-6; const ext = into ? 0.24 * THREE.MathUtils.smoothstep(k, 0, 0.3) : 0;
-        const h0 = Math.max(Math.abs(b.to[1] - b.from[1]), 0.125); m.scale.y = (h0 + ext) / h0; m.position.y = (b.from[1] + b.to[1]) / 2 - ext / 2; }
+      l.tiles.forEach((t, i) => {
+        const m = barRefs.current[li * 5 + i]; if (!m || !t.child) return;
+        const ext = t.child === L.id ? 0.24 * THREE.MathUtils.smoothstep(k, 0, 0.3) : 0, h0 = t.y1 - t.y0;
+        m.scale.y = (h0 + ext) / h0; m.position.y = (t.y0 + t.y1) / 2 - ext / 2;
+      });
     });
     // the recomputed root splits away from the signed root
     const f = THREE.MathUtils.smoothstep(k, 0.6, 1);
@@ -107,7 +125,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     void root;
   });
   return (
-    <group position={position} scale={0.87}>
+    <group ref={group} position={position} scale={0.87}>
       {TREE.nodes.map((n, i) => (
         <RoundedBox key={n.id} ref={n.id === leaf ? leafRef : n.id === "root" ? root : undefined} args={[n.w, n.h, TREE.depth]} radius={0.06} smoothness={3}
           position={[n.x, n.y, 0]} material={nodeMats[i]} castShadow receiveShadow>
@@ -126,11 +144,11 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
       <RoundedBox ref={fork} args={[N.root.w, N.root.h, TREE.depth]} radius={0.06} smoothness={3} position={[N.root.x, N.root.y, 0]} material={forkMat} visible={false}>
         {!still && <ForkLabel w={N.root.w} />}
       </RoundedBox>
-      {bars.map((b, i) => {
-        const t = 0.125, [x0, y0] = b.from, [x1, y1] = b.to;
-        const w = Math.max(Math.abs(x1 - x0), t), h = Math.max(Math.abs(y1 - y0), t);
-        return <mesh key={i} ref={(el) => { barRefs.current[i] = el; }} position={[(x0 + x1) / 2, (y0 + y1) / 2, 0]} material={barMats[i]}><boxGeometry args={w > h ? [w, h * 0.92, t * 0.92] : [w, h, t]} /></mesh>;
-      })}
+      {links.map((l, li) => l.tiles.map((t, i) => (
+        <mesh key={`${li}-${i}`} ref={(el) => { barRefs.current[li * 5 + i] = el; }} position={[(t.x0 + t.x1) / 2, (t.y0 + t.y1) / 2, 0]} material={t.stem ? rods[li].stemMat : rods[li].mat}>
+          <boxGeometry args={[t.x1 - t.x0, t.y1 - t.y0, T]} />
+        </mesh>
+      )))}
     </group>
   );
 }
