@@ -26,7 +26,7 @@ function Stand({ x }: { x: number }) {
 }
 
 export function Pipes({ connected = false, still = false }: { connected?: boolean; still?: boolean }) {
-  const glass = useMemo(() => makeGlass("#d7e6f5", 1.2, 0.06), []);
+  const glass = useMemo(() => makeGlass("#d7e6f5", 1.5, 0.13), []);
   const rimMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.2, roughness: 0.08, emissive: "#9fb6d2", emissiveIntensity: 0.6 }), []);
   const chunk = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff9d1a", emissive: "#ff8a0a", emissiveIntensity: 1.05, roughness: 0.3, metalness: 0.0, transparent: true, opacity: 0.94 }), []);
   const group = useRef<THREE.Group>(null!);

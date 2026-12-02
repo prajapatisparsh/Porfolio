@@ -53,7 +53,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
   const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.046, glow: 0.48, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
   const barMats = useMemo(() => bars.map((b) => {
     const t = 0.085, w = Math.max(Math.abs(b.to[0] - b.from[0]), t), h = Math.max(Math.abs(b.to[1] - b.from[1]), t);
-    return makeEdgeMaterial({ half: new THREE.Vector3(w / 2, h / 2, t / 2), edge: t * 0.3, glow: 0.1, roughnessMap: rough, normalMap: normal });
+    return makeEdgeMaterial({ half: new THREE.Vector3(w / 2, h / 2, t / 2), edge: t * 0.16, glow: 0.06, roughnessMap: rough, normalMap: normal });
   }), [bars, rough, normal]);
 
   const p = useRef(tampered && still ? 1 : 0);
