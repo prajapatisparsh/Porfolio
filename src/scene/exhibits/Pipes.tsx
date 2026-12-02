@@ -30,12 +30,12 @@ function Stand({ x }: { x: number }) {
 }
 
 export function Pipes({ connected = false, still = false }: { connected?: boolean; still?: boolean }) {
-  const glass = useMemo(() => makeGlass("#d7e6f5", 1.3, 0.09, "pipe"), []);
+  const glass = useMemo(() => makeGlass("#d7e6f5", 1.1, 0.065, "pipe"), []);
   const inner = useMemo(() => makeGlass("#d7e6f5", 0.7, 0.04), []);
-  const rimMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.2, roughness: 0.08, emissive: "#9fb6d2", emissiveIntensity: 0.6 }), []);
+  const rimMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.2, roughness: 0.08, emissive: "#9fb6d2", emissiveIntensity: 0.22 }), []);
   // amber data chunks: glowing glass blocks with hot bevels and a darker, uneven core
-  const N = 8, S = 0.44;
-  const chunk = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(S / 2, S / 2, S * 0.45), edge: 0.034, glow: 2.4, base: "#5a2a06", metalness: 0.2, roughness: 0.35, amber: "#ffd77a", core: "#ffb224", coreGlow: 0.62 }), []);
+  const N = 8, S = 0.33;
+  const chunk = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(S / 2, S / 2, S * 0.45), edge: 0.026, glow: 1.5, base: "#b85b03", metalness: 0.2, roughness: 0.35, amber: "#ffb224", core: "#ed910a", coreGlow: 1.0 }), []);
   const group = useRef<THREE.Group>(null!);
   const t = useRef(0);
   useFrame((_, dt) => {
@@ -46,7 +46,7 @@ export function Pipes({ connected = false, still = false }: { connected?: boolea
       let x = base;
       if (connected) x = ((base + t.current * 0.9 + LEN * 2) % (LEN * 2)) - LEN;
       else x = base - Math.max(0, 0.6 - t.current * 0.4) * (N - i) * 0.1;
-      kids[i].position.set(x, Y, 0);
+      kids[i].position.set(x, Y - 0.07, 0);
     }
   });
   const pipe = (side: -1 | 1) => (
@@ -54,7 +54,7 @@ export function Pipes({ connected = false, still = false }: { connected?: boolea
       <mesh material={glass}><cylinderGeometry args={[R, R, LEN, 96, 1, true]} /></mesh>
       <mesh material={inner} scale={[0.95, 1, 0.95]}><cylinderGeometry args={[R, R, LEN, 96, 1, true]} /></mesh>
       {[-1, 1].map((e) => (
-        <mesh key={e} material={rimMat} position={[0, e * LEN / 2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[R * 0.975, 0.03, 12, 96]} /></mesh>
+        <mesh key={e} material={rimMat} position={[0, e * LEN / 2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[R * 0.985, 0.017, 10, 96]} /></mesh>
       ))}
     </group>
   );

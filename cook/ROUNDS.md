@@ -321,3 +321,12 @@ User check-in 03:25 UTC asked if anything is needed from Astra: gave a sound.ts 
 ## Round 22 — S03 back toward target (saturated orange failure, orange path, leaf light off the block), trim glow 0.32: KEEP.
   Self-critique vs target: failed blocks too yellow/flat; S01 darker than target, weak beam pool on floor.
 ## Round 23 — ember hue deeper (#ff4507-ish core, crackle), exposure 1.05→1.12, floor beam pool radius 3.0 and +45%. Rendering S01, S03.
+## Round 23 — rendered (S01,S03) but superseded by Astra review 3 before evaluation.
+## Round 24 — Astra review 3 checklist (see cook/ASTRA_REVIEW_3.md)
+- Arches #0a1016 metal .95 rough .28 env .35, only transverse set (cross braces removed), 0.15 x 0.22, faint rim. Walls env .18, dome .2.
+- Failure: molten amber palette at modest intensity (no white bloom); proof path solid #FFA51A core; connectors 0.125 bronze-black, zero glow intact.
+- Failed leaf moved toward centre, tilt 0.2 rad, floating fork +0.45 right, leaf light 7.5 moved off the block; tree +0.14 up.
+- Floor: puddle contrast compressed (0.4–0.82), features 12m, holes −25%, seams −50% contrast. Beam: soft, no bands. Oculus lip −30%.
+- Pipes: rims −63% emissive, thinner; glass opacity .065, env 1.6; broken wandering strips; cubes 0.33, palette B85B03/ED910A/FFB224.
+- Fins: env .7, short top highlights varying per fin, no frosted base, edges −50%; hot fin #FF5722 2.6, thinner frame, bar at 31%.
+- Cameras: S02 fov 48 from z 8.8, gap ~53% W, shift .19 for skylight; S04 solved (near fin 79% H, hot 68% W, skylight ~81% W).

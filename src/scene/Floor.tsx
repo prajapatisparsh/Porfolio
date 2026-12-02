@@ -7,7 +7,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 // Perforated steel plates, made in code. One tile = 2m x 2m = 4 plates of 1m.
 // Holes every 125mm on a staggered grid; seams between plates. The wetness comes from an ambientCG roughness scan.
-const PX = 1024, TILE_M = 2, HOLE_SP = 0.07, HOLE_R = 0.0095, SEAM = 0.007;
+const PX = 1024, TILE_M = 2, HOLE_SP = 0.065, HOLE_R = 0.0072, SEAM = 0.007;
 
 function buildMaps(wet: HTMLImageElement) {
   const m2px = PX / TILE_M;
@@ -30,7 +30,7 @@ function buildMaps(wet: HTMLImageElement) {
   for (let y = 0; y < PX; y++) for (let x = 0; x < PX; x++) {
     const dx = Math.min(Math.abs(x - half), x, PX - 1 - x), dy = Math.min(Math.abs(y - half), y, PX - 1 - y);
     const ds = Math.min(dx, dy);
-    if (ds < seam + 2) { const i = y * PX + x; height[i] = Math.min(height[i], THREE.MathUtils.smoothstep(ds, seam * 0.5, seam + 1.5) * 0.85 + 0.15); }
+    if (ds < seam + 2) { const i = y * PX + x; height[i] = Math.min(height[i], THREE.MathUtils.smoothstep(ds, seam * 0.5, seam + 1.5) * 0.5 + 0.5); }
   }
   // wet roughness scan, sampled into the same tile
   const c0 = document.createElement("canvas"); c0.width = c0.height = PX;
@@ -90,8 +90,8 @@ const shader = {
       vec2 uv = vUv2 * uRepeat;
       vec3 nrm = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
       // wet/dry layout from a painted puddle mask (black = standing water), broken up a little by noise
-      float pm = texture2D(tPuddle, vWorld.xz / 7.0 + 0.31).r + (n2(vWorld.xz*3.0) - 0.5) * 0.08;
-      float puddle = smoothstep(0.5, 0.3, pm);
+      float pm = texture2D(tPuddle, vWorld.xz / 12.0 + 0.31).r + (n2(vWorld.xz*3.0) - 0.5) * 0.06;
+      float puddle = 0.4 + 0.42 * smoothstep(0.62, 0.25, pm); // compressed: mostly wet everywhere, some variation
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*0.6), n2(vWorld.xz*0.6 + 7.3)) - 0.5) * vec2(0.004, 0.007);

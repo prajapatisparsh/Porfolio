@@ -21,6 +21,7 @@ export function makeEdgeMaterial(opts: {
     uCore: { value: new THREE.Color(opts.core ?? "#000000") },
     uCoreGlow: { value: opts.coreGlow ?? 0 },
     uCold: { value: opts.edgeTint === "cold" ? 1 : 0 },
+    uSolid: { value: 0 },
   };
   m.userData.uniforms = uniforms;
   m.onBeforeCompile = (s) => {
@@ -30,7 +31,7 @@ export function makeEdgeMaterial(opts: {
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLocal = position;");
     s.fragmentShader = s.fragmentShader
       .replace("#include <common>", `#include <common>
-varying vec3 vLocal; uniform vec3 uHalf; uniform float uEdge; uniform float uGlow; uniform float uHeat; uniform vec3 uAmber; uniform vec3 uCore; uniform float uCoreGlow; uniform float uCold;
+varying vec3 vLocal; uniform vec3 uHalf; uniform float uEdge; uniform float uGlow; uniform float uHeat; uniform vec3 uAmber; uniform vec3 uCore; uniform float uCoreGlow; uniform float uCold; uniform float uSolid;
 float mh(vec3 p){ p=fract(p*0.3183099+.1); p*=17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float mn(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.0-2.0*f);
   return mix(mix(mix(mh(i),mh(i+vec3(1,0,0)),f.x),mix(mh(i+vec3(0,1,0)),mh(i+vec3(1,1,0)),f.x),f.y),
@@ -51,12 +52,16 @@ roughnessFactor = mix(roughnessFactor, 0.16, eM);`)
 float turb = mn(vLocal * 6.0) * 0.5 + mn(vLocal * 19.0) * 0.3 + mn(vLocal * 57.0) * 0.2;
 vec2 rq = abs(vLocal.xy) / uHalf.xy; float rim = smoothstep(0.35, 1.0, max(pow(rq.x, 1.6), rq.y));
 float speck = pow(mn(vLocal * 220.0), 9.0) * 6.0;
-float inner = (0.26 + 0.5 * rim) * (0.3 + 1.2 * turb * turb) + speck * (0.6 + rim);
-vec3 hotEdge = vec3(1.0, 0.52, 0.12);
+// molten amber (Astra palette, linear): core #9E3303, face #E76C05, hot #FF980A, edges #FFC044.
+// Kept at modest intensity so tone mapping does not wash the orange out to yellow-white.
+vec3 hCore = vec3(0.34, 0.033, 0.001), hFace = vec3(0.80, 0.15, 0.0015), hHot = vec3(1.0, 0.31, 0.003), hEdge = vec3(1.0, 0.53, 0.058);
+vec3 heatCol = mix(hCore, hFace, smoothstep(0.15, 0.85, 0.55 * rim + 0.75 * turb));
+heatCol = mix(heatCol, hHot, clamp(speck * 0.5, 0.0, 1.0));
 float nc = mn(vLocal * 9.0 + 3.0);
 totalEmissiveRadiance += uAmber * uGlow * eM
   + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
-  + uHeat * ((1.0 - eM) * vec3(1.0, 0.27, 0.025) * inner + eM * hotEdge * 2.6);`);
+  + uHeat * ((1.0 - eM) * heatCol * 1.55 + eM * hEdge * 1.7)
+  + vec3(1.0, 0.376, 0.0103) * uSolid;`);
   };
   return m;
 }

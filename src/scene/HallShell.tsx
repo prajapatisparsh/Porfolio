@@ -54,23 +54,23 @@ export function HallShell() {
   }, [col, nor, rou, wcol, wnor]);
   const wallGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(0, 2), 28), []);
   const domeGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(1), 28), []);
-  const ribs = useMemo(() => ARCH_C.flatMap((c) => [archGeometry("z", -c, 0.24, 0.3, 0.12), archGeometry("z", c, 0.24, 0.3, 0.12), archGeometry("x", -c, 0.24, 0.3, 0.12), archGeometry("x", c, 0.24, 0.3, 0.12)]), []);
+  const ribs = useMemo(() => ARCH_C.flatMap((c) => [archGeometry("z", -c, 0.15, 0.22, 0.12), archGeometry("z", c, 0.15, 0.22, 0.12)]), []);
   const steel = useMemo(() => {
-    const m = new THREE.MeshStandardMaterial({ color: "#4f5964", metalness: 0.95, roughness: 0.3, envMapIntensity: 1.0 });
+    const m = new THREE.MeshStandardMaterial({ color: "#0a1016", metalness: 0.95, roughness: 0.28, envMapIntensity: 0.35 });
     // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target
     m.onBeforeCompile = (sh) => {
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvWorldY = (modelMatrix * vec4(transformed, 1.0)).y;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vWorldY;").replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
         float rimF = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 4.0);
-        totalEmissiveRadiance += vec3(0.55, 0.66, 0.8) * rimF * 0.32 * (1.0 - smoothstep(4.2, 5.4, vWorldY));`);
+        totalEmissiveRadiance += vec3(0.55, 0.66, 0.8) * rimF * 0.12 * (1.0 - smoothstep(4.2, 5.4, vWorldY));`);
     };
     return m;
   }, []);
   const concrete = useMemo(() => new THREE.MeshStandardMaterial({
-    map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.6, emissiveMap: wcol, emissive: new THREE.Color("#182230"),
+    map: wcol, normalMap: wnor, roughnessMap: rou, color: "#8c96a1", roughness: 1, metalness: 0, side: THREE.BackSide, envMapIntensity: 0.18, emissiveMap: wcol, emissive: new THREE.Color("#182230"),
     normalScale: new THREE.Vector2(1.6, 1.6),
   }), [wcol, wnor, rou]);
-  const dome = useMemo(() => new THREE.MeshStandardMaterial({ map: col, normalMap: nor, color: "#323a43", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.35 }), [col, nor]);
+  const dome = useMemo(() => new THREE.MeshStandardMaterial({ map: col, normalMap: nor, color: "#323a43", roughness: 1, side: THREE.BackSide, envMapIntensity: 0.2 }), [col, nor]);
   return (
     <group>
       <mesh geometry={wallGeo} material={concrete} receiveShadow />
@@ -79,11 +79,11 @@ export function HallShell() {
       {/* oculus ring and sky */}
 
       <pointLight position={[0, HALL.top - 0.6, 0]} intensity={5} distance={4.5} decay={1.4} color="#c3cdd9" />
-      <mesh position={[0, HALL.top + 0.35, 0]}>
-        <cylinderGeometry args={[HALL.oculus, HALL.oculus, 0.7, 64, 1, true]} />
+      <mesh position={[0, HALL.top + 0.25, 0]}>
+        <cylinderGeometry args={[HALL.oculus, HALL.oculus, 0.5, 64, 1, true]} />
         <meshStandardMaterial color="#56606c" roughness={0.9} side={THREE.BackSide} emissive="#9fb7d6" emissiveIntensity={0.3} />
       </mesh>
-      <mesh position={[0, HALL.top + 0.7, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh position={[0, HALL.top + 0.5, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <circleGeometry args={[HALL.oculus, 64]} />
         <meshBasicMaterial color={new THREE.Color("#c8d4e2").multiplyScalar(1.9)} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>
