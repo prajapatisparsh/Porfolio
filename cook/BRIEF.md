@@ -22,3 +22,11 @@ User's words (2026-12-01): "can u add such similar animation in the footer or mi
 The 18-hour floor counts ACTIVE development time, not wall clock. Idle stretches (waiting on the user or Astra, usage-limit
 pauses, overnight) do not count. Measured by cook/scripts/active_time.py from the session logs (gaps > 15 min excluded).
 Sound effects still come last, after 18 active hours.
+
+## Decision (user, 2026-12-02, ~11.9 active h): stop still-matching
+3D look frozen at r31 (Astra scores: broken 73, intact 71, hall 65, pipes 59, fins 54). Remaining time goes to the real experience:
+1. Finished feel on real devices: smoother exhibit transitions; cinematic scroll dive on phones; graceful no-WebGL fallback;
+   reduced-motion end to end; final first-load speed pass. Plus every bug the user reported.
+2. Content for recruiters: what/why hard/result in 10 s per case study; résumé link, contact, social cards (LinkedIn/X).
+3. Sound: Astra sound.ts, muted by default, clear toggle.
+4. Final QA sweep desktop + phone, then hand to the user for sign-off.

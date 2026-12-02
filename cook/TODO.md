@@ -41,3 +41,14 @@ Status: [x] done and verified · [~] coded, awaiting build/verify · [ ] not sta
 - [x] Right pipe outlet inward, glass body halved, fin edges −60 %, pinpoints
 - [~] Fins: far end accepted at ~80 % W; panes turned; still open: first pane 4–6 % W face, far top 47 → 51 % H, blocked plate taller/wider
 - [ ] Angle-dependent pipe glints (2–4 % strips), blocked fin 3 % W
+
+## Finish plan (user, after stopping still-matching)
+- [ ] Smoother transitions between the three exhibits (3D + panel/text)
+- [ ] Scroll dive cinematic on phones
+- [ ] No-WebGL / context-lost fallback (poster instead of black hero)
+- [ ] Reduced motion end to end
+- [ ] First-load speed pass (bundle split, poster, priorities)
+- [ ] Case studies: what / why hard / result in 10 s
+- [ ] Résumé link, contact, social cards (OG/Twitter, absolute URLs, fresh image)
+- [ ] Sound: muted default, clear toggle
+- [ ] Final QA sweep desktop + phone → sign-off
