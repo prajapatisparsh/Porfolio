@@ -3,6 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { contact } from "@/content/site";
 import { Kicker, Vignette } from "./ui";
 import { useHall } from "@/lib/store";
+import { Ground } from "./Ground";
+import { floorPaths } from "./floorGrid";
+
+const FLOOR_SVG = floorPaths(1000, 1000);
 
 async function copyText(text: string) {
   try {
@@ -44,6 +48,15 @@ export function ContactSection() {
   return (
     <footer className="ct-footer">
     <section id="contact" className="sx-section ct" aria-labelledby="ct-h">
+      <Ground id="contact">
+        <div className="ct-floor" data-floor>
+          <svg className="ct-floor-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" fill="none">
+            {FLOOR_SVG.rows.map(([d, a]) => <path key={d} d={d} stroke={`rgba(231,235,240,${a.toFixed(3)})`} vectorEffect="non-scaling-stroke" />)}
+            <path d={FLOOR_SVG.rails} stroke="rgba(231,235,240,.08)" vectorEffect="non-scaling-stroke" />
+          </svg>
+          <canvas />
+        </div>
+      </Ground>
       <div className="sx-wrap">
         <Kicker>Contact</Kicker>
         <h2 id="ct-h" className="sx-h2 ct-line" data-split>
@@ -52,9 +65,13 @@ export function ContactSection() {
         </h2>
         <div className="ct-row" data-reveal>
           <div className="ct-mail">
-            <a href={`mailto:${contact.email}`} className="ct-email">
-              {contact.email}
-            </a>
+            <p className="ct-term mono">
+              <span className="ct-prompt" aria-hidden="true">$ mail </span>
+              <a href={`mailto:${contact.email}`} className="ct-email">
+                {contact.email}
+              </a>
+              <span className="ct-caret" aria-hidden="true" />
+            </p>
             <button type="button" className="ct-copy" onClick={onCopy}>
               {state === "copied" ? "Copied" : state === "failed" ? "Press Ctrl+C" : "Copy"}
             </button>

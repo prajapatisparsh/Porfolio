@@ -1,7 +1,7 @@
 "use client";
 import * as THREE from "three";
-import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Canvas } from "@react-three/fiber";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
 import { View } from "@react-three/drei";
 import { VCtx, ViewClock, type VState } from "./core";
 import { VIGNETTES } from "./scenes";
@@ -56,7 +56,7 @@ function useReducedMotion() {
   return reduced;
 }
 
-function SlotView({ slot, reduced }: { slot: Slot; reduced: boolean }) {
+function SlotView({ slot, reduced, report }: { slot: Slot; reduced: boolean; report: (key: number, on: boolean) => void }) {
   const [onScreen, setOnScreen] = useState(true);
   const time = useRef(0);
   const hover = useRef(false);
@@ -66,15 +66,15 @@ function SlotView({ slot, reduced }: { slot: Slot; reduced: boolean }) {
 
   useEffect(() => {
     const el = slot.el;
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "120px" });
+    const io = new IntersectionObserver(([e]) => { setOnScreen(e.isIntersecting); report(slot.key, e.isIntersecting); }, { rootMargin: "120px" });
     io.observe(el);
     // the canvas is click-through, so hover is read from the slot element itself
     const enter = () => { hover.current = true; };
     const leave = () => { hover.current = false; };
     el.addEventListener("pointerenter", enter);
     el.addEventListener("pointerleave", leave);
-    return () => { io.disconnect(); el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave); };
-  }, [slot.el]);
+    return () => { io.disconnect(); report(slot.key, false); el.removeEventListener("pointerenter", enter); el.removeEventListener("pointerleave", leave); };
+  }, [slot.el, slot.key, report]);
 
   const Scene = VIGNETTES[slot.name];
   return (
@@ -87,23 +87,43 @@ function SlotView({ slot, reduced }: { slot: Slot; reduced: boolean }) {
   );
 }
 
+// When the loop stops, draw one more (empty) frame so nothing is left frozen on the fixed canvas.
+function Flush({ on }: { on: boolean }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    if (on) return;
+    invalidate();
+    const id = requestAnimationFrame(() => invalidate());
+    return () => cancelAnimationFrame(id);
+  }, [on, invalidate]);
+  return null;
+}
+
 export function VignetteLayer({ zIndex = 2, style }: { zIndex?: number; style?: CSSProperties }) {
   const slots = useSlots();
   const reduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // the canvas renders only while at least one vignette is on screen; otherwise its frame loop stops
+  const live = useRef(new Set<number>());
+  const [anyOn, setAnyOn] = useState(true);
+  const report = useCallback((key: number, on: boolean) => {
+    if (on) live.current.add(key); else live.current.delete(key);
+    setAnyOn(live.current.size > 0);
+  }, []);
   if (!mounted) return null;
   return (
     <Canvas
       style={{ position: "fixed", inset: 0, width: "100vw", height: "100vh", pointerEvents: "none", zIndex, ...style }}
       dpr={[1, 1.5]}
-      frameloop="always"
+      frameloop={anyOn ? "always" : "demand"}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.0 }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
       aria-hidden
     >
       <Suspense fallback={null}>
-        {slots.map((s) => <SlotView key={s.key} slot={s} reduced={reduced} />)}
+        {slots.map((s) => <SlotView key={s.key} slot={s} reduced={reduced} report={report} />)}
+        <Flush on={anyOn} />
       </Suspense>
     </Canvas>
   );

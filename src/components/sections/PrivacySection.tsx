@@ -3,12 +3,15 @@ import { privacy } from "@/content/site";
 import { ConsentDemo, ConsentSignals, useConsent } from "./ConsentDemo";
 import { LedgerDemo } from "./LedgerDemo";
 import { PiiScan } from "./PiiScan";
+import { PiiLens } from "./PiiLens";
+import { Ground } from "./Ground";
 import { ExtLink, Headline, Kicker, Stats, Vignette } from "./ui";
 
 export function PrivacySection() {
   const consent = useConsent();
   return (
     <section id="privacysuraksha" className="sx-section" aria-labelledby="ps-h">
+      <Ground id="privacysuraksha" />
       <div className="sx-wrap">
         <div className="ps-hero">
           <div className="ps-copy">
@@ -51,6 +54,7 @@ export function PrivacySection() {
               <h3 className="sx-h3">{privacy.pii.title}</h3>
               <p className="sx-body">{privacy.pii.body}</p>
             </div>
+            <PiiLens />
           </div>
           <div data-reveal>
             <PiiScan />

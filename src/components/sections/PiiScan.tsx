@@ -13,7 +13,7 @@ const P = [
   [9, 4, 5, 3, 1, 2, 6, 8, 7, 0], [4, 2, 8, 6, 5, 7, 3, 9, 0, 1], [2, 7, 9, 3, 8, 0, 6, 4, 1, 5], [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
 ];
 const INV = [0, 4, 3, 2, 1, 5, 6, 7, 8, 9];
-function verhoeffDigit(num: string) {
+export function verhoeffDigit(num: string) {
   let c = 0;
   const d = num.split("").reverse().map(Number);
   for (let i = 0; i < d.length; i++) c = D[c][P[(i + 1) % 8][d[i]]];
@@ -27,7 +27,7 @@ function verhoeffValid(num: string) {
 }
 const fmtAadhaar = (n: string) => n.replace(/(\d{4})(\d{4})(\d{4})/, "$1 $2 $3");
 // Indian digit grouping (12,40,000), written out so server and client render identically.
-const inr = (n: number) => {
+export const inr = (n: number) => {
   const s = String(Math.round(n));
   if (s.length <= 3) return "₹" + s;
   const head = s.slice(0, -3).replace(/\B(?=(\d{2})+(?!\d))/g, ",");

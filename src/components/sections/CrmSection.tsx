@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { crm, leads, roles } from "@/content/site";
 import { SyncDemo } from "./SyncDemo";
+import { Ground } from "./Ground";
 import { Headline, Kicker, Stats, Switch, Vignette, Window } from "./ui";
 
 function LeadScores() {
@@ -86,6 +87,7 @@ function RoleLadder() {
 export function CrmSection() {
   return (
     <section id="crm" className="sx-section" aria-labelledby="crm-h">
+      <Ground id="crm" />
       <div className="sx-wrap">
         <div className="crm-head">
           <Kicker>{crm.kicker}</Kicker>
@@ -96,7 +98,6 @@ export function CrmSection() {
             <dl className="cs-tldr" data-reveal>
               {crm.tldr.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
             </dl>
-            <p className="sx-lede" data-reveal>{crm.lede}</p>
             <hr className="sx-rule" />
             <Stats items={crm.stats} label="CRM layer in numbers" />
             <p className="crm-stack" data-reveal>

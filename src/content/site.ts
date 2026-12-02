@@ -34,8 +34,7 @@ export const trackers = [
 export const privacy = {
   kicker: "PrivacySuraksha",
   headline: ["Consent you", "can prove."],
-  lede:
-    "A DPDP Act compliance platform for Indian businesses. I am its primary developer: the consent widget on the page, the scanners that find personal data, and the ledger that proves what happened.",
+  lede: "Primary developer. Live in production.",
   stats: [
     { value: "11.8 KB", count: 11.8, decimals: 1, suffix: " KB", caption: "Consent widget" },
     { value: "22", count: 22, suffix: "", caption: "Indian languages" },
@@ -43,24 +42,22 @@ export const privacy = {
   ] satisfies Stat[],
   // the 10-second version, for a recruiter skimming
   tldr: [
-    ["Built", "A DPDP compliance platform: the consent widget, the scanners that find personal data, and a ledger of every consent event."],
-    ["Hard part", "Proving consent to an auditor without asking them to trust our database."],
-    ["Result", "Daily Merkle roots signed with Ed25519 and anchored to Bitcoin. An 11.8 KB widget in 22 Indian languages."],
+    ["Built", "A DPDP compliance platform: consent widget, PII scanners, consent ledger."],
+    ["Hard part", "Proving consent without asking anyone to trust our database."],
+    ["Result", "Daily Merkle roots, signed and anchored to Bitcoin."],
   ] as [string, string][],
   proof: "SHA-256 → Ed25519 → Bitcoin",
   url: "https://privacysuraksha.com",
-  widget:
-    "One script tag on any site. It renders inside a Shadow DOM so the host page's CSS can't break it, emits Google Consent Mode v2 signals, and honours Global Privacy Control before the visitor clicks anything.",
+  widget: "One script tag. Shadow DOM, so the host page can't break it. Consent Mode v2 and GPC, before the first click.",
   pii: {
     title: "Find personal data before an auditor does.",
-    body:
-      "The scanner reads S3 buckets, Postgres and MySQL. An endpoint agent covers macOS, Windows and Linux machines. It classifies what it finds and masks it in every report.",
+    body: "Scans S3, Postgres, MySQL and every laptop. Classifies what it finds. Masks it in every report.",
   },
   ledger: {
     title: "A ledger nobody can quietly edit.",
     body: [
-      "Every consent event is hashed. Each day's events roll up into a SHA-256 Merkle root. The root is signed with Ed25519 and anchored to Bitcoin through OpenTimestamps.",
-      "An auditor can verify any single record on their own, without trusting us or our database.",
+      "Every event hashed. Every day sealed into one SHA-256 Merkle root, signed with Ed25519 and anchored to Bitcoin.",
+      "Auditors verify any record without trusting us.",
     ],
   },
   scope: {
@@ -103,17 +100,14 @@ export const crm = {
     { value: "LLM insights", caption: "with rule-based fallback" },
   ] satisfies Stat[],
   tldr: [
-    ["Built", "The sync, lead scoring and role-based views behind a listed steel manufacturer's CRM."],
-    ["Hard part", "Moving 37 million rows from SQL Server to Postgres without duplicates when the link drops mid-chunk."],
-    ["Result", "A resumable sync, lead scores with a rule-based fallback, and the right view for each of 12 roles."],
+    ["Built", "Sync, lead scoring and role views for a listed steel manufacturer."],
+    ["Hard part", "37 million rows over a link that drops. Zero duplicates."],
+    ["Result", "A resumable sync. Scores that survive LLM outages. 12 roles, one dataset."],
   ] as [string, string][],
   stack: ["React 18", "TypeScript", "Vite", "FastAPI", "SQLAlchemy", "SQL Server", "PostgreSQL", "Groq LLM", "Google Cloud Run"],
-  sync:
-    "The sync runs in chunks. Each chunk commits in one transaction and writes a checkpoint. If the connection drops, the open chunk rolls back and the next run starts at the checkpoint. Upserts keyed on the source id mean a retried chunk can't create duplicates.",
-  scoring:
-    "Insights come from Groq. If it times out or rate-limits, a rule-based scorer takes over and the interface says so.",
-  ladder:
-    "Row-level scope decides what each role sees, from a field officer's own accounts to the CMO's national view. Same tables, same queries, different answers.",
+  sync: "Every chunk commits with a checkpoint. Pull the plug: the chunk rolls back, the next run resumes. Retries can't duplicate.",
+  scoring: "Groq scores the leads. When it stalls, rules take over, and the screen says so.",
+  ladder: "Field officer to CMO. Same tables, same queries, different answers.",
 };
 
 export type Lead = { lead: string; account: string; score: number; priority: "Hot" | "Medium" | "Cold"; llm: string; rule: string };
@@ -158,7 +152,7 @@ export const work: WorkRow[] = [
   {
     id: "linkbell",
     name: "Link Bell",
-    line: "Loan CRM with RBAC across 15+ modules and an audit log that masks PAN, Aadhaar and salary. Flags mass exports and after-hours access.",
+    line: "Loan CRM. RBAC across 15+ modules, a masked audit log, alerts on mass exports.",
     tech: ["Next.js 16", "Fastify", "PostgreSQL"],
     href: "https://linkbell.co",
     hrefLabel: "linkbell.co",
@@ -168,7 +162,7 @@ export const work: WorkRow[] = [
   {
     id: "monitors",
     name: "Domain, SSL & Uptime Monitor",
-    line: "Watches domains, certificates and uptime. RDAP lookup engine, scheduled alerts, JWT admin panel.",
+    line: "Domains, certificates and uptime on one timeline.",
     tech: ["Node", "BullMQ", "RDAP", "JWT"],
     href: "https://monitors.cloudzent.com",
     hrefLabel: "monitors.cloudzent.com",
@@ -180,7 +174,7 @@ export const work: WorkRow[] = [
   {
     id: "incident",
     name: "Incident Reporting & Evidence",
-    line: "Incident intake with evidence uploads through S3 presigned URLs, multi-stage review by role, and SSO.",
+    line: "Evidence straight to S3. Role-gated review. SSO.",
     tech: ["Next.js 16", "React 19", "Supabase", "S3"],
     preview: "stages",
     detail: "look",
@@ -189,7 +183,7 @@ export const work: WorkRow[] = [
   {
     id: "tender",
     name: "AI Tender Bid Intelligence",
-    line: "Reads a tender, answers its checklist Yes, No or Missing, matches it to past bids, and estimates win probability and price.",
+    line: "Reads a tender, answers its checklist, predicts the win and the price.",
     tech: ["Python", "Prefect", "FastAPI", "OpenAI", "Qdrant", "MariaDB", "S3", "Docker"],
     preview: "checklist",
     detail: "tender",
@@ -197,7 +191,7 @@ export const work: WorkRow[] = [
   {
     id: "factory",
     name: "AI Factory",
-    line: "Six agents run a software team: PM, Tech Lead, QA and more. A Coach agent rewrites their rules from evaluation feedback.",
+    line: "Six agents run a software team. The Coach rewrites their rules.",
     tech: ["Python", "Streamlit", "Groq", "Gemini"],
     preview: "agents",
     year: "2026",
@@ -209,7 +203,7 @@ export const work: WorkRow[] = [
   {
     id: "repoeval",
     name: "GitHub Repo Evaluator",
-    line: "Scores a repository on structure, activity and quality signals pulled from the GitHub API.",
+    line: "Scores any repo on structure, activity and quality.",
     tech: ["Next.js", "Prisma", "TypeScript", "GitHub API"],
     preview: "score",
     detail: "look",
@@ -229,15 +223,15 @@ export const clientSites = [
 
 export type PathItem = { when: string; title: string; org: string; detail: string; metric?: string; vignette?: string; current?: boolean };
 export const path: PathItem[] = [
-  { when: "Feb–Mar 2022", title: "Summer intern", org: "NCERT", detail: "Redesigned five Class 11 and 12 textbooks in HTML and CSS.", metric: "Readability +25%" },
-  { when: "Feb–Jun 2024", title: "Summer intern", org: "DRDO", detail: "Built a Python link budget calculator for satellite communication.", metric: "45 min → 3 min, 99.8% accuracy", vignette: "satellite" },
-  { when: "2024", title: "B.Tech, Computer Science", org: "Manipal University Jaipur", detail: "Bachelor's in computer science and engineering." },
-  { when: "Feb 2025", title: "PG Diploma in Advanced Computing", org: "CDAC ACTS, Pune", detail: "Systems, databases and enterprise application development." },
+  { when: "Feb–Mar 2022", title: "Summer intern", org: "NCERT", detail: "Five textbooks, rebuilt for the web.", metric: "Readability +25%" },
+  { when: "Feb–Jun 2024", title: "Summer intern", org: "DRDO", detail: "Satellite link budgets, automated.", metric: "45 min → 3 min, 99.8% accuracy", vignette: "satellite" },
+  { when: "2024", title: "B.Tech, Computer Science", org: "Manipal University Jaipur", detail: "" },
+  { when: "Feb 2025", title: "PG Diploma in Advanced Computing", org: "CDAC ACTS, Pune", detail: "Systems, databases, enterprise apps." },
   {
     when: "Jul 2025–now",
     title: "Associate Software Developer",
     org: "Cloudzent",
-    detail: "Primary developer of PrivacySuraksha. AI CRM layer and tender pipeline for clients. Client websites. n8n automations, including a lead generator.",
+    detail: "PrivacySuraksha, AI CRM, tender pipeline, automations.",
     metric: "Manual effort −40%",
     current: true,
   },

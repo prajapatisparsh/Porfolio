@@ -3,6 +3,7 @@ import { useState } from "react";
 import { clientSites, work, type WorkRow } from "@/content/site";
 import { ExtLink, Headline, Kicker, Vignette } from "./ui";
 import { RbacDemo, RuleDiff, TenderFlow } from "./WorkDetails";
+import { Ground } from "./Ground";
 
 function MiniUI({ kind }: { kind: NonNullable<WorkRow["preview"]> }) {
   if (kind === "stages")
@@ -82,13 +83,14 @@ function Look({ row }: { row: WorkRow }) {
   );
 }
 
-function Row({ row }: { row: WorkRow }) {
+function Row({ row, i }: { row: WorkRow; i: number }) {
   const [open, setOpen] = useState(false);
   const panelId = `wk-${row.id}-panel`;
   return (
     <li className="wk-row" data-open={open} data-vig={!!row.vignette}>
       <div className="wk-line">
         <h3 className="wk-name">
+          <span className="wk-idx mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           <button type="button" className="wk-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((v) => !v)}>
             {row.name}
           </button>
@@ -125,15 +127,16 @@ function Row({ row }: { row: WorkRow }) {
 export function WorkSection() {
   return (
     <section id="work" className="sx-section" aria-labelledby="work-h">
+      <Ground id="work" />
       <div className="sx-wrap">
         <div className="wk-head">
           <Kicker>Selected projects</Kicker>
           <Headline id="work-h" lines={["More work"]} className="sx-h2-xl" />
-          <p className="sx-meta wk-hint" data-reveal>Open a row for a live demo or a closer look.</p>
+          <p className="sx-meta wk-hint" data-reveal>Open a row. Most of them run.</p>
         </div>
-        <ul className="wk-list">
-          {work.map((r) => (
-            <Row key={r.id} row={r} />
+        <ul className="wk-list" data-float>
+          {work.map((r, i) => (
+            <Row key={r.id} row={r} i={i} />
           ))}
         </ul>
 

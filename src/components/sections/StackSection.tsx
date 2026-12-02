@@ -1,9 +1,11 @@
 import { languages, security, stack, tooling } from "@/content/site";
 import { Headline, Kicker } from "./ui";
+import { Ground } from "./Ground";
 
 export function StackSection() {
   return (
     <section id="stack" className="sx-section" aria-labelledby="stack-h">
+      <Ground id="stack" />
       <div className="sx-wrap">
         <div className="st-head">
           <div>
@@ -11,15 +13,18 @@ export function StackSection() {
             <Headline id="stack-h" lines={["Grouped by", "where it runs."]} />
           </div>
           <p className="sx-lede st-lede" data-reveal>
-            Read top to bottom like a request: from the screen, through the edge, into services and down to the data. Security is a column because it touches every layer.
+            Read it like a request: screen, edge, services, data. Security cuts through all of it.
             <span className="st-langs mono">Languages: {languages.join(", ")}</span>
           </p>
         </div>
 
         <div className="st-diagram">
+          <div className="st-run" data-run>
+          <p className="st-req mono" aria-hidden="true"><span className="st-req-dot" />GET /consent/cs_0142 <span data-run-at>→ 200 OK · 84 ms</span></p>
+          <span className="st-wire" aria-hidden="true"><span className="st-pk" data-run-pk /></span>
           <ul className="st-layers">
             {stack.map((l) => (
-              <li key={l.layer} className="st-layer" data-reveal>
+              <li key={l.layer} className="st-layer" data-reveal data-run-layer>
                 <div className="st-layer-name">
                   <h3>{l.layer}</h3>
                   <p className="sx-meta">{l.note}</p>
@@ -32,6 +37,7 @@ export function StackSection() {
               </li>
             ))}
           </ul>
+          </div>
           <div className="st-sec" data-reveal>
             <div className="st-layer-name">
               <h3>{security.layer}</h3>

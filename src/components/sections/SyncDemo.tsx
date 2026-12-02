@@ -20,7 +20,6 @@ const fmt = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 export function SyncDemo() {
   const [committed, setCommitted] = useState(START - 1); // last committed chunk
-  const [progress, setProgress] = useState(0.35); // of chunk committed+1
   const [mode, setMode] = useState<Mode>("running");
   const [resumedAt, setResumedAt] = useState(0);
   const [dupes] = useState(0);
@@ -35,56 +34,92 @@ export function SyncDemo() {
   const root = useRef<HTMLDivElement>(null);
   const visible = useRef(false);
   const committedRef = useRef(START - 1);
-  const progressRef = useRef(0.35);
+  // Progress of the open chunk lives outside React. While running and on screen, the fill bars are
+  // compositor animations (Web Animations API) and the counter ticks 10 times a second; JS acts once per chunk.
+  const clk = useRef({ base: 0.35, at: 0, active: false });
+  const pNow = useCallback(() => { const c = clk.current; return c.active ? Math.min(1, c.base + (performance.now() - c.at) / CHUNK_MS) : c.base; }, []);
+  const fillRef = useRef<HTMLElement | null>(null);
+  const cellRef = useRef<HTMLElement | null>(null);
+  const countRef = useRef<HTMLSpanElement>(null);
+  const anims = useRef(new Map<HTMLElement, Animation>());
+  const visHandler = useRef<(v: boolean) => void>(() => {});
+  const startFill = useCallback((el: HTMLElement | null, axis: "X" | "Y") => {
+    if (!el) return;
+    anims.current.get(el)?.cancel();
+    anims.current.delete(el);
+    const p = pNow();
+    el.style.transform = `scale${axis}(${p.toFixed(3)})`;
+    if (!clk.current.active || typeof el.animate !== "function") return;
+    anims.current.set(el, el.animate([{ transform: `scale${axis}(${p})` }, { transform: `scale${axis}(1)` }], { duration: Math.max(1, (1 - p) * CHUNK_MS), easing: "linear", fill: "forwards" }));
+  }, [pNow]);
+  const paintCount = useCallback(() => {
+    if (countRef.current) countRef.current.textContent = fmt(committedRef.current * CHUNK_ROWS + Math.round(pNow() * CHUNK_ROWS));
+  }, [pNow]);
+  const freeze = useCallback(() => {
+    anims.current.forEach((a) => a.cancel());
+    anims.current.clear();
+    const p = pNow().toFixed(3);
+    if (fillRef.current) fillRef.current.style.transform = `scaleY(${p})`;
+    if (cellRef.current) cellRef.current.style.transform = `scaleX(${p})`;
+    paintCount();
+  }, [pNow, paintCount]);
+  // stable ref callbacks: each new open-chunk element picks up the running fill when it mounts
+  const fillCb = useCallback((n: HTMLElement | null) => { fillRef.current = n; startFill(n, "Y"); }, [startFill]);
+  const cellCb = useCallback((n: HTMLElement | null) => { cellRef.current = n; startFill(n, "X"); }, [startFill]);
 
   const push = useCallback((l: Omit<Log, "t">) => setLog((prev) => [...prev.slice(-2), { t: stamp(), ...l }]), []);
 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => (visible.current = e.isIntersecting), { threshold: 0.2 });
+    const io = new IntersectionObserver(([e]) => { visible.current = e.isIntersecting; el.dataset.vis = String(e.isIntersecting); visHandler.current(e.isIntersecting); }, { threshold: 0.2 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
     if (mode !== "running") return;
-    let raf = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      const dt = Math.min(64, now - last);
-      last = now;
-      if (visible.current) {
-        let np = progressRef.current + dt / CHUNK_MS;
-        if (np >= 1) {
-          np = 0;
-          const c = committedRef.current + 1;
-          committedRef.current = c;
-          setCommitted(c);
-          push({ msg: `chunk ${c} committed · rows ${fmt((c - 1) * CHUNK_ROWS + 1)}–${fmt(c * CHUNK_ROWS)}`, kind: "ok" });
-          if (c >= TOTAL) {
-            progressRef.current = 0;
-            setProgress(0);
-            setMode("done");
-            setStatus("Sync complete. 37,000,000 rows, no duplicates.");
-            return;
-          }
-        }
-        progressRef.current = np;
-        setProgress(np);
+    const c = clk.current;
+    let timer = 0, iv = 0;
+    const commit = () => {
+      const n = committedRef.current + 1;
+      committedRef.current = n;
+      c.base = 0; c.at = performance.now();
+      setCommitted(n);
+      push({ msg: `chunk ${n} committed · rows ${fmt((n - 1) * CHUNK_ROWS + 1)}–${fmt(n * CHUNK_ROWS)}`, kind: "ok" });
+      if (n >= TOTAL) {
+        c.active = false; clearInterval(iv); freeze();
+        setMode("done");
+        setStatus("Sync complete. 37,000,000 rows, no duplicates.");
+        return;
       }
-      raf = requestAnimationFrame(tick);
+      startFill(cellRef.current, "X");
+      paintCount();
+      timer = window.setTimeout(commit, CHUNK_MS);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [mode, push]);
+    const go = () => {
+      if (c.active || !visible.current) return;
+      c.active = true; c.at = performance.now();
+      startFill(fillRef.current, "Y"); startFill(cellRef.current, "X");
+      timer = window.setTimeout(commit, (1 - c.base) * CHUNK_MS);
+      iv = window.setInterval(paintCount, 100);
+    };
+    const stop = () => {
+      if (!c.active) return;
+      c.base = pNow(); c.active = false;
+      clearTimeout(timer); clearInterval(iv);
+      freeze();
+    };
+    visHandler.current = (v) => (v ? go() : stop());
+    go();
+    return () => { visHandler.current = () => {}; stop(); };
+  }, [mode, push, pNow, startFill, paintCount, freeze]);
 
   const cut = () => {
     const inflight = committed + 1;
-    const lost = Math.round(progress * CHUNK_ROWS);
+    const lost = Math.round(pNow() * CHUNK_ROWS);
+    clk.current.base = 0; clk.current.at = performance.now();
     setMode("cut");
-    progressRef.current = 0;
-    setProgress(0);
     push({ msg: `connection reset during chunk ${inflight} · ${fmt(lost)} rows rolled back`, kind: "warn" });
     push({ msg: `last committed: chunk ${committed} · checkpoint saved` });
     setStatus(`Connection cut during chunk ${inflight}. Rolled back to the checkpoint at chunk ${committed}.`);
@@ -110,8 +145,20 @@ export function SyncDemo() {
           <p className="mono sync-route">SQL Server → PostgreSQL</p>
         </div>
         <p className="mono sync-count">
-          {fmt(committed * CHUNK_ROWS)} <span>/ 37,000,000 rows</span>
+          <span className="sync-n" ref={countRef}>{fmt(committed * CHUNK_ROWS + Math.round(pNow() * CHUNK_ROWS))}</span> <span>/ 37,000,000 rows</span>
         </p>
+      </div>
+
+      <div className="beam" data-mode={mode} aria-hidden="true">
+        <div className="beam-node"><b>SQL Server</b><span>source · 37M rows</span></div>
+        <div className="beam-line"><i /></div>
+        <div className="beam-node beam-chunk">
+          <b>chunk {mode === "done" ? TOTAL : current}</b>
+          <span>{mode === "cut" ? "rolled back" : mode === "done" ? "all committed" : "open · 1 transaction"}</span>
+          <em><i ref={cellCb} /></em>
+        </div>
+        <div className="beam-line beam-out"><i /></div>
+        <div className="beam-node"><b>PostgreSQL</b><span>upsert on source_id</span></div>
       </div>
 
       <div className="sync-track" style={{ ["--cur" as string]: curIndex, ["--n" as string]: WINDOW }}>
@@ -120,7 +167,7 @@ export function SyncDemo() {
             const state = c <= committed ? "done" : c === current && mode !== "done" ? (mode === "cut" ? "rolled" : "current") : "pending";
             return (
               <li key={c} className="sync-chunk" data-state={state} aria-label={`Chunk ${c}, ${state === "done" ? "committed" : state === "current" ? "writing" : state === "rolled" ? "rolled back" : "pending"}`}>
-                {state === "current" && <i style={{ transform: `scaleY(${progress})` }} />}
+                {state === "current" && <i ref={fillCb} />}
               </li>
             );
           })}

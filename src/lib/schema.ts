@@ -10,7 +10,7 @@ export function personSchema() {
   const edu = path.filter((p) => /B\.Tech|Diploma/.test(p.title)).map((p) => ({ "@type": "EducationalOrganization", name: p.org }));
   const knowsAbout = [...languages, ...stack.flatMap((s) => s.items).slice(0, 18), ...security.items.slice(0, 3)];
   const projects = [
-    { "@type": "SoftwareApplication", name: "PrivacySuraksha", applicationCategory: "BusinessApplication", url: "https://privacysuraksha.com", description: privacy.lede, creator: { "@id": ID("person") } },
+    { "@type": "SoftwareApplication", name: "PrivacySuraksha", applicationCategory: "BusinessApplication", url: "https://privacysuraksha.com", description: privacy.tldr[0][1], creator: { "@id": ID("person") } },
     { "@type": "CreativeWork", name: "CRM intelligence layer for an Indian steel manufacturer", description: crm.lede, creator: { "@id": ID("person") } },
     ...work.map((w) => ({ "@type": "CreativeWork", name: w.name, description: w.line, ...(w.href ? { url: w.href } : {}), keywords: w.tech.join(", "), creator: { "@id": ID("person") } })),
   ];
