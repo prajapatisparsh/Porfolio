@@ -43,7 +43,7 @@ float gn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix
       float face = 1.0;
       float len = 0.12 + 0.45 * vGSeed; float on = step(0.35, fract(vGSeed * 7.31));
       float bx = min(xw, 1.0 - xw), by = min(yh, 1.0 - yh);
-      float outline = (1.0 - smoothstep(0.0, 0.012, bx)) * 0.16 + (1.0 - smoothstep(0.0, 0.004, by)) * 0.2;
+      float outline = (1.0 - smoothstep(0.0, 0.012, bx)) * 0.06 + (1.0 - smoothstep(0.0, 0.004, by)) * 0.08;
       float v1 = (1.0 - smoothstep(0.0, 0.02, xw)) * smoothstep(1.0 - len, 1.0 - len + 0.03, yh) * on * 0.4;
       float low = (1.0 - smoothstep(0.0, 0.006, yh)) * 0.35;
       strip = (v1 + low + outline) * face; stripCol = vec3(0.85, 0.92, 1.0) * strip;` : ""}

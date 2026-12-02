@@ -30,8 +30,8 @@ function Stand({ x }: { x: number }) {
 }
 
 export function Pipes({ connected = false, still = false }: { connected?: boolean; still?: boolean }) {
-  const glass = useMemo(() => makeGlass("#d7e6f5", 1.1, 0.065, "pipe"), []);
-  const inner = useMemo(() => makeGlass("#d7e6f5", 0.7, 0.04), []);
+  const glass = useMemo(() => makeGlass("#d7e6f5", 1.1, 0.035, "pipe"), []);
+  const inner = useMemo(() => makeGlass("#d7e6f5", 0.7, 0.022), []);
   const rimMat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.2, roughness: 0.08, emissive: "#9fb6d2", emissiveIntensity: 0.22 }), []);
   // amber data chunks: glowing glass blocks with hot bevels and a darker, uneven core
   const N = 8, S = 0.33;
@@ -49,15 +49,15 @@ export function Pipes({ connected = false, still = false }: { connected?: boolea
       kids[i].position.set(x, Y - 0.07, 0);
     }
   });
-  const pipe = (side: -1 | 1) => (
-    <group position={[side * (GAP / 2 + LEN / 2), Y, 0]} rotation={[0, 0, Math.PI / 2]}>
-      <mesh material={glass}><cylinderGeometry args={[R, R, LEN, 96, 1, true]} /></mesh>
-      <mesh material={inner} scale={[0.95, 1, 0.95]}><cylinderGeometry args={[R, R, LEN, 96, 1, true]} /></mesh>
+  const pipe = (side: -1 | 1) => { const len = side > 0 ? LEN * 0.84 : LEN; return (
+    <group position={[side * (GAP / 2 + len / 2), Y, 0]} rotation={[0, 0, Math.PI / 2]}>
+      <mesh material={glass}><cylinderGeometry args={[R, R, len, 96, 1, true]} /></mesh>
+      <mesh material={inner} scale={[0.95, 1, 0.95]}><cylinderGeometry args={[R, R, len, 96, 1, true]} /></mesh>
       {[-1, 1].map((e) => (
-        <mesh key={e} material={rimMat} position={[0, e * LEN / 2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[R * 0.985, 0.017, 10, 96]} /></mesh>
+        <mesh key={e} material={rimMat} position={[0, e * len / 2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[R * 0.985, 0.017, 10, 96]} /></mesh>
       ))}
     </group>
-  );
+  ); };
   return (
     <group>
       {pipe(-1)}{pipe(1)}
@@ -66,7 +66,7 @@ export function Pipes({ connected = false, still = false }: { connected?: boolea
           <RoundedBox key={i} args={[S, S * 1.3, S * 0.9]} radius={0.03} smoothness={3} material={chunk} />
         ))}
       </group>
-      {[-4.3, -1.0, 1.0, 4.3].map((x) => <Stand key={x} x={x} />)}
+      {[-4.3, -1.0, 1.0, 3.7].map((x) => <Stand key={x} x={x} />)}
       <pointLight position={[-1.9, 0.35, 0.55]} intensity={5.5} distance={4.2} decay={1.5} color="#ff8a1c" />
     </group>
   );

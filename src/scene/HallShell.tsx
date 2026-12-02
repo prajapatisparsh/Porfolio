@@ -75,7 +75,7 @@ export function HallShell() {
   const shellGeo = useMemo(() => shellGeometry(), []);
   const ends = useMemo(() => [endWall(ZB), endWall(ZF)], []);
   const ribs = useMemo(() => VAULT.ribs.map((z) => rib(z, 0.26, 0.32)), []);
-  const glints = useMemo(() => VAULT.ribs.map((z, i) => ribGlint(z, 0.26, 0.32, i * 1.9 + 0.7)), []);
+  const glints = useMemo(() => VAULT.ribs.map((z, i) => { const g = ribGlint(z, 0.26, 0.32, i * 1.9 + 0.7); if (z < -5) { const c = g.attributes.color as THREE.BufferAttribute; for (let k = 0; k < c.array.length; k++) (c.array as Float32Array)[k] *= 0.5; } return g; }), []);
   const glintMat = useMemo(() => new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color("#a6bccd").multiplyScalar(1.7) }), []);
   const steel = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: "#19232d", metalness: 0.95, roughness: 0.26, envMapIntensity: 0.65 });
@@ -104,7 +104,8 @@ float sn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix
         .replace("#include <color_fragment>", `#include <color_fragment>
 float along = abs(vShellW.x) > ${(W - 0.05).toFixed(3)} ? vShellW.z : vShellW.x;
 float streak = smoothstep(0.45, 0.85, sn(vec2(along * 1.7, vShellW.y * 0.22)) * 0.7 + sn(vec2(along * 5.0, vShellW.y * 0.6)) * 0.3);
-float shellK = mix(1.0, 0.22, smoothstep(3.0, 5.6, vShellW.y)) * (1.0 - 0.28 * streak);
+float rear = mix(1.0, 0.6, smoothstep(-4.5, -10.0, vShellW.z));
+float shellK = mix(1.0, 0.22, smoothstep(3.0, 5.6, vShellW.y)) * (1.0 - 0.28 * streak) * rear;
 diffuseColor.rgb *= shellK;`)
         .replace("#include <emissivemap_fragment>", "#include <emissivemap_fragment>\ntotalEmissiveRadiance *= shellK;");
     };
@@ -120,11 +121,11 @@ diffuseColor.rgb *= shellK;`)
       {glints.map((g, i) => <mesh key={`g${i}`} geometry={g} material={glintMat} />)}
       {/* skylight: a recessed elliptical opening through thick concrete, lit inner surface, sky beyond */}
       <pointLight position={[0, HC - 0.4, SZ]} intensity={3} distance={3} decay={1.6} color="#c3cdd9" />
-      <mesh position={[0, HC - 0.05, SZ]} scale={[SRX, 1, SRZ]}>
+      <mesh position={[0, HC + 0.25, SZ]} scale={[SRX, 1, SRZ]}>
         <cylinderGeometry args={[1, 1, 0.55, 64, 1, true]} />
-        <meshStandardMaterial color="#4b5560" roughness={0.9} side={THREE.BackSide} emissive="#8fa8c4" emissiveIntensity={0.16} />
+        <meshStandardMaterial color="#56626e" roughness={0.9} side={THREE.BackSide} emissive="#9fbbd0" emissiveIntensity={0.34} />
       </mesh>
-      <mesh position={[0, HC + 0.22, SZ]} rotation={[Math.PI / 2, 0, 0]} scale={[SRX, SRZ, 1]}>
+      <mesh position={[0, HC + 0.5, SZ]} rotation={[Math.PI / 2, 0, 0]} scale={[SRX, SRZ, 1]}>
         <circleGeometry args={[1, 64]} />
         <meshBasicMaterial color={new THREE.Color("#d5e9f9").multiplyScalar(1.25)} toneMapped={false} side={THREE.DoubleSide} />
       </mesh>

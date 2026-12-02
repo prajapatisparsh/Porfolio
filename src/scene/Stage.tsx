@@ -6,7 +6,7 @@ import { Environment, PerformanceMonitor } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette, Noise, SMAA, BrightnessContrast, HueSaturation } from "@react-three/postprocessing";
 import { BlendFunction } from "postprocessing";
 import { HallShell } from "./HallShell";
-import { Floor } from "./Floor";
+import { Floor, type FloorHot } from "./Floor";
 import { Beam } from "./Beam";
 import { Exhibits } from "./Exhibits";
 import { Shaft, SHAFT } from "./Shaft";
@@ -100,7 +100,11 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
   const dive = useHall((s) => s.dive);
   const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.08) / 0.27, 0, 1);
-  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} /><Shaft open={open} /></>;
+  const liveEx = useHall((s) => s.exhibit), liveT = useHall((s) => s.tampered);
+  const ex = still ? shot.exhibit : dive > 0.075 ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
+  // amber pool under the queued cubes; orange pool where the failed leaf touches the floor (Astra r29)
+  const hot: FloorHot = ex === 1 ? { x: -1.3, z: 0.6, rx: 2.0, rz: 0.9, color: "#ff9208", k: 0.55 } : ex === 0 && failed ? { x: -2.85, z: 0.6, rx: 1.3, rz: 0.85, color: "#ff7400", k: 0.75 } : null;
+  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} hot={hot} /><Shaft open={open} /></>;
 }
 
 function ReadySignal() {
@@ -119,7 +123,7 @@ function Lights() {
       <primitive object={target} />
       <spotLight ref={spot} position={[0, VAULT.crown + 1.6, VAULT.sky.z]} target={target} angle={0.36} penumbra={1} intensity={125} distance={22} decay={1.6}
         color="#bcd0e6" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
-      <pointLight position={[0, 6.5, -6]} intensity={14} distance={16} decay={1.5} color="#6d88ad" />
+      <pointLight position={[0, 6.0, -6]} intensity={6} distance={12} decay={1.6} color="#6d88ad" />
       <hemisphereLight args={["#4f6075", "#0e1218", 0.65]} />
       <directionalLight position={[0.5, 2.2, 9]} intensity={0.55} color="#c9d3df" />
       <pointLight position={[-4.6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />

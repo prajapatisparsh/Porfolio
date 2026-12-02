@@ -50,12 +50,13 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     ...bus(N.n0, N.l0, N.l1, ["l0"], ["l1"]),
     ...bus(N.n1, N.l2, N.l3, ["l2"], ["l3"]),
   ], []); // eslint-disable-line react-hooks/exhaustive-deps
-  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.22, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal, edgeTint: "cold" })), [rough, normal]);
+  const nodeMats = useMemo(() => TREE.nodes.map((n) => makeEdgeMaterial({ half: new THREE.Vector3(n.w / 2, n.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.22, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal, edgeTint: "cold", amber: "#d5a65f" })), [rough, normal]);
   const forkMat = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(N.root.w / 2, N.root.h / 2, TREE.depth / 2), edge: 0.05, glow: 0.32, base: "#2b3138", metalness: 0.75, roughness: 0.62, roughnessMap: rough, normalMap: normal }), [rough, normal]); // eslint-disable-line react-hooks/exhaustive-deps
   const barMats = useMemo(() => bars.map((b) => {
     const t = 0.125, w = Math.max(Math.abs(b.to[0] - b.from[0]), t), h = Math.max(Math.abs(b.to[1] - b.from[1]), t);
     // bronze-black rods: no glow when intact, solid orange core when on the failing path
-    const m = makeEdgeMaterial({ half: new THREE.Vector3(w / 2, h / 2, t / 2), edge: t * 0.2, glow: 0.0, base: "#3b2c1c", metalness: 0.9, roughness: 0.5, roughnessMap: rough, normalMap: normal }); m.envMapIntensity = 0.55; return m;
+    const hz = w > h; // horizontal runs are built 8 % thinner (no z-fighting at joints); the material must know their real size
+    const m = makeEdgeMaterial({ half: new THREE.Vector3(w / 2, (hz ? h * 0.92 : h) / 2, (hz ? t * 0.92 : t) / 2), edge: t * 0.2, glow: 0.0, base: "#3b2c1c", metalness: 0.9, roughness: 0.5, roughnessMap: rough, normalMap: normal }); m.envMapIntensity = b.from[1] > 2.8 && b.to[1] > 2.8 && b.from[0] === b.to[0] ? 0.22 : 0.55; return m; // root stem: no white hotspot
   }), [bars, rough, normal]);
 
   const p = useRef(tampered && still ? 1 : 0);
@@ -79,7 +80,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
     const L = N[leaf] ?? N.l0;
     if (leafRef.current) {
       const s = THREE.MathUtils.smoothstep(k, 0, 0.3);
-      leafRef.current.position.set(L.x - 0.42 * s * Math.sign(L.x || -1), L.y - 0.24 * s, -0.25 * s);
+      leafRef.current.position.set(L.x - 0.12 * s * Math.sign(L.x || -1), L.y - 0.24 * s, -0.5 * s);
       leafRef.current.rotation.set(0, 0.3 * s, -0.2 * s * Math.sign(L.x || -1));
     }
     // light the path bottom-up, one level at a time
@@ -108,7 +109,7 @@ export function Merkle({ position = [0, 0, 0] as [number, number, number], tampe
         </RoundedBox>
       ))}
       {tampered && (
-        <mesh position={[(N[leaf]?.x ?? -3.42) + 0.42, -0.08 / 0.87 + 0.006, -0.2]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
+        <mesh position={[(N[leaf]?.x ?? -3.42) + 0.12, -0.08 / 0.87 + 0.006, -0.45]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={1}>
           <planeGeometry args={[2.3, 1.1]} />
           <shaderMaterial transparent depthWrite={false} uniforms={{}} vertexShader={"varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }"}
             fragmentShader={"varying vec2 vUv; void main(){ vec2 p = (vUv - 0.5) * vec2(2.0, 2.0); float a = exp(-dot(p, p) * 3.2) * 0.7; gl_FragColor = vec4(0.0, 0.0, 0.0, a); }"} />

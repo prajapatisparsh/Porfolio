@@ -8,7 +8,7 @@ import { makeGlass } from "../glass";
 // an unauthorized export glows red-amber around a small slot.
 export function GlassWall({ blocked = 44, count = 86, flashAt = 0, rot = 0.305 }: { blocked?: number; count?: number; flashAt?: number; rot?: number }) {
   const glass = useMemo(() => { const m = makeGlass("#cbd9e8", 0.75, 0.025, "fin"); m.envMapIntensity = 0.45; m.roughness = 0.06; return m; }, []);
-  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.1, emissive: "#a9bfdb", emissiveIntensity: 0.11 }), []);
+  const edge = useMemo(() => new THREE.MeshStandardMaterial({ color: "#c9d6e4", metalness: 0.3, roughness: 0.38, emissive: "#a9bfdb", emissiveIntensity: 0.045 }), []);
   const hot = useMemo(() => new THREE.MeshStandardMaterial({ color: "#ff5426", emissive: "#ff5426", emissiveIntensity: 2.6, toneMapped: true }), []);
   const base = useMemo(() => new THREE.MeshStandardMaterial({ color: "#59626c", metalness: 0.95, roughness: 0.26, envMapIntensity: 1.4 }), []);
   useFrame(() => {

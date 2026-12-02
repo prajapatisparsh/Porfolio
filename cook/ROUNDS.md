@@ -384,3 +384,11 @@ Astra: R21 over-processed, R24 too sterile; "darkness contains detail"; stop red
 ## User fixes (phone): DPR floor 1.3 (was dropping to 0.75 → blurry/blocky), reflector 512/640; connector z-fighting at joints;
   tab switch resets to each exhibit's default view; shaft anchor label shortened to fit; block hashes hidden <700 px; hero headline
   box re-fits after font load; loader tracing dots in a Web Worker; calmer hero/dive typography.
+
+## Round 29 (Astra review 7, fresh chat: hall 60 · intact 70 · pipes 54 · broken 60 · fins 46)
+- Bug: horizontal path bars' material halves ≠ thinned geometry → path core zero on them (broken path looked dashed). Fixed.
+- Rear-depth light mask (−40 % concrete beyond z −4.5), rear rib glint −50 %, back fill light 14 → 6.
+- Skylight reveal sits above the vault (no hanging lip), cool lit #9FBBD0; beam: bright origin, uneven falloff.
+- Floor: reflection strength 2.5 → 1.7, wetness broken over ~0.5 m; exhibit light pools (amber under cubes, orange at fallen leaf).
+- Pipes: right section −16 % (outlet inward), glass body opacity ~halved. Fallen leaf toward 21 % W with clear gap, pushed back.
+- Root stem hotspot cut; intact edge glow toward #D5A65F; hot rim −35 %; fin outlines −60 %, edge strips rougher (pinpoints).

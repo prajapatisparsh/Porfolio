@@ -20,6 +20,7 @@ const shader = {
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
     uPool: { value: new THREE.Color("#a3bcd8") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 3.0 },
     uStrength: { value: 1.0 }, uStreak: { value: 0.045 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
+    uHotPos: { value: new THREE.Vector2(0, 0) }, uHotR: { value: new THREE.Vector2(1, 1) }, uHotCol: { value: new THREE.Color(0, 0, 0) },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -27,7 +28,7 @@ const shader = {
       gl_Position = projectionMatrix * viewMatrix * w; }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse, tColor, tRough, tNormal, tPuddle; uniform vec2 uRepeat; uniform vec3 uAmbient, uPool; uniform vec2 uPoolCenter;
-    uniform float uPoolRadius, uStrength, uStreak, uFadeZ, uFadeK, uHole;
+    uniform float uPoolRadius, uStrength, uStreak, uFadeZ, uFadeK, uHole; uniform vec2 uHotPos, uHotR; uniform vec3 uHotCol;
     float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
     float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y); }
     varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -37,7 +38,7 @@ const shader = {
       vec3 nrm = texture2D(tNormal, uv).xyz * 2.0 - 1.0;
       // wet/dry layout from a painted puddle mask (black = standing water), broken up a little by noise
       float pm = texture2D(tPuddle, vWorld.xz / 12.0 + 0.31).r + (n2(vWorld.xz*3.0) - 0.5) * 0.06;
-      float puddle = 0.4 + 0.42 * smoothstep(0.62, 0.25, pm); // compressed: mostly wet everywhere, some variation
+      float puddle = (0.4 + 0.42 * smoothstep(0.62, 0.25, pm)) * (0.62 + 0.38 * n2(vWorld.xz * 1.9 + 4.0)); // broken up over ~0.5 m
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
       vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*0.6), n2(vWorld.xz*0.6 + 7.3)) - 0.5) * vec2(0.004, 0.007);
@@ -60,13 +61,18 @@ const shader = {
       float sheen = (0.7 + 0.6 * n2(vWorld.xz * vec2(1.5, 0.4))) * exp(-dl * dl / (0.08 + 0.22 * tl * tl)) * smoothstep(0.15, 0.9, tl) * (0.25 + 0.75 * puddle) * wet * solid;
       vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * mix(0.5, 1.0, puddle) * uStrength * mix(0.35, 1.0, fade) * mix(0.3, 1.0, solid)
                + uPool * sheen * 1.0;
+      // warm light pool from an exhibit (amber cubes, failed leaf): lights the plate and its wet patches, not just a mirror image
+      vec2 hq = (vWorld.xz - uHotPos) / uHotR; float hk = exp(-dot(hq, hq)) * (0.6 + 0.4 * n2(vWorld.xz * 2.3));
+      col += uHotCol * hk * (0.18 + 0.6 * wet) * solid + albedo * uHotCol * hk * 2.5;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
 };
 
-export function Floor({ radius = 10, resolution = 1024, strength = 2.5, hole = 0 }: { radius?: number; resolution?: number; strength?: number; hole?: number }) {
+export type FloorHot = { x: number; z: number; rx: number; rz: number; color: string; k: number } | null;
+export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0, hot = null }: { radius?: number; resolution?: number; strength?: number; hole?: number; hot?: FloorHot }) {
+  const hotRef = useRef(hot); hotRef.current = hot;
   const holeRef = useRef(hole); holeRef.current = hole;
   const [fCol, fNor, fRou, pud] = useTex(["/tex/floor_color.webp", "/tex/floor_normal.png", "/tex/floor_rough.webp", "/tex/puddle.jpg"]);
   const reflector = useMemo(() => {
@@ -86,6 +92,7 @@ export function Floor({ radius = 10, resolution = 1024, strength = 2.5, hole = 0
     r.rotation.x = -Math.PI / 2;
     return r;
   }, [fCol, fNor, fRou, pud, radius, resolution]);
-  useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength; u.uHole.value = holeRef.current; });
+  useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength; u.uHole.value = holeRef.current;
+    const h = hotRef.current; if (h) { u.uHotPos.value.set(h.x, h.z); u.uHotR.value.set(h.rx, h.rz); u.uHotCol.value.set(h.color).multiplyScalar(h.k); } else u.uHotCol.value.setRGB(0, 0, 0); });
   return <primitive object={reflector} />;
 }

@@ -68,7 +68,7 @@ float across = max(sq.x, sq.y) > 0.97 ? min(sq.x, sq.y) : max(sq.x, sq.y);
 float pathCore = 1.0 - smoothstep(0.45, 0.72, across);
 totalEmissiveRadiance += uAmber * uGlow * eM
   + uCore * uCoreGlow * (1.0 - eM) * (0.35 + 0.65 * rim) * (0.6 + 0.6 * nc)
-  + uHeat * ((1.0 - eM) * heatCol * 1.1 * mix(0.25, 1.0, broad) + eM * hEdge * 1.8)
+  + uHeat * ((1.0 - eM) * heatCol * 1.1 * mix(0.25, 1.0, broad) + eM * hEdge * 1.2)
   + vec3(1.0, 0.25, 0.0024) * uSolid * pathCore;`);
   };
   return m;
