@@ -15,44 +15,45 @@ function profile(steps = 40, stopAt = 0) {
   return pts;
 }
 
-// Sweep a rectangular section (w along tangent-normal plane) along a curve in the r-y plane at angle theta.
-function ribGeometry(theta: number, inset: number, w: number, d: number) {
-  const prof = profile(48, 2.6);
+// Height of the room surface at horizontal distance r from the axis (wall below R, dome above).
+const PROF = profile(400);
+function surfY(r: number) {
+  for (let i = PROF.length - 1; i > 0; i--) { const a = PROF[i], b = PROF[i - 1]; if (r >= a.x && r <= b.x) { const t = (r - a.x) / (b.x - a.x || 1); return a.y + (b.y - a.y) * t; } }
+  return HALL.top;
+}
+// Transverse arch: the curve where the plane {axis = c} meets the wall and vault, swept with a w x d box section.
+// Seen from inside, parallel arches recede like the ribs of a barrel-vaulted tunnel.
+function archGeometry(axis: "x" | "z", c: number, w: number, d: number, inset: number) {
+  const R = HALL.radius - inset; const s = Math.sqrt(R * R - c * c);
+  const pts: [number, number][] = [[-s, 0], [-s, HALL.wallHeight]];
+  const N = 90;
+  for (let i = 1; i < N; i++) { const u = -s + (2 * s * i) / N; const r = Math.hypot(u, c) + inset; const y = Math.min(surfY(Math.min(r, HALL.radius)), HALL.top) - inset * 0.6; if (y > HALL.wallHeight) pts.push([u, y]); }
+  pts.push([s, HALL.wallHeight], [s, 0]);
   const pos: number[] = [], idx: number[] = [];
-  const dir = new THREE.Vector3(Math.cos(theta), 0, Math.sin(theta));
-  const side = new THREE.Vector3(-Math.sin(theta), 0, Math.cos(theta));
-  for (let i = 0; i < prof.length; i++) {
-    const p = prof[i], q = prof[Math.min(i + 1, prof.length - 1)], pr = prof[Math.max(i - 1, 0)];
-    const tr = q.x - pr.x, ty = q.y - pr.y; const tl = Math.hypot(tr, ty) || 1;
-    const nr = ty / tl, ny = -tr / tl; // inward normal in r-y plane (points to axis/down)
-    const base = new THREE.Vector3().addScaledVector(dir, p.x - inset * nr * 0 - inset).setY(p.y - inset * ny * 0);
-    const inward = new THREE.Vector3().addScaledVector(dir, -nr).setY(-ny).normalize();
-    const c = [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]];
-    for (const [s, t] of c) {
-      const v = base.clone().addScaledVector(side, s).addScaledVector(inward, t);
-      pos.push(v.x, v.y, v.z);
-    }
+  const toW = (u: number, y: number, off: number) => axis === "z" ? new THREE.Vector3(u, y, c + off) : new THREE.Vector3(c + off, y, u);
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], q = pts[Math.min(i + 1, pts.length - 1)], pr = pts[Math.max(i - 1, 0)];
+    const tu = q[0] - pr[0], ty = q[1] - pr[1]; const tl = Math.hypot(tu, ty) || 1;
+    const nu = ty / tl, ny = -tu / tl; // inward normal in the arch plane
+    for (const [a, b] of [[-w / 2, 0], [w / 2, 0], [w / 2, d], [-w / 2, d]] as const) { const v = toW(p[0] + nu * b, p[1] + ny * b, a); pos.push(v.x, v.y, v.z); }
   }
-  for (let i = 0; i < prof.length - 1; i++) for (let k = 0; k < 4; k++) {
-    const a = i * 4 + k, b = i * 4 + ((k + 1) % 4), c2 = a + 4, d2 = b + 4;
-    idx.push(a, c2, b, b, c2, d2);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 4; k++) { const a = i * 4 + k, b = i * 4 + ((k + 1) % 4); idx.push(a, a + 4, b, b, a + 4, b + 4); }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
+const ARCH_C = [2.75, 5.3, 7.55];
 
 export function HallShell() {
   const [col, nor, rou, wcol, wnor] = useTexture(["/tex/concrete_color.jpg", "/tex/concrete_normal.jpg", "/tex/concrete_rough.jpg", "/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
   useMemo(() => {
     for (const t of [col, nor, rou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(9, 1.6); t.anisotropy = 8; }
     col.colorSpace = THREE.SRGBColorSpace; nor.colorSpace = THREE.NoColorSpace;
-    for (const t of [wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(16, 1.15); t.anisotropy = 8; }
+    for (const t of [wcol, wnor]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(28, 1.15); t.anisotropy = 8; }
     wcol.colorSpace = THREE.SRGBColorSpace; wnor.colorSpace = THREE.NoColorSpace;
   }, [col, nor, rou, wcol, wnor]);
-  const wallGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(0, 2), 128), []);
-  const domeGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(1), 128), []);
-  const ribs = useMemo(() => Array.from({ length: 12 }, (_, i) => ribGeometry((i / 12) * Math.PI * 2 + Math.PI / 12, 0.02, 0.14, 0.24)), []);
+  const wallGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(0, 2), 28), []);
+  const domeGeo = useMemo(() => new THREE.LatheGeometry(profile(48).slice(1), 28), []);
+  const ribs = useMemo(() => ARCH_C.flatMap((c) => [archGeometry("z", -c, 0.3, 0.34, 0.12), archGeometry("z", c, 0.3, 0.34, 0.12), archGeometry("x", -c, 0.3, 0.34, 0.12), archGeometry("x", c, 0.3, 0.34, 0.12)]), []);
   const steel = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({ color: "#4f5964", metalness: 0.95, roughness: 0.3, envMapIntensity: 1.0 });
     // glassy rim: edges facing away from the viewer catch a cold highlight, like the acrylic-steel arches in the target
@@ -73,20 +74,7 @@ export function HallShell() {
     <group>
       <mesh geometry={wallGeo} material={concrete} receiveShadow />
       <mesh geometry={domeGeo} material={dome} />
-      {/* concrete collar around the oculus */}
-      <mesh position={[0, HALL.top - 0.03, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[HALL.oculus + 0.04, HALL.oculus + 0.42, 96]} />
-        <meshStandardMaterial color="#4b545e" roughness={0.9} side={THREE.DoubleSide} map={col} />
-      </mesh>
       {ribs.map((g, i) => <mesh key={i} geometry={g} material={steel} />)}
-      {[HALL.wallHeight + 0.02, HALL.wallHeight + 1.2, -1].map((y, i) => {
-        const prof = profile(400); const p = y < 0 ? new THREE.Vector2(HALL.oculus + 2.6 + 0.12, prof.find((v) => v.x <= HALL.oculus + 2.6)?.y ?? HALL.top) : prof.find((v) => v.y >= y) ?? prof[prof.length - 1];
-        return (
-          <mesh key={i} position={[0, p.y, 0]} rotation={[Math.PI / 2, 0, 0]} material={steel}>
-            <torusGeometry args={[p.x - 0.12, 0.07, 6, 160]} />
-          </mesh>
-        );
-      })}
       {/* oculus ring and sky */}
 
       <pointLight position={[0, HALL.top - 0.6, 0]} intensity={5} distance={4.5} decay={1.4} color="#c3cdd9" />

@@ -7,7 +7,7 @@ import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 // Perforated steel plates, made in code. One tile = 2m x 2m = 4 plates of 1m.
 // Holes every 125mm on a staggered grid; seams between plates. The wetness comes from an ambientCG roughness scan.
-const PX = 1024, TILE_M = 2, HOLE_SP = 0.1, HOLE_R = 0.016, SEAM = 0.005;
+const PX = 1024, TILE_M = 2, HOLE_SP = 0.07, HOLE_R = 0.0095, SEAM = 0.007;
 
 function buildMaps(wet: HTMLImageElement) {
   const m2px = PX / TILE_M;
@@ -73,7 +73,7 @@ const shader = {
     tColor: { value: null }, tRough: { value: null }, tNormal: { value: null },
     uRepeat: { value: new THREE.Vector2(10, 10) }, uAmbient: { value: new THREE.Color("#8792a0") },
     uPool: { value: new THREE.Color("#a3bcd8") }, uPoolCenter: { value: new THREE.Vector2(0, -0.4) }, uPoolRadius: { value: 2.4 },
-    uStrength: { value: 1.0 }, uStreak: { value: 0.03 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
+    uStrength: { value: 1.0 }, uStreak: { value: 0.045 }, uRadius: { value: 10 }, uFadeZ: { value: 1.4 }, uFadeK: { value: 0.28 }, uHole: { value: 0 },
   },
   vertexShader: /* glsl */ `
     uniform mat4 textureMatrix; varying vec4 vProj; varying vec2 vUv2; varying vec3 vWorld;
@@ -92,8 +92,8 @@ const shader = {
       float puddle = smoothstep(0.3, 0.52, n2(vWorld.xz*0.33) * 0.55 + n2(vWorld.xz*1.4) * 0.3 + n2(vWorld.xz*5.0) * 0.15);
       float rough = mix(texture2D(tRough, uv).r, min(texture2D(tRough, uv).r, 0.05), puddle * 0.8);
       vec4 alb4 = texture2D(tColor, uv); vec3 albedo = alb4.rgb; float solid = alb4.a;
-      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02;
-      float lod = mix(rough * 3.2 + 0.8, 0.25, puddle);
+      vec2 p = vProj.xy / vProj.w + nrm.xy * 0.02 + (vec2(n2(vWorld.xz*1.7), n2(vWorld.xz*1.7 + 7.3)) - 0.5) * 0.014;
+      float lod = mix(rough * 3.6 + 1.6, 0.9, puddle);
       vec3 refl = vec3(0.0); float ws = 0.0;
       float jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233)))*43758.5453) - 0.5;
       for (int i = -10; i <= 10; i++) { float o = (float(i) + jit) / 10.0; float w = exp(-o*o*2.2);
@@ -110,7 +110,7 @@ const shader = {
       vec2 ab = beam - cam; float tl = clamp(dot(vWorld.xz - cam, ab) / dot(ab, ab), 0.0, 1.05);
       float dl = length(vWorld.xz - (cam + ab * tl));
       float sheen = exp(-dl * dl / (0.18 + 0.35 * tl * tl)) * smoothstep(0.15, 0.9, tl) * (0.25 + 0.75 * puddle) * wet * solid;
-      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * uStrength * mix(0.35, 1.0, fade) * mix(0.3, 1.0, solid)
+      vec3 col = albedo * light + refl * mix(0.7, 1.0, fres) * (0.2 + 0.8 * wet) * mix(0.5, 1.0, puddle) * uStrength * mix(0.35, 1.0, fade) * mix(0.3, 1.0, solid)
                + uPool * sheen * 0.55;
       gl_FragColor = vec4(col, 1.0);
       #include <tonemapping_fragment>

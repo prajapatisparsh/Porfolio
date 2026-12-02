@@ -101,10 +101,10 @@ function Lights() {
   return (
     <>
       <primitive object={target} />
-      <spotLight ref={spot} position={[0, 7.8, -0.6]} target={target} angle={0.36} penumbra={1} intensity={90} distance={22} decay={1.6}
+      <spotLight ref={spot} position={[0, 7.8, -0.6]} target={target} angle={0.36} penumbra={1} intensity={125} distance={22} decay={1.6}
         color="#bcd0e6" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} />
       <pointLight position={[0, 6.5, -6]} intensity={14} distance={16} decay={1.5} color="#6d88ad" />
-      <hemisphereLight args={["#4f6075", "#0e1218", 1.3]} />
+      <hemisphereLight args={["#4f6075", "#0e1218", 0.65]} />
       <directionalLight position={[0.5, 2.2, 9]} intensity={0.55} color="#c9d3df" />
       <pointLight position={[-6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
       <pointLight position={[6, 3, 3]} intensity={10} distance={12} decay={1.4} color="#6a7a90" />
@@ -127,7 +127,7 @@ export function Stage({ shotId = "S01", still = false, active = true, dragEl = n
       style={{ position: "absolute", inset: 0 }}
     >
       <color attach="background" args={["#0a0e13"]} />
-      <fogExp2 attach="fog" args={["#17212c", 0.026]} />
+      <fogExp2 attach="fog" args={["#17212c", 0.018]} />
       {!still && <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.75, d - 0.35))} onIncline={() => setDpr((d) => Math.min(small ? 1.5 : 1.8, d + 0.2))} flipflops={3} />}
       <ShotCamera shot={shot} />
       {!still && <OrbitRig el={dragEl} />}
