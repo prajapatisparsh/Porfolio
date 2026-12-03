@@ -59,6 +59,8 @@ pub, out = ROOT / "public", ROOT / "brand"
 ico = [png(s, s // 8, radius=s * 3 // 16) for s in (16, 32, 48)]
 ico[2].save(pub / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)], append_images=ico[:2])
 png(180, 20).convert("RGB").save(pub / "apple-touch-icon.png")  # iOS rounds the corners itself
+# search results: Google wants a square favicon in multiples of 48 px
+png(192, 24, radius=36).save(pub / "icon-192.png")
 
 # master files
 (out / "mark.svg").write_text(svg(N, 1, 0))
