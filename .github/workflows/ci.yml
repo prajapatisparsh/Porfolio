@@ -1,0 +1,83 @@
+# On every pull request and every push to main:
+#   build      typecheck + static export (the same build Vercel deploys)
+#   lighthouse mobile Lighthouse on the built site; accessibility, best practices and SEO must stay at 95+,
+#              performance below 65 is a warning (scores move a few points between runs)
+#   chaos      the loader under Pumba faults (chaos/run.sh): latency, bandwidth, packet loss, a frozen, restarted
+#              and killed server. GitHub's Ubuntu runners have netem, so the network faults are real here.
+# Reports are kept as workflow artifacts; nothing is uploaded anywhere else.
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: out
+          retention-days: 3
+
+  lighthouse:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: out
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes @lhci/cli@0.16.x autorun
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci
+          retention-days: 14
+
+  chaos:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: out
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright's Chromium
+        run: npm i --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - name: Pull images
+        run: |
+          docker pull nginx:alpine
+          docker pull ghcr.io/alexei-led/pumba:latest
+          docker pull ghcr.io/alexei-led/pumba-alpine-nettools:latest
+      - run: chaos/run.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-results
+          path: chaos/results
+          retention-days: 14

@@ -11,6 +11,8 @@ export default function Page() {
       {/* "<" escaped so the JSON can never close the script tag */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema()).replace(/</g, "\\u003c") }} />
       <Experience />
+      {/* without JavaScript nothing would ever remove the loader: hide it, the page underneath is plain HTML */}
+      <noscript dangerouslySetInnerHTML={{ __html: "<style>.ldr{display:none}</style>" }} />
       {/* after the page's HTML: the WebGL check, the hall's assets and the loader start here, before React loads (src/lib/boot.ts) */}
       <script dangerouslySetInnerHTML={{ __html: bootScript() }} />
     </>

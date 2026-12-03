@@ -28,7 +28,6 @@ export function PrivacySection() {
           <div className="ps-facts">
             <Stats items={privacy.stats} label="PrivacySuraksha in numbers" />
             <div className="ps-facts-side" data-reveal>
-              <p className="sx-proof mono">{privacy.proof}</p>
               <p className="ps-visit">
                 <ExtLink href={privacy.url}>privacysuraksha.com</ExtLink>
                 <span className="sx-meta">Live</span>

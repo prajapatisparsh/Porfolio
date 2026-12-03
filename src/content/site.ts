@@ -13,7 +13,9 @@ export type ConsentLocale = {
   blocked: string;
 };
 
+// the first entry is the widget's default language
 export const consentLocales: ConsentLocale[] = [
+  { code: "en", label: "English", name: "English", title: "Your privacy", body: "We only use cookies you allow.", accept: "Accept", reject: "Reject", blocked: "Blocked trackers" },
   { code: "hi", label: "हिन्दी", name: "Hindi", title: "आपकी गोपनीयता", body: "हम केवल वही कुकीज़ इस्तेमाल करते हैं जिनकी आप अनुमति देते हैं।", accept: "स्वीकार करें", reject: "अस्वीकार करें", blocked: "ब्लॉक किए गए ट्रैकर" },
   { code: "ta", label: "தமிழ்", name: "Tamil", title: "உங்கள் தனியுரிமை", body: "நீங்கள் அனுமதிக்கும் குக்கீகளை மட்டுமே நாங்கள் பயன்படுத்துகிறோம்.", accept: "ஏற்கவும்", reject: "நிராகரிக்கவும்", blocked: "தடுக்கப்பட்ட டிராக்கர்கள்" },
   { code: "bn", label: "বাংলা", name: "Bengali", title: "আপনার গোপনীয়তা", body: "আপনি যে কুকিগুলোর অনুমতি দেন, আমরা শুধু সেগুলোই ব্যবহার করি।", accept: "গ্রহণ করুন", reject: "প্রত্যাখ্যান করুন", blocked: "ব্লক করা ট্র্যাকার" },
@@ -23,7 +25,6 @@ export const consentLocales: ConsentLocale[] = [
   { code: "kn", label: "ಕನ್ನಡ", name: "Kannada", title: "ನಿಮ್ಮ ಗೌಪ್ಯತೆ", body: "ನೀವು ಅನುಮತಿಸುವ ಕುಕೀಗಳನ್ನು ಮಾತ್ರ ನಾವು ಬಳಸುತ್ತೇವೆ.", accept: "ಸ್ವೀಕರಿಸಿ", reject: "ತಿರಸ್ಕರಿಸಿ", blocked: "ನಿರ್ಬಂಧಿಸಲಾದ ಟ್ರ್ಯಾಕರ್‌ಗಳು" },
   { code: "ml", label: "മലയാളം", name: "Malayalam", title: "നിങ്ങളുടെ സ്വകാര്യത", body: "നിങ്ങൾ അനുവദിക്കുന്ന കുക്കികൾ മാത്രമേ ഞങ്ങൾ ഉപയോഗിക്കൂ.", accept: "അംഗീകരിക്കുക", reject: "നിരസിക്കുക", blocked: "തടഞ്ഞ ട്രാക്കറുകൾ" },
   { code: "pa", label: "ਪੰਜਾਬੀ", name: "Punjabi", title: "ਤੁਹਾਡੀ ਪਰਦੇਦਾਰੀ", body: "ਅਸੀਂ ਸਿਰਫ਼ ਉਹੀ ਕੂਕੀਜ਼ ਵਰਤਦੇ ਹਾਂ ਜਿਨ੍ਹਾਂ ਦੀ ਤੁਸੀਂ ਇਜਾਜ਼ਤ ਦਿੰਦੇ ਹੋ।", accept: "ਸਵੀਕਾਰ ਕਰੋ", reject: "ਅਸਵੀਕਾਰ ਕਰੋ", blocked: "ਬਲੌਕ ਕੀਤੇ ਟਰੈਕਰ" },
-  { code: "en", label: "English", name: "English", title: "Your privacy", body: "We only use cookies you allow.", accept: "Accept", reject: "Reject", blocked: "Blocked trackers" },
 ];
 
 export const trackers = [
@@ -34,7 +35,7 @@ export const trackers = [
 export const privacy = {
   kicker: "PrivacySuraksha",
   headline: ["Consent you", "can prove."],
-  lede: "Primary developer. Live in production.",
+  lede: "Primary developer.",
   stats: [
     { value: "11.8 KB", count: 11.8, decimals: 1, suffix: " KB", caption: "Consent widget" },
     { value: "22", count: 22, suffix: "", caption: "Indian languages" },
@@ -42,11 +43,10 @@ export const privacy = {
   ] satisfies Stat[],
   // the 10-second version, for a recruiter skimming
   tldr: [
-    ["Built", "A DPDP compliance platform: consent widget, PII scanners, consent ledger."],
+    ["Built", "A compliance platform for India's Digital Personal Data Protection (DPDP) Act: consent widget, PII scanners, consent ledger."],
     ["Hard part", "Proving consent without asking anyone to trust our database."],
-    ["Result", "Daily Merkle roots, signed and anchored to Bitcoin."],
+    ["Result", "Live in production. Auditors can verify any consent record without access to our database."],
   ] as [string, string][],
-  proof: "SHA-256 → Ed25519 → Bitcoin",
   url: "https://privacysuraksha.com",
   widget: "One script tag. Shadow DOM, so the host page can't break it. Consent Mode v2 and GPC, before the first click.",
   pii: {
@@ -56,8 +56,7 @@ export const privacy = {
   ledger: {
     title: "A ledger nobody can quietly edit.",
     body: [
-      "Every event hashed. Every day sealed into one SHA-256 Merkle root, signed with Ed25519 and anchored to Bitcoin.",
-      "Auditors verify any record without trusting us.",
+      "Every event hashed. Every day sealed into one signed Merkle root, anchored to Bitcoin.",
     ],
   },
   scope: {
@@ -94,15 +93,10 @@ export const crm = {
   headline: ["37 million rows.", "One answer per role."],
   lede:
     "Built for a publicly listed Indian steel manufacturer. Their sales history lived in SQL Server. I built the layer that syncs it into PostgreSQL, scores every lead, and gives each of 12 roles the view it needs.",
-  stats: [
-    { value: "SQL Server → Postgres", caption: "chunked sync, resumable" },
-    { value: "12 roles", count: 12, suffix: " roles", caption: "field officer to CMO" },
-    { value: "LLM insights", caption: "with rule-based fallback" },
-  ] satisfies Stat[],
   tldr: [
     ["Built", "Sync, lead scoring and role views for a listed steel manufacturer."],
-    ["Hard part", "37 million rows over a link that drops. Zero duplicates."],
-    ["Result", "A resumable sync. Scores that survive LLM outages. 12 roles, one dataset."],
+    ["Hard part", "Moving the whole sales history over a link that drops, with zero duplicates."],
+    ["Result", "Every role, field officer to CMO, works from one live dataset. Lead scores keep coming when the LLM is down."],
   ] as [string, string][],
   stack: ["React 18", "TypeScript", "Vite", "FastAPI", "SQLAlchemy", "SQL Server", "PostgreSQL", "Groq LLM", "Google Cloud Run"],
   sync: "Every chunk commits with a checkpoint. Pull the plug: the chunk rolls back, the next run resumes. Retries can't duplicate.",
@@ -223,8 +217,8 @@ export const clientSites = [
 
 export type PathItem = { when: string; title: string; org: string; orgUrl?: string; detail: string; metric?: string; vignette?: string; current?: boolean };
 export const path: PathItem[] = [
-  { when: "Feb–Mar 2022", title: "Summer intern", org: "NCERT", detail: "Five textbooks, rebuilt for the web.", metric: "Readability +25%" },
-  { when: "Feb–Jun 2024", title: "Summer intern", org: "DRDO", detail: "Satellite link budgets, automated.", metric: "45 min → 3 min, 99.8% accuracy", vignette: "satellite" },
+  { when: "Feb–Mar 2022", title: "Intern", org: "NCERT", detail: "Five textbooks, rebuilt for the web.", metric: "Readability +25%" },
+  { when: "Feb–Jun 2024", title: "Intern", org: "DRDO", detail: "Satellite link budgets, automated.", metric: "45 min → 3 min, 99.8% accuracy", vignette: "satellite" },
   { when: "2024", title: "B.Tech, Computer Science", org: "Manipal University Jaipur", orgUrl: "https://jaipur.manipal.edu", detail: "" },
   { when: "Feb 2025", title: "PG Diploma in Advanced Computing", org: "CDAC ACTS, Pune", orgUrl: "https://acts.cdac.in", detail: "Systems, databases, enterprise apps." },
   {
