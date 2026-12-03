@@ -11,28 +11,6 @@ const META: Record<Id, { n: string; sheet: [string, string]; coord: string }> = 
   stack: { n: "05", sheet: ["Stack", "by layer"], coord: "SCREEN → EDGE → SERVICES → DATA" },
   contact: { n: "", sheet: ["Contact", "Gurugram"], coord: "28.4595° N · 77.0266° E · GURUGRAM" },
 };
-
-const T = "rgba(231,235,240,.07)";
-const S = "rgba(255,178,36,.16)";
-
-function Merkle() {
-  const L = [150, 450, 750, 1050], M = [300, 900];
-  const box = (x: number, y: number, w: number, h: number, c: string, k: string) => <rect key={k} x={x - w / 2} y={y - h / 2} width={w} height={h} stroke={c} />;
-  const hs = ["5e599a30", "f6f42e30", "f4cb354", "2b7f62e", "1f3027d", "2098fad"];
-  return (
-    <svg className="gd-motif gd-merkle" viewBox="0 0 1200 400" fill="none">
-      {box(600, 40, 220, 46, S, "r")}
-      {M.map((x) => [box(x, 200, 200, 42, T, `m${x}`), <path key={`pm${x}`} d={`M${x} 179 V120 H600 V63`} stroke={T} />])}
-      {L.map((x, i) => [box(x, 360, 170, 40, T, `l${x}`), <path key={`pl${x}`} d={`M${x} 340 V280 H${M[i >> 1]} V221`} stroke={T} />])}
-      <path d="M450 340 V280 H300 V221 M300 179 V120 H600 V63" stroke={S} />
-      {hs.map((h, i) => (
-        <text key={h} x={i < 2 ? M[i] : L[i - 2]} y={i < 2 ? 204 : 364} fill="rgba(231,235,240,.09)" fontFamily="monospace" fontSize="13" textAnchor="middle">{h}…</text>
-      ))}
-      <text x="600" y="45" fill="rgba(255,178,36,.3)" fontFamily="monospace" fontSize="14" textAnchor="middle">root fe9ec6d0…ab1f</text>
-    </svg>
-  );
-}
-
 function HexCol() {
   const hx = "0123456789abcdef";
   const rows = Array.from({ length: 34 }, (_, i) => {
@@ -79,7 +57,7 @@ function Strata() {
 }
 
 const MOTIF: Partial<Record<Id, () => React.ReactNode>> = {
-  privacysuraksha: () => (<><Merkle /><HexCol /></>),
+  privacysuraksha: () => <HexCol />,
   crm: () => <Rows />,
   path: () => <Orbit />,
   stack: () => <Strata />,

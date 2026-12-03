@@ -738,7 +738,6 @@
 .gd-br { right: 20px; bottom: 22px; border-right-width: 1px; border-bottom-width: 1px; }
 .gd-coord { position: absolute; left: 44px; top: 26px; font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .14em; color: rgba(141,151,165,.5); }
 .gd-motif { position: absolute; overflow: visible; }
-.gd-merkle { left: 4%; width: 92%; bottom: 2%; }
 .gd-rows { right: 0; top: 56px; width: 44%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%); mask-image: linear-gradient(90deg, transparent, #000 40%); }
 .gd-orbit { right: 40px; top: -30px; width: 560px; }
 .gd-strata { left: 0; width: 100%; bottom: 4%; }
