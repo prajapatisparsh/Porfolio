@@ -6,6 +6,8 @@
 .hall-top { display: flex; justify-content: space-between; font-size: 15px; letter-spacing: 0.005em; }
 .hall-top nav { display: flex; gap: 28px; }
 .hall-name { margin: 0; font: inherit; letter-spacing: inherit; }
+.hall-name { display: inline-flex; align-items: center; gap: 10px; }
+.hall-mark { flex: none; shape-rendering: crispEdges; }
 .hall-top a { color: var(--fg); text-decoration: none; opacity: 0.82; }
 .hall-top a:hover { opacity: 1; }
 .record { position: absolute !important; left: max(24px, env(safe-area-inset-left)); bottom: 72px; width: min(700px, calc(100% - 420px)); }

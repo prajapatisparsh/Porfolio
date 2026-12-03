@@ -9,7 +9,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", display: 
 
 export const metadata: Metadata = {
   title: "Sparsh Prajapati · Full-stack engineer",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico", sizes: "16x16 32x32 48x48" }], apple: "/apple-touch-icon.png" },
   description: "Full-stack engineer in Gurugram. Product interfaces and the systems underneath them: consent ledgers, data pipelines, agents.",
   // the live address: share cards (LinkedIn, X, Slack) need absolute image URLs that resolve
   metadataBase: new URL("https://sparshprajapati.com"),

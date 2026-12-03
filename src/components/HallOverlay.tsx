@@ -92,7 +92,11 @@ export function HallOverlay() {
       {exhibit === 0 && <LeafLeader from={head} />}
       <header className="hall-top">
         {/* the page's one visible main heading: the name (no hidden text) */}
-        <h1 className="hall-name">Sparsh Prajapati</h1>
+        <h1 className="hall-name">
+          {/* the mark: S and P on one 7x7 grid, joined by the amber cell (brand/make.py builds every other size) */}
+          <svg className="hall-mark" viewBox="0 0 7 7" width="14" height="14" aria-hidden="true" focusable="false"><path fill="currentColor" d="M1 0h3v1h-3zM0 1h1v1h-1zM0 2h3v1h-3zM4 2h3v1h-3zM6 3h1v1h-1zM0 4h3v1h-3zM4 4h2v1h-2zM3 5h1v1h-1zM3 6h1v1h-1z"/><rect fill="var(--amber)" x="3" y="3" width="1" height="1"/></svg>
+          Sparsh Prajapati
+        </h1>
         <nav aria-label="Sections"><a href="#privacysuraksha">Work</a><a href="#path">About</a><a href="#contact">Contact</a><SoundToggle /></nav>
       </header>
 
