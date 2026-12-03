@@ -3,10 +3,12 @@
 .hall-ui { position: absolute; inset: 0; pointer-events: none; color: var(--fg); font-family: var(--font-body), system-ui, sans-serif;
   padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 28px max(24px, env(safe-area-inset-left)); }
 .hall-ui a, .hall-ui button, .hall-ui textarea, .hall-ui label { pointer-events: auto; }
-.hall-top { display: flex; justify-content: space-between; font-size: 15px; letter-spacing: 0.005em; }
-.hall-top nav { display: flex; gap: 28px; }
+.hall-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; letter-spacing: 0.005em; }
+.hall-top nav { display: flex; align-items: center; gap: 28px; }
 .hall-name { margin: 0; font: inherit; letter-spacing: inherit; }
-.hall-name { display: inline-flex; align-items: center; gap: 10px; }
+/* the name leads the header: larger and a touch heavier than the nav; the 14 px mark matches its cap height (2 px cells, sharp) */
+.hall-name { display: inline-flex; align-items: center; gap: 11px; font-size: 20px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+@media (max-width: 760px) { .hall-name { font-size: 18px; gap: 10px; } }
 .hall-mark { flex: none; shape-rendering: crispEdges; }
 .hall-top a { color: var(--fg); text-decoration: none; opacity: 0.82; }
 .hall-top a:hover { opacity: 1; }
