@@ -2,6 +2,11 @@ import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
 
+// lastModified is the build time: Bing weighs it when deciding what to crawl next
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: "https://sparshprajapati.com/", changeFrequency: "monthly", priority: 1 }];
+  const lastModified = new Date();
+  return [
+    { url: "https://sparshprajapati.com/", lastModified, changeFrequency: "monthly", priority: 1 },
+    { url: "https://sparshprajapati.com/credits", lastModified, changeFrequency: "yearly", priority: 0.3 },
+  ];
 }
