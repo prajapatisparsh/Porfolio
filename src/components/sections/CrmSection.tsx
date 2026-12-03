@@ -3,7 +3,7 @@ import { useState } from "react";
 import { crm, leads, roles } from "@/content/site";
 import { SyncDemo } from "./SyncDemo";
 import { Ground } from "./Ground";
-import { Headline, Kicker, Stats, Switch, Vignette, Window } from "./ui";
+import { Headline, Kicker, Switch, Vignette, Window } from "./ui";
 
 function LeadScores() {
   const [llmDown, setLlmDown] = useState(false);
@@ -99,7 +99,6 @@ export function CrmSection() {
               {crm.tldr.map(([k, v]) => (<div key={k}><dt>{k}</dt><dd>{v}</dd></div>))}
             </dl>
             <hr className="sx-rule" />
-            <Stats items={crm.stats} label="CRM layer in numbers" />
             <p className="crm-stack" data-reveal>
               {crm.stack.join(" · ")}
             </p>

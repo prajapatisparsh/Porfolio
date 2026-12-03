@@ -132,7 +132,7 @@ export function WorkSection() {
         <div className="wk-head">
           <Kicker>Selected projects</Kicker>
           <Headline id="work-h" lines={["More work"]} className="sx-h2-xl" />
-          <p className="sx-meta wk-hint" data-reveal>Open a row. Most of them run.</p>
+          <p className="sx-meta wk-hint" data-reveal>Open a row for details. Four have live links.</p>
         </div>
         <ul className="wk-list" data-float>
           {work.map((r, i) => (
