@@ -1,5 +1,7 @@
 # Sparsh Prajapati · portfolio
 
+Live at **[sparshprajapati.com](https://sparshprajapati.com)**. Sparsh Prajapati is a full-stack engineer at Cloudzent in Gurugram, India · [LinkedIn](https://www.linkedin.com/in/prajapatisparsh/) · [GitHub](https://github.com/prajapatisparsh) · [X](https://x.com/SparshP420)
+
 A single-page portfolio built around one idea: **change one letter, watch the proof fail.**
 
 The page opens in a dark 3D testing hall. The sentence at the bottom left is a real record in a

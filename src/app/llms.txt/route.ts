@@ -1,0 +1,33 @@
+import { profile, contact, privacy, crm, work, path } from "@/content/site";
+
+export const dynamic = "force-static";
+
+// /llms.txt (llmstxt.org): a plain-markdown summary for AI tools that read it. Google Search ignores it;
+// it is generated from the same content as the page, so it cannot drift.
+export function GET() {
+  const links = contact.links.map((l) => `- [${l.label}](${l.href.startsWith("http") ? l.href : profile.url + l.href})`);
+  const body = [
+    `# ${profile.name}`,
+    "",
+    `> ${profile.summary}`,
+    "",
+    `Several people share the name ${profile.name}. This one is the ${profile.role.toLowerCase()} at ${profile.employer.name} (${profile.employer.url}) in ${profile.place.label}; handle "${profile.handle}" on GitHub and LinkedIn.`,
+    "",
+    "## Profiles",
+    "",
+    `- [Website](${profile.url}/)`,
+    ...links,
+    "",
+    "## Selected work",
+    "",
+    `- [PrivacySuraksha](https://privacysuraksha.com): ${privacy.tldr.map(([, v]) => v).join(" ")} ${privacy.lede}`,
+    `- CRM intelligence layer: ${crm.lede}`,
+    ...work.map((w) => `- ${w.href ? `[${w.name}](${w.href})` : w.name}: ${w.line}`),
+    "",
+    "## Path",
+    "",
+    ...path.map((p) => `- ${p.when}: ${p.title}, ${p.org}.${p.detail ? ` ${p.detail}` : ""}${p.metric ? ` (${p.metric})` : ""}`),
+    "",
+  ].join("\n");
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
