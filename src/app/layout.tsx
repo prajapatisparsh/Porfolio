@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/content/site";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // the display face is only used below the hero: no preload, so it does not compete with the hero image on first load
 const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-display", display: "swap", preload: false });
@@ -36,7 +37,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${archivo.variable} ${geist.variable} ${mono.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* real visitors' load and responsiveness numbers, in the Vercel dashboard (Speed Insights must be switched on there) */}
+        <SpeedInsights />
+      </body>
     </html>
   );
 }
