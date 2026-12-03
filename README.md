@@ -64,3 +64,18 @@ a software renderer at about 2 minutes each.
 See `/credits` on the site. Textures from ambientCG (CC0). Fonts: Archivo, Geist, Geist Mono,
 Noto Sans (SIL OFL). Everything else, including the perforated floor, the concrete panel layout,
 the brushed metal and every exhibit, is made in code.
+
+## Load and chaos testing
+
+`chaos/run.sh` serves the static build from nginx in Docker (HTTP/2, TLS, production cache headers), breaks that
+container with [Pumba](https://github.com/alexei-led/pumba) while Chromium loads the page, and times every loader stage
+with `chaos/probe.mjs` (first loader paint, 3D code, textures, ready, loader gone).
+
+```bash
+npm run build && chaos/run.sh              # clean, 4g, 3g, lossy, stall, restart, kill
+```
+
+It passes when the loader always leaves (live hall or poster), the screen is never blank, and a clean load has no
+errors. Where the kernel has no netem (some sandboxes), latency and bandwidth come from Chrome's throttling instead.
+The app leaves performance marks for each stage (`hall:textures`, `hall:compiling`, `hall:ready`, `loader:gone`),
+visible in DevTools' Performance panel.

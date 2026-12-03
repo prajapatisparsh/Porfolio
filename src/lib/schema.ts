@@ -7,7 +7,7 @@ const ID = (k: string) => `${profile.url}/#${k}`;
 
 export function personSchema() {
   const sameAs = contact.links.filter((l) => l.href.startsWith("http")).map((l) => l.href);
-  const edu = path.filter((p) => /B\.Tech|Diploma/.test(p.title)).map((p) => ({ "@type": "EducationalOrganization", name: p.org }));
+  const edu = path.filter((p) => /B\.Tech|Diploma/.test(p.title)).map((p) => ({ "@type": "EducationalOrganization", name: p.org, ...(p.orgUrl ? { url: p.orgUrl } : {}) }));
   const knowsAbout = [...languages, ...stack.flatMap((s) => s.items).slice(0, 18), ...security.items.slice(0, 3)];
   const projects = [
     { "@type": "SoftwareApplication", name: "PrivacySuraksha", applicationCategory: "BusinessApplication", url: "https://privacysuraksha.com", description: privacy.tldr[0][1], creator: { "@id": ID("person") } },
@@ -21,6 +21,8 @@ export function personSchema() {
         "@type": "Person",
         "@id": ID("person"),
         name: profile.name,
+        givenName: profile.givenName,
+        familyName: profile.familyName,
         alternateName: profile.handle,
         // several people share this name: this line is what tells them apart
         disambiguatingDescription: profile.disambiguation,
@@ -32,6 +34,8 @@ export function personSchema() {
         address: { "@type": "PostalAddress", addressLocality: profile.place.city, addressRegion: profile.place.region, addressCountry: profile.place.country },
         worksFor: { "@type": "Organization", name: profile.employer.name, url: profile.employer.url },
         hasOccupation: { "@type": "Occupation", name: profile.employer.title, occupationLocation: { "@type": "City", name: profile.place.city } },
+        nationality: { "@type": "Country", name: "India" },
+        homeLocation: { "@type": "Place", name: profile.place.label },
         alumniOf: edu,
         knowsAbout,
         sameAs,

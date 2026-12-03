@@ -83,7 +83,7 @@ export function ContactSection() {
           <ul className="ct-links">
             {contact.links.map((l) => (
               <li key={l.label}>
-                <a href={l.href} {...(/^https?:/.test(l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+                <a href={l.href} {...(/^https?:/.test(l.href) ? { target: "_blank", rel: "me noopener noreferrer" } : {})}>
                   {l.label}
                 </a>
               </li>

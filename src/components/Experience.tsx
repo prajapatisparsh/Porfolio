@@ -15,7 +15,13 @@ import { play } from "@/lib/sound";
 const VignetteLayer = dynamic(() => import("@/vignettes/VignetteLayer").then((m) => m.VignetteLayer), { ssr: false });
 const VignettePreview = dynamic(() => import("@/vignettes/Preview").then((m) => m.VignettePreview), { ssr: false });
 
-const Stage = dynamic(() => import("@/scene/Stage").then((m) => m.Stage), { ssr: false });
+const loadStage = () => import("@/scene/Stage");
+const Stage = dynamic(() => loadStage().then((m) => m.Stage), { ssr: false });
+// Fetch the 3D code as soon as this module runs (before hydration), not after the first render and effects: it is the
+// largest download on the hall's critical path. Only where the hall will run (the boot script's WebGL check).
+// The hall's textures and font start at the same moment (window.__hallFetch, from the boot script in src/lib/boot.ts).
+declare global { interface Window { __hallFetch?: () => void } }
+if (typeof window !== "undefined" && window.__gl2 && !/[?&](sections|vignettes)=1/.test(window.location.search)) { loadStage().catch(() => {}); window.__hallFetch?.(); }
 
 // If the 3D hall can't run (no WebGL2, a crash, or a lost GPU context) the hero shows a still of it instead of a black screen.
 class HallBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
@@ -40,10 +46,20 @@ export function Experience() {
   const [wrap, setWrap] = useState<HTMLElement | null>(null);
   const dive = useHall((s) => s.dive);
   const [ready, setReady] = useState(false);
+  // the live hall has drawn its first frames (ready can also come from the 20 s cap, before the hall is up)
+  const [hallUp, setHallUp] = useState(false);
   const [gl, setGl] = useState<"unknown" | "ok" | "none">("unknown");
   useEffect(() => { setGl(canWebGL2() ? "ok" : "none"); }, []);
   useEffect(() => { if (gl === "none") setReady(true); if (gl === "ok") reportLoad(0.1, "3d engine"); }, [gl]);
-  useEffect(() => { if (mode.kind !== "site") return; const t = setInterval(() => { if (window.__ready) { setReady(true); clearInterval(t); } }, 150); const cap = setTimeout(() => setReady(true), 20000); return () => { clearInterval(t); clearTimeout(cap); }; }, [mode]);
+  useEffect(() => {
+    if (mode.kind !== "site") return;
+    const go = () => setReady(true);
+    const up = () => { setHallUp(true); go(); };
+    if (window.__ready) up();
+    window.addEventListener("hall:ready", up);
+    const cap = setTimeout(go, 20000);
+    return () => { window.removeEventListener("hall:ready", up); clearTimeout(cap); };
+  }, [mode]);
   useEffect(() => {
     if (!wrap) return;
     const io = new IntersectionObserver(([e]) => setActive(e.isIntersecting), { threshold: 0 });
@@ -80,7 +96,7 @@ export function Experience() {
         <section ref={setHero} aria-label="The hall" style={{ position: "sticky", top: 0, height: "100svh", overflow: "hidden" }}>
           <div style={{ position: "absolute", inset: 0 }}>
             {/* the poster is in the static HTML (fetched at once, the first big paint); the live hall draws over it and replaces it once ready */}
-            {(gl !== "ok" || !ready) && <HallPoster />}
+            {(gl !== "ok" || !hallUp) && <HallPoster />}
             {gl === "ok" && <HallBoundary onFail={() => setGl("none")}><Stage shotId="S01" active={active} dragEl={hero} onFail={() => setGl("none")} /></HallBoundary>}
           </div>
           <div style={{ opacity: Math.max(0, 1 - dive * 12), visibility: dive > 0.12 ? "hidden" : "visible" }}><HallOverlay /></div>
