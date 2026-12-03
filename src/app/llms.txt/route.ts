@@ -1,4 +1,4 @@
-import { profile, contact, privacy, crm, work, path } from "@/content/site";
+import { profile, contact, privacy, crm, work, path, writing } from "@/content/site";
 
 export const dynamic = "force-static";
 
@@ -23,6 +23,10 @@ export function GET() {
     `- [PrivacySuraksha](https://privacysuraksha.com): ${privacy.tldr.map(([, v]) => v).join(" ")} ${privacy.lede}`,
     `- CRM intelligence layer: ${crm.lede}`,
     ...work.map((w) => `- ${w.href ? `[${w.name}](${w.href})` : w.name}: ${w.line}`),
+    "",
+    "## Writing",
+    "",
+    ...writing.map((w) => `- [${w.title}](${w.href}): ${w.about}.`),
     "",
     "## Path",
     "",

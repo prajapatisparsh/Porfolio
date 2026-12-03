@@ -545,6 +545,13 @@
 .ct-links { display: flex; gap: clamp(20px, 2.4vw, 40px); flex-wrap: wrap; }
 .ct-links a { font-size: clamp(17px, 1.5vw, 22px); color: var(--fg); border-bottom: 1px solid transparent; transition: border-color 0.3s, color 0.3s; }
 .ct-links a:hover { color: var(--head); border-color: var(--edge); }
+.ct-writing { margin-top: clamp(40px, 4vw, 64px); }
+.ct-writing-h { margin: 0 0 14px; font-size: 12px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.ct-writing ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--edge); }
+.ct-writing li { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 24px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--edge); }
+.ct-writing a { font-size: clamp(16px, 1.4vw, 20px); color: var(--fg); transition: color .3s; }
+.ct-writing a:hover { color: var(--amber); }
+.ct-writing span { font-size: 13px; color: var(--muted); }
 .ct .sx-rule { margin: clamp(40px, 4vw, 64px) 0 22px; }
 .ct-base { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
 

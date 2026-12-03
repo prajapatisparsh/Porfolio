@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { contact } from "@/content/site";
+import { contact, writing } from "@/content/site";
 import { Kicker, Vignette } from "./ui";
 import { useHall } from "@/lib/store";
 import { Ground } from "./Ground";
@@ -86,6 +86,17 @@ export function ContactSection() {
                 <a href={l.href} {...(/^https?:/.test(l.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                   {l.label}
                 </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="ct-writing" data-reveal>
+          <h3 className="ct-writing-h mono">Writing</h3>
+          <ul>
+            {writing.map((w) => (
+              <li key={w.href}>
+                <a href={w.href} target="_blank" rel="noopener noreferrer">{w.title}</a>
+                <span>{w.about}</span>
               </li>
             ))}
           </ul>

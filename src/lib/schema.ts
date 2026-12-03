@@ -1,4 +1,4 @@
-import { profile, contact, path, privacy, crm, work, stack, security, languages } from "@/content/site";
+import { profile, contact, path, privacy, crm, work, stack, security, languages, writing } from "@/content/site";
 
 // JSON-LD for search and answer engines, generated from the same content the page renders, so the facts cannot drift.
 // One graph: the Person (the entity engines should resolve), the WebSite, and the ProfilePage that is about the Person,
@@ -36,6 +36,7 @@ export function personSchema() {
         knowsAbout,
         sameAs,
       },
+      ...writing.map((w) => ({ "@type": "BlogPosting", headline: w.title, url: w.href, description: w.about, author: { "@id": ID("person") } })),
       { "@type": "WebSite", "@id": ID("website"), url: profile.url, name: profile.name, inLanguage: "en-IN", publisher: { "@id": ID("person") } },
       {
         "@type": "ProfilePage",

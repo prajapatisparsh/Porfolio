@@ -266,6 +266,13 @@ export const profile = {
     "I'm Sparsh Prajapati, a full-stack engineer at Cloudzent in Gurugram, India. I build product interfaces and the systems underneath them: a DPDP consent platform with a tamper-evident ledger, data pipelines, and AI agents.",
 };
 
+// Articles on things I built (Hashnode). Shown in Contact, listed in llms.txt and the structured data.
+export const writing = [
+  { title: "Proving consent without asking anyone to trust our database", href: "https://sparshprajapati.hashnode.dev/proving-consent-without-asking-anyone-to-trust-our-database", about: "The Merkle consent ledger in PrivacySuraksha" },
+  { title: "Moving 37 million rows over a connection that drops", href: "https://sparshprajapati.hashnode.dev/moving-37-million-rows-over-a-connection-that-drops", about: "A resumable SQL Server to PostgreSQL sync" },
+  { title: "Six AI agents run a software team. The seventh rewrites their rules", href: "https://sparshprajapati.hashnode.dev/six-ai-agents-run-a-software-team-the-seventh-rewrites-their-rules", about: "AI Factory and its Coach agent" },
+];
+
 export const contact = {
   line: "Let's build something you can verify.",
   email: "sparshprajapati2002@gmail.com",
@@ -273,6 +280,7 @@ export const contact = {
     { label: "GitHub", href: "https://github.com/prajapatisparsh" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/prajapatisparsh/" },
     { label: "X", href: "https://x.com/SparshP420" },
+    { label: "Blog", href: "https://sparshprajapati.hashnode.dev" },
     { label: "Resume (PDF)", href: "/resume.pdf" },
   ],
   place: "Gurugram, India",
