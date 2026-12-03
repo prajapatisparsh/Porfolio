@@ -111,7 +111,11 @@ function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
 
 function ReadySignal() {
   const n = useRef(0);
-  useFrame(() => { n.current++; window.__frames = n.current; if (n.current > (window.__still ? 45 : 15)) window.__ready = true; });
+  useFrame(() => {
+    n.current++; window.__frames = n.current;
+    // an event, not a flag the page polls: the loader starts its exit on the same frame
+    if (!window.__ready && n.current > (window.__still ? 45 : 15)) { window.__ready = true; performance.mark?.("hall:ready"); window.dispatchEvent(new Event("hall:ready")); }
+  });
   return null;
 }
 

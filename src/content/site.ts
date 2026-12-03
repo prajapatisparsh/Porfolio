@@ -221,12 +221,12 @@ export const clientSites = [
   { name: "Cloudzent", href: "https://cloudzent.com", domain: "cloudzent.com", note: "Company site.", image: "/shots/cloudzent.jpg" },
 ];
 
-export type PathItem = { when: string; title: string; org: string; detail: string; metric?: string; vignette?: string; current?: boolean };
+export type PathItem = { when: string; title: string; org: string; orgUrl?: string; detail: string; metric?: string; vignette?: string; current?: boolean };
 export const path: PathItem[] = [
   { when: "Feb–Mar 2022", title: "Summer intern", org: "NCERT", detail: "Five textbooks, rebuilt for the web.", metric: "Readability +25%" },
   { when: "Feb–Jun 2024", title: "Summer intern", org: "DRDO", detail: "Satellite link budgets, automated.", metric: "45 min → 3 min, 99.8% accuracy", vignette: "satellite" },
-  { when: "2024", title: "B.Tech, Computer Science", org: "Manipal University Jaipur", detail: "" },
-  { when: "Feb 2025", title: "PG Diploma in Advanced Computing", org: "CDAC ACTS, Pune", detail: "Systems, databases, enterprise apps." },
+  { when: "2024", title: "B.Tech, Computer Science", org: "Manipal University Jaipur", orgUrl: "https://jaipur.manipal.edu", detail: "" },
+  { when: "Feb 2025", title: "PG Diploma in Advanced Computing", org: "CDAC ACTS, Pune", orgUrl: "https://acts.cdac.in", detail: "Systems, databases, enterprise apps." },
   {
     when: "Jul 2025–now",
     title: "Associate Software Developer",
@@ -255,13 +255,18 @@ export const languages = ["TypeScript", "JavaScript", "Python", "SQL"];
 // Who this is, stated plainly. The page, the structured data (src/lib/schema.ts) and the meta tags all read from here.
 export const profile = {
   name: "Sparsh Prajapati",
+  givenName: "Sparsh",
+  familyName: "Prajapati",
   role: "Full-stack engineer",
   url: "https://sparshprajapati.com",
   employer: { name: "Cloudzent", url: "https://cloudzent.com", title: "Associate Software Developer" },
   place: { city: "Gurugram", region: "Haryana", country: "IN", label: "Gurugram, India" },
   handle: "prajapatisparsh",
-  disambiguation: "Full-stack engineer at Cloudzent in Gurugram, India, and primary developer of the PrivacySuraksha DPDP consent platform.",
+  disambiguation: "Full-stack engineer at Cloudzent in Gurugram, India (B.Tech, Manipal University Jaipur, 2024), and primary developer of the PrivacySuraksha DPDP consent platform.",
   since: "2026-12-01",
+  // the search-result snippet (meta description): third person, name first, under 160 characters
+  metaDescription:
+    "Sparsh Prajapati is a full-stack engineer at Cloudzent in Gurugram, India, and the primary developer of PrivacySuraksha, a DPDP consent platform.",
   summary:
     "I'm Sparsh Prajapati, a full-stack engineer at Cloudzent in Gurugram, India. I build product interfaces and the systems underneath them: a DPDP consent platform with a tamper-evident ledger, data pipelines, and AI agents.",
 };

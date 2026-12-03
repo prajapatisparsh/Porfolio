@@ -77,7 +77,7 @@ const POOL = new THREE.Color("#a3bcd8");
 export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0, hot = null }: { radius?: number; resolution?: number; strength?: number; hole?: number; hot?: FloorHot }) {
   const hotRef = useRef(hot); hotRef.current = hot;
   const holeRef = useRef(hole); holeRef.current = hole;
-  const [fCol, fNor, fRou, pud] = useTex(["/tex/floor_color.webp", "/tex/floor_normal.png", "/tex/floor_rough.webp", "/tex/puddle.jpg"]);
+  const [fCol, fNor, fRou, pud] = useTex(["/tex/floor_color.webp", "/tex/floor_normal.webp", "/tex/floor_rough.webp", "/tex/puddle.jpg"]);
   const reflector = useMemo(() => {
     for (const t of [fCol, fNor, fRou]) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.colorSpace = THREE.NoColorSpace; }
     fCol.colorSpace = THREE.SRGBColorSpace;
