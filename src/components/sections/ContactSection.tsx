@@ -90,6 +90,7 @@ export function ContactSection() {
             ))}
           </ul>
         </div>
+        <p className="ct-open" data-reveal>{contact.open} <a href="/hire">How I work with clients</a> · <a href="/guides/dpdp-consent-implementation">DPDP consent guide</a></p>
         <div className="ct-writing" data-reveal>
           <h3 className="ct-writing-h mono">Writing</h3>
           <ul>

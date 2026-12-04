@@ -102,6 +102,7 @@ export function CrmSection() {
             <p className="crm-stack" data-reveal>
               {crm.stack.join(" · ")}
             </p>
+            <a className="sx-case" href="/work/crm-sql-server-to-postgresql-sync" data-reveal>Read the case study <span aria-hidden="true">→</span></a>
           </div>
           <div className="crm-demo" data-reveal>
             <Window title="crm / intelligence" label="CRM demo, simulation" className="crm-window" state="live" aside="simulation · synthetic data">

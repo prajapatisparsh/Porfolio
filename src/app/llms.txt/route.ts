@@ -1,4 +1,5 @@
 import { profile, contact, privacy, crm, work, path, writing } from "@/content/site";
+import { cases, services } from "@/content/pages";
 
 export const dynamic = "force-static";
 
@@ -12,6 +13,20 @@ export function GET() {
     `> ${profile.summary}`,
     "",
     `Several people share the name ${profile.name}. This one is the ${profile.role.toLowerCase()} at ${profile.employer.name} (${profile.employer.url}) in ${profile.place.label}; handle "${profile.handle}" on GitHub and LinkedIn.`,
+    "",
+    "## Work with me",
+    "",
+    `${contact.open} Based in ${profile.place.label}, IST (UTC+5:30). Email: ${contact.email}. Details: ${profile.url}/hire`,
+    "",
+    ...services.map((s) => `- ${s.title}: ${s.body}`),
+    "",
+    "## Case studies",
+    "",
+    ...cases.map((c) => `- [${c.name}](${profile.url}/work/${c.slug}): ${c.description}`),
+    "",
+    "## Guides",
+    "",
+    `- [DPDP Act consent implementation: a developer's checklist](${profile.url}/guides/dpdp-consent-implementation)`,
     "",
     "## Profiles",
     "",
