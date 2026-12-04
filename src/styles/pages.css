@@ -1,0 +1,88 @@
+/* Plain reading pages (/hire, /work/*, /guides/*): the hall's palette and type, no 3D, no script. */
+
+.pg {
+  --head: #f2efe8;
+  --text: #c9cfd7;
+  --muted: #8d97a5;
+  --line2: #273141;
+  --edge: #333e4d;
+  min-height: 100vh;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.65;
+}
+.pg-wrap { max-width: 860px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-left)); }
+
+.pg-top { border-bottom: 1px solid var(--line); }
+.pg-top .pg-wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 64px; }
+.pg-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--head); font-weight: 500; font-size: 17px; text-decoration: none; }
+.pg-brand svg { shape-rendering: crispEdges; }
+.pg-nav { display: flex; gap: 22px; font-size: 14.5px; }
+.pg-nav a { color: var(--text); text-decoration: none; opacity: .85; }
+.pg-nav a:hover, .pg-nav a[aria-current="page"] { opacity: 1; color: var(--head); }
+.pg-brand, .pg-nav a { white-space: nowrap; }
+@media (max-width: 560px) { .pg-nav { gap: 12px; font-size: 13px; } .pg-nav .pg-nav-x { display: none; } .pg-brand { font-size: 15px; gap: 8px; } }
+
+.pg-crumbs { margin: 40px 0 0; font-size: 13px; color: var(--muted); }
+.pg-crumbs a { color: inherit; }
+.pg-kicker { margin: 40px 0 0; font: 500 12.5px var(--font-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--amber); }
+.pg-crumbs + .pg-kicker { margin-top: 18px; }
+.pg h1 { margin: 14px 0 0; font-family: var(--font-display), system-ui, sans-serif; font-weight: 800; letter-spacing: -0.035em; font-size: clamp(36px, 6vw, 64px); line-height: 1.02; color: var(--head); text-wrap: balance; }
+.pg-lede { margin: 22px 0 0; font-size: clamp(18px, 2vw, 21px); line-height: 1.55; color: var(--head); max-width: 62ch; }
+.pg-meta { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+
+.pg h2 { margin: 64px 0 0; font-size: clamp(24px, 3vw, 30px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--head); }
+.pg h3 { margin: 32px 0 0; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; color: var(--head); }
+.pg p, .pg ul, .pg ol { margin: 14px 0 0; }
+.pg ul, .pg ol { padding-left: 1.3em; }
+.pg main ul { list-style: disc; }
+.pg main ol { list-style: decimal; }
+.pg main .pg-cards { list-style: none; }
+.pg li { margin: 6px 0 0; }
+.pg li::marker { color: var(--muted); }
+.pg a { color: var(--head); text-decoration-color: var(--edge); text-underline-offset: 3px; }
+/* links inside text are underlined, not told apart by colour alone */
+.pg main a:not(.pg-btn) { text-decoration-line: underline; }
+.pg a:hover { color: var(--amber); text-decoration-color: var(--amber); }
+.pg strong { color: var(--head); font-weight: 600; }
+.pg code { font-family: var(--font-mono), monospace; font-size: .88em; background: var(--hull); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; }
+.pg pre { margin: 18px 0 0; padding: 16px 18px; overflow-x: auto; background: var(--hull); border: 1px solid var(--line); border-radius: 8px; font: 13.5px/1.6 var(--font-mono), monospace; color: var(--text); }
+.pg pre code { border: 0; padding: 0; background: none; }
+.pg a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
+
+/* key facts: label left, value right */
+.pg-facts { margin: 36px 0 0; border-top: 1px solid var(--line2); }
+.pg-facts > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 14px 0; border-bottom: 1px solid var(--line2); }
+.pg-facts dt { color: var(--amber); font-size: 14px; padding-top: 2px; }
+.pg-facts dd { margin: 0; color: var(--head); }
+@media (max-width: 560px) { .pg-facts > div { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
+
+/* cards: services, other case studies */
+.pg-cards { list-style: none; padding: 0 !important; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px !important; }
+.pg-cards > li { margin: 0; padding: 22px; border: 1px solid var(--line2); border-radius: 10px; background: rgba(13, 17, 23, .6); }
+.pg-cards h3 { margin: 0; font-size: 18px; }
+.pg-cards p { font-size: 15.5px; margin-top: 10px; }
+.pg-cards .pg-tags { margin-top: 12px; font: 12.5px/1.6 var(--font-mono), monospace; color: var(--muted); }
+@media (max-width: 680px) { .pg-cards { grid-template-columns: minmax(0, 1fr); } }
+
+.pg-tags { font: 13px/1.7 var(--font-mono), monospace; color: var(--muted); }
+
+.pg-cta { margin: 64px 0 0; padding: 28px; border: 1px solid var(--edge); border-radius: 12px; background: linear-gradient(160deg, rgba(255, 178, 36, .07), rgba(13, 17, 23, .6) 60%); }
+.pg-cta h2 { margin: 0; }
+.pg-cta p { color: var(--text); }
+.pg-btn { display: inline-flex; align-items: center; height: 42px; padding: 0 18px; margin: 18px 12px 0 0; border-radius: 8px; background: var(--amber); color: #1a1204 !important; font-weight: 600; font-size: 15px; text-decoration: none; }
+.pg-btn:hover { box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 22%, transparent); }
+.pg-btn-2 { background: transparent; color: var(--head) !important; border: 1px solid var(--edge); }
+
+.pg-faq { margin-top: 20px; border-top: 1px solid var(--line2); }
+.pg-faq details { border-bottom: 1px solid var(--line2); padding: 16px 0; }
+.pg-faq summary { cursor: pointer; color: var(--head); font-weight: 500; font-size: 17px; list-style-position: outside; }
+.pg-faq details p { color: var(--text); }
+
+.pg-note { margin-top: 28px !important; padding: 14px 16px; border-left: 2px solid var(--amber); background: rgba(13, 17, 23, .6); font-size: 15px; color: var(--muted); }
+
+.pg-foot { margin-top: 96px; border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 14px; color: var(--muted); }
+.pg-foot .pg-wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+.pg-foot a { color: var(--text); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.pg-foot ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.pg-foot li { margin: 0; }

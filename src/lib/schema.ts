@@ -1,4 +1,5 @@
 import { profile, contact, path, privacy, crm, work, stack, security, languages, writing } from "@/content/site";
+import { cases } from "@/content/pages";
 
 // JSON-LD for search and answer engines, generated from the same content the page renders, so the facts cannot drift.
 // One graph: the Person (the entity engines should resolve), the WebSite, and the ProfilePage that is about the Person,
@@ -53,6 +54,8 @@ export function personSchema() {
         inLanguage: "en-IN",
         dateCreated: profile.since,
         dateModified: new Date().toISOString().slice(0, 10),
+        // the hire page, case studies and guide: not linked from the page itself, listed here and in the sitemap for crawlers
+        relatedLink: [`${profile.url}/hire`, `${profile.url}/work`, ...cases.map((c) => `${profile.url}/work/${c.slug}`), `${profile.url}/guides/dpdp-consent-implementation`],
         hasPart: { "@type": "ItemList", name: "Selected work", itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: p })) },
       },
     ],

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "Credits · Sparsh Prajapati", description: "Assets, fonts and tools used to build this site." };
+export const metadata: Metadata = { title: "Credits · Sparsh Prajapati", description: "Assets, fonts and tools used to build this site.", alternates: { canonical: "/credits" } };
 
 const rows: [string, string, string][] = [
   ["Concrete and sheet-metal scans (Concrete046, Concrete012, SheetMetal004)", "ambientCG", "CC0 1.0"],

@@ -4,7 +4,10 @@
       "staticDistDir": "./out",
       "numberOfRuns": 3,
       "url": [
-        "/"
+        "/",
+        "/hire.html",
+        "/work/privacysuraksha.html",
+        "/guides/dpdp-consent-implementation.html"
       ]
     },
     "assert": {

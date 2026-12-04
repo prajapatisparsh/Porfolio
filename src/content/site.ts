@@ -260,7 +260,7 @@ export const profile = {
   since: "2026-12-01",
   // the search-result snippet (meta description): third person, name first, under 160 characters
   metaDescription:
-    "Sparsh Prajapati is a full-stack engineer at Cloudzent in Gurugram, India, and the primary developer of PrivacySuraksha, a DPDP consent platform.",
+    "Sparsh Prajapati is a full-stack engineer in Gurugram, India, primary developer of the PrivacySuraksha DPDP consent platform. Open to freelance and remote work.",
   summary:
     "I'm Sparsh Prajapati, a full-stack engineer at Cloudzent in Gurugram, India. I build product interfaces and the systems underneath them: a DPDP consent platform with a tamper-evident ledger, data pipelines, and AI agents.",
 };
@@ -274,6 +274,7 @@ export const writing = [
 
 export const contact = {
   line: "Let's build something you can verify.",
+  open: "Open to freelance projects and remote roles, including with teams outside India.",
   email: "sparshprajapati2002@gmail.com",
   links: [
     { label: "GitHub", href: "https://github.com/prajapatisparsh" },
