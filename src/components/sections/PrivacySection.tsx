@@ -31,7 +31,6 @@ export function PrivacySection() {
               <p className="ps-visit">
                 <ExtLink href={privacy.url}>privacysuraksha.com</ExtLink>
                 <span className="sx-meta">Live</span>
-                <a className="sx-case" href="/work/privacysuraksha">Case study <span aria-hidden="true">→</span></a>
               </p>
             </div>
           </div>

@@ -102,7 +102,7 @@ export function HallOverlay() {
         {/* who this is, in plain words, before anything else: for people skimming and for search engines */}
         <p className="hall-who">{profile.role} at {profile.employer.name}, {profile.place.city}<span> · B.Tech, Manipal University Jaipur (2024)</span></p>
         </div>
-        <nav aria-label="Sections"><a href="#privacysuraksha">Work</a><a href="#path">About</a><a href="/hire">Hire me</a><a href="/resume.pdf">Resume</a><a href="#contact">Contact</a><SoundToggle /></nav>
+        <nav aria-label="Sections"><a href="#privacysuraksha">Work</a><a href="#path">About</a><a href="/resume.pdf">Resume</a><a href="#contact">Contact</a><SoundToggle /></nav>
       </header>
 
       {exhibit === 0 ? (

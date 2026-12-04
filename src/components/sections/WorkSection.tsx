@@ -118,7 +118,6 @@ function Row({ row, i }: { row: WorkRow; i: number }) {
           {row.detail === "tender" && <TenderFlow />}
           {row.detail === "factory" && <RuleDiff />}
           {row.detail === "look" && <Look row={row} />}
-          {row.caseSlug && <a className="sx-case" href={`/work/${row.caseSlug}`}>Read the case study <span aria-hidden="true">→</span></a>}
         </div>
       </div>
     </li>

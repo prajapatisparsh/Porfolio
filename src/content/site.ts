@@ -139,7 +139,6 @@ export type WorkRow = {
   image?: string;
   vignette?: string;
   detail: "rbac" | "tender" | "factory" | "look";
-  caseSlug?: string; // its case-study page, /work/<caseSlug>
   points?: string[];
 };
 
@@ -153,7 +152,6 @@ export const work: WorkRow[] = [
     hrefLabel: "linkbell.co",
     image: "/shots/linkbell.jpg",
     detail: "rbac",
-    caseSlug: "link-bell-loan-crm",
   },
   {
     id: "monitors",
@@ -166,7 +164,6 @@ export const work: WorkRow[] = [
     detail: "look",
     points: ["Domain expiry comes from an RDAP lookup engine.", "SSL expiry and uptime sit on the same timeline.", "BullMQ schedules the checks and the alerts.", "The admin panel sits behind JWT auth."],
     vignette: "pulse",
-    caseSlug: "domain-ssl-uptime-monitor",
   },
   {
     id: "incident",
@@ -184,7 +181,6 @@ export const work: WorkRow[] = [
     tech: ["Python", "Prefect", "FastAPI", "OpenAI", "Qdrant", "MariaDB", "S3", "Docker"],
     preview: "checklist",
     detail: "tender",
-    caseSlug: "ai-tender-bid-intelligence",
   },
   {
     id: "factory",
@@ -197,7 +193,6 @@ export const work: WorkRow[] = [
     hrefLabel: "GitHub",
     vignette: "agents",
     detail: "factory",
-    caseSlug: "ai-factory-multi-agent",
   },
   {
     id: "repoeval",
