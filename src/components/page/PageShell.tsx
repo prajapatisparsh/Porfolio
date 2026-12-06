@@ -6,7 +6,6 @@ import { contact, profile } from "@/content/site";
 const NAV: [string, string][] = [
   ["/", "Home"],
   ["/work", "Work"],
-  ["/hire", "Hire me"],
   ["/guides/dpdp-consent-implementation", "DPDP guide"],
 ];
 

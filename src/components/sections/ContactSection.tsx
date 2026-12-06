@@ -8,7 +8,6 @@ import { floorPaths } from "./floorGrid";
 
 const SITE_PAGES: [string, string][] = [
   ["/work", "Work"],
-  ["/hire", "Hire me"],
   ["/guides/dpdp-consent-implementation", "DPDP guide"],
   ["/now", "Now"],
   ["/uses", "Uses"],

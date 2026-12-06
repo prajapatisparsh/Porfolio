@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { profile } from "@/content/site";
 import { now, NOW_UPDATED } from "@/content/pages";
-import { HireCta, JsonLd, PageShell } from "@/components/page/PageShell";
+import { JsonLd, PageShell } from "@/components/page/PageShell";
 import { abs, breadcrumbs, pageMeta, PERSON_ID } from "@/lib/pageMeta";
 
 const PATH = "/now";
 const TITLE = "Now · Sparsh Prajapati";
-const DESCRIPTION = "What Sparsh Prajapati, full-stack engineer in Gurugram, is working on right now: PrivacySuraksha at Cloudzent, writing about DPDP consent, and open to freelance work.";
+const DESCRIPTION = "What Sparsh Prajapati, full-stack engineer in Gurugram, is working on right now: PrivacySuraksha at Cloudzent and writing about DPDP consent.";
 
 export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: PATH });
 
@@ -42,7 +42,6 @@ export default function Now() {
       <p className="pg-note">
         This is a <a href="https://nownownow.com/about" rel="noopener noreferrer" target="_blank">now page</a>. The tools I use are on <Link href="/uses">/uses</Link>.
       </p>
-      <HireCta />
     </PageShell>
   );
 }

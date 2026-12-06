@@ -199,8 +199,4 @@ export const now: { h: string; items: (string | [string, string])[] }[] = [
       ...writing.map((w): [string, string] => [`${w.title}: ${w.about}, on Hashnode`, w.href]),
     ],
   },
-  {
-    h: "Open to",
-    items: ["Freelance projects and remote roles, including with teams outside India. India Standard Time (UTC+5:30)."],
-  },
 ];
