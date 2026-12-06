@@ -54,8 +54,8 @@ export function personSchema() {
         inLanguage: "en-IN",
         dateCreated: profile.since,
         dateModified: new Date().toISOString().slice(0, 10),
-        // the hire page, case studies and guide: linked at the foot of the page, and listed here and in the sitemap for crawlers
-        relatedLink: [`${profile.url}/hire`, `${profile.url}/work`, ...cases.map((c) => `${profile.url}/work/${c.slug}`), `${profile.url}/guides/dpdp-consent-implementation`],
+        // the reading pages are for search engines and AI tools, not visitors: never linked from the page itself, only listed here, in the sitemap and in llms.txt
+        relatedLink: [`${profile.url}/hire`, `${profile.url}/work`, ...cases.map((c) => `${profile.url}/work/${c.slug}`), `${profile.url}/guides/dpdp-consent-implementation`, `${profile.url}/now`, `${profile.url}/uses`],
         hasPart: { "@type": "ItemList", name: "Selected work", itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: p })) },
       },
     ],
