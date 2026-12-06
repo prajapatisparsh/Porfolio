@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   publisher: profile.name,
   // the live address: share cards (LinkedIn, X, Slack) need absolute image URLs that resolve
   metadataBase: new URL("https://sparshprajapati.com"),
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: profile.name }] } },
   openGraph: {
     title: `${profile.name} · ${profile.role}`,
     description: "The interface and the system underneath it. Edit a consent record in a live Merkle tree and watch the proof fail.",

@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { profile, writing } from "@/content/site";
+import { GUIDE } from "@/content/pages";
 import { HireCta, JsonLd, PageShell } from "@/components/page/PageShell";
 import { abs, breadcrumbs, pageMeta, PERSON_ID, personRef } from "@/lib/pageMeta";
 
-const PATH = "/guides/dpdp-consent-implementation";
-const TITLE = "DPDP Act consent implementation: a developer's checklist (2026)";
-const DESCRIPTION = "How to implement consent under India's DPDP Act and DPDP Rules 2025: notices, consent capture, Indian languages, consent records you can prove, withdrawal, children and breaches.";
-const PUBLISHED = "2026-12-04";
+// title, description and date live in src/content/pages.ts, so the RSS feed reads the same ones
+const { path: PATH, title: TITLE, description: DESCRIPTION, published: PUBLISHED } = GUIDE;
 const UPDATED = "2026-12-04";
 
 export const metadata = pageMeta({ title: TITLE, description: DESCRIPTION, path: PATH, type: "article" });
