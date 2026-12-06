@@ -10,6 +10,13 @@ const NAV: [string, string][] = [
   ["/guides/dpdp-consent-implementation", "DPDP guide"],
 ];
 
+// the small pages personal-site directories look for (nownownow.com, uses.tech, Kagi Small Web)
+const FOOT: [string, string][] = [
+  ["/now", "Now"],
+  ["/uses", "Uses"],
+  ["/feed.xml", "RSS"],
+];
+
 export function JsonLd({ data }: { data: object }) {
   // "<" escaped so the JSON can never close the script tag
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
@@ -41,6 +48,9 @@ export function PageShell({ current, children }: { current?: string; children: R
             {contact.links.map((l) => (
               <li key={l.label}><a href={l.href} {...(/^https?:/.test(l.href) ? { rel: "me noopener noreferrer", target: "_blank" } : {})}>{l.label}</a></li>
             ))}
+          </ul>
+          <ul>
+            {FOOT.map(([href, label]) => (<li key={href}><a href={href}>{label}</a></li>))}
           </ul>
         </div>
       </footer>

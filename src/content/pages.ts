@@ -169,3 +169,38 @@ export const cases: Case[] = [
     links: [["monitors.cloudzent.com", "https://monitors.cloudzent.com"]],
   },
 ];
+
+// When the case studies and the guide went up (the commit that added them): the RSS feed's dates.
+export const CASES_PUBLISHED = "2026-12-04";
+export const GUIDE = {
+  path: "/guides/dpdp-consent-implementation",
+  title: "DPDP Act consent implementation: a developer's checklist (2026)",
+  description: "How to implement consent under India's DPDP Act and DPDP Rules 2025: notices, consent capture, Indian languages, consent records you can prove, withdrawal, children and breaches.",
+  published: "2026-12-04",
+};
+
+// /now (nownownow.com convention): what I'm focused on at the moment. Facts only, from src/content/site.ts.
+// Change the date whenever the list changes: the page shows it.
+export const NOW_UPDATED = "2026-12-06";
+// an item is plain text, or [text, link]
+export const now: { h: string; items: (string | [string, string])[] }[] = [
+  {
+    h: "Work",
+    items: [
+      "Associate Software Developer at Cloudzent in Gurugram, since July 2025.",
+      "Primary developer of PrivacySuraksha, a DPDP consent platform: the consent widget, the PII scanners and the signed consent ledger.",
+      "Also on the AI CRM layer, the tender bid pipeline and internal automations.",
+    ],
+  },
+  {
+    h: "Writing",
+    items: [
+      ["A developer's checklist for DPDP consent, on this site", GUIDE.path],
+      ...writing.map((w): [string, string] => [`${w.title}: ${w.about}, on Hashnode`, w.href]),
+    ],
+  },
+  {
+    h: "Open to",
+    items: ["Freelance projects and remote roles, including with teams outside India. India Standard Time (UTC+5:30)."],
+  },
+];
