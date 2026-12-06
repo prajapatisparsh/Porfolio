@@ -6,6 +6,16 @@ import { useHall } from "@/lib/store";
 import { Ground } from "./Ground";
 import { floorPaths } from "./floorGrid";
 
+const SITE_PAGES: [string, string][] = [
+  ["/work", "Work"],
+  ["/hire", "Hire me"],
+  ["/guides/dpdp-consent-implementation", "DPDP guide"],
+  ["/now", "Now"],
+  ["/uses", "Uses"],
+  ["/credits", "Credits"],
+  ["/feed.xml", "RSS"],
+];
+
 const FLOOR_SVG = floorPaths(1000, 1000);
 
 async function copyText(text: string) {
@@ -106,6 +116,12 @@ export function ContactSection() {
         <LedgerCallback />
         <div className="ct-base">
           <p>{contact.place}</p>
+          {/* the reading pages, reachable from the home page for people and crawlers */}
+          <nav className="ct-pages" aria-label="More pages">
+            <ul>
+              {SITE_PAGES.map(([href, label]) => (<li key={href}><a href={href}>{label}</a></li>))}
+            </ul>
+          </nav>
           <p>{contact.colophon}</p>
         </div>
       </div>

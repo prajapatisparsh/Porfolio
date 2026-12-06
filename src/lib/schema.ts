@@ -54,7 +54,7 @@ export function personSchema() {
         inLanguage: "en-IN",
         dateCreated: profile.since,
         dateModified: new Date().toISOString().slice(0, 10),
-        // the hire page, case studies and guide: not linked from the page itself, listed here and in the sitemap for crawlers
+        // the hire page, case studies and guide: linked at the foot of the page, and listed here and in the sitemap for crawlers
         relatedLink: [`${profile.url}/hire`, `${profile.url}/work`, ...cases.map((c) => `${profile.url}/work/${c.slug}`), `${profile.url}/guides/dpdp-consent-implementation`],
         hasPart: { "@type": "ItemList", name: "Selected work", itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: p })) },
       },

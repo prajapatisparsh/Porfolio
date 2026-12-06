@@ -555,6 +555,9 @@
 .ct-writing span { font-size: 13px; color: var(--muted); }
 .ct .sx-rule { margin: clamp(40px, 4vw, 64px) 0 22px; }
 .ct-base { display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.ct-pages ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
+.ct-pages a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--edge); text-underline-offset: 3px; }
+.ct-pages a:hover { color: var(--head); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 1180px) {
