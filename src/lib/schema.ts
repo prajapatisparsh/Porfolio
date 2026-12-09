@@ -37,6 +37,8 @@ export function personSchema() {
         hasOccupation: { "@type": "Occupation", name: profile.employer.title, occupationLocation: { "@type": "City", name: profile.place.city } },
         nationality: { "@type": "Country", name: "India" },
         homeLocation: { "@type": "Place", name: profile.place.label },
+        // availability for work, for search and answer engines; the page itself no longer shows this line
+        seeks: { "@type": "Demand", description: contact.open },
         alumniOf: edu,
         knowsAbout,
         sameAs,

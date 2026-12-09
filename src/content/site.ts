@@ -274,6 +274,7 @@ export const writing = [
 
 export const contact = {
   line: "Let's build something you can verify.",
+  // not shown on the page (user, 2026-12-09); only for machines: the Person's `seeks` in the JSON-LD and /llms.txt
   open: "Open to freelance projects and remote roles, including with teams outside India.",
   email: "sparshprajapati2002@gmail.com",
   links: [

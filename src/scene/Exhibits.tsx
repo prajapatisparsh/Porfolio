@@ -34,10 +34,12 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
     const k = (camera as THREE.PerspectiveCamera).aspect < 0.8 ? 0.7 : 1;
     refs.forEach((r, i) => {
       if (r.current) r.current.scale.setScalar(k);
-      const target = i === exhibit ? diveLift : 0;
-      // tab switch: outgoing exhibit clears fast (less double drawing). Scroll: follow the scroll gently.
-      const rate = i !== exhibit ? 8 : 2.2;
-      rise.current[i] = still || reducedMotion() ? target : THREE.MathUtils.damp(rise.current[i], target, rate, dt);
+      // tab switch: the outgoing exhibit sinks at the same pace the next one rises (it used to clear ~4× faster,
+      // which read as a jump), and the next one starts rising once the outgoing one is mostly under the floor,
+      // so the two never cross on the plinth and at most two are drawn for a moment. Scroll: follows the scroll.
+      const othersDown = rise.current.every((v, j) => j === i || v < 0.45);
+      const target = i === exhibit && othersDown ? diveLift : 0;
+      rise.current[i] = still || reducedMotion() ? (i === exhibit ? diveLift : 0) : THREE.MathUtils.damp(rise.current[i], target, 2.2, dt);
       const v = rise.current[i];
       if (!r.current) return;
       r.current.visible = v > 0.3; // below ~0.3 the exhibit is entirely under the floor; hiding it keeps it out of the open shaft

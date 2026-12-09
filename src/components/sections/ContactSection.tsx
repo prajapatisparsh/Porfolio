@@ -90,7 +90,6 @@ export function ContactSection() {
             ))}
           </ul>
         </div>
-        <p className="ct-open" data-reveal>{contact.open}</p>
         <div className="ct-writing" data-reveal>
           <h3 className="ct-writing-h mono">Writing</h3>
           <ul>

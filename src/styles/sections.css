@@ -80,7 +80,6 @@
 .sx-body { font-size: 17px; line-height: 1.66; color: #c4cbd5; max-width: 60ch; text-wrap: pretty; }
 .sx-body + .sx-body { margin-top: 14px; }
 .sx-meta { font-size: 13px; line-height: 1.4; color: var(--muted); }
-.ct-open { margin-top: clamp(28px, 3vw, 44px); font-size: clamp(16px, 1.4vw, 19px); color: var(--fg); }
 .sx-fine { font-family: var(--font-mono), monospace; font-size: 12px; color: var(--muted); }
 .sx-rule { border: 0; height: 1px; background: var(--line); margin: 40px 0; }
 
