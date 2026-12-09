@@ -42,11 +42,28 @@ serve() {
   docker run -d --name "$NAME" -p "$PORT:8443" \
     -v "$SITE:/usr/share/nginx/html:ro" -v "$PWD/chaos/nginx.conf:/etc/nginx/conf.d/default.conf:ro" \
     -v "$PWD/chaos/.certs:/etc/nginx/certs:ro" "$NGINX" >/dev/null
-  for _ in $(seq 50); do curl -skf -o /dev/null "https://localhost:$PORT/" && return 0; sleep 0.2; done
+  for _ in $(seq 50); do curl -skf -o /dev/null "https://localhost:$PORT/" && { settle; return 0; }; sleep 0.2; done
   echo "nginx did not come up"; docker logs "$NAME" | tail -5; return 1
 }
-pumba() { docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$PUMBA" "$@"; }
-pumba_bg() { docker run -d --name "pumba-$NAME" -v /var/run/docker.sock:/var/run/docker.sock "$PUMBA" "$@" >/dev/null; sleep 3; }
+# Chrome closes its open HTTP/2 connections (net::ERR_NETWORK_CHANGED on every request in flight) whenever an address
+# on any of the machine's interfaces changes, and a new container's interface keeps changing for a second or two after
+# it starts (on IPv6 hosts its link-local address is checked for duplicates, then confirmed). So before each load, wait
+# until the address list has been still for 1 s; a change before Chrome starts does no harm.
+settle() {
+  command -v ip >/dev/null || return 0
+  local prev="" cur still=0
+  for _ in $(seq 40); do
+    cur="$(ip -o addr show 2>/dev/null | sed -E 's/(valid|preferred)_lft [^ ]+//g')"   # lifetimes tick every second
+    if [ "$cur" = "$prev" ]; then still=$((still + 1)); [ "$still" -ge 4 ] && return 0; else still=0; prev="$cur"; fi
+    sleep 0.25
+  done
+  echo "note: the network did not settle in 10 s"
+}
+# Pumba only needs the Docker socket: --network none keeps its own container from adding an interface mid-load (which
+# would break the page's connections as above, a fault nobody asked for). Its netem and iptables helpers join the
+# target container's network, so they add none either.
+pumba() { docker run --rm --network none -v /var/run/docker.sock:/var/run/docker.sock "$PUMBA" "$@"; }
+pumba_bg() { docker run -d --name "pumba-$NAME" --network none -v /var/run/docker.sock:/var/run/docker.sock "$PUMBA" "$@" >/dev/null; sleep 3; }
 pumba_stop() { docker stop -t 10 "pumba-$NAME" >/dev/null 2>&1; docker rm -f "pumba-$NAME" >/dev/null 2>&1; }
 
 # does this kernel have netem? (the sandboxes some CI and cloud agents run in do not; GitHub's Ubuntu runners do)
@@ -63,13 +80,14 @@ probe() { node chaos/probe.mjs --url "https://localhost:$PORT/" --gl "$GL" --tim
 
 fail=0
 for s in "${SCENARIOS[@]}"; do
+  echo "$(date -u +%H:%M:%S.%3N) $s"   # to line up with the address log in CI
   serve || exit 1
   THROTTLE=(); out="$RESULTS/$s.jsonl"
   case "$s" in
     clean)   probe "$s" >>"$out" || fail=1 ;;
     4g)      shape 75 9000;  probe "$s" >>"$out" || fail=1; pumba_stop ;;
     3g)      shape 200 1600; probe "$s" >>"$out" || fail=1; pumba_stop ;;
-    lossy)   shape 75 9000; docker run -d --name "pumba-loss-$NAME" -v /var/run/docker.sock:/var/run/docker.sock "$PUMBA" iptables --duration 10m loss --probability 0.1 "$NAME" >/dev/null; sleep 3
+    lossy)   shape 75 9000; docker run -d --name "pumba-loss-$NAME" --network none -v /var/run/docker.sock:/var/run/docker.sock "$PUMBA" iptables --duration 10m loss --probability 0.1 "$NAME" >/dev/null; sleep 3
              probe "$s" --fault >>"$out" || fail=1; docker stop -t 10 "pumba-loss-$NAME" >/dev/null 2>&1; docker rm -f "pumba-loss-$NAME" >/dev/null 2>&1; pumba_stop ;;
     stall)   shape 200 1600; probe "$s" --fault >>"$out" & p=$!; sleep 0.8; pumba pause --duration 6s "$NAME" >/dev/null 2>&1; wait $p || fail=1; pumba_stop ;;
     restart) shape 200 1600; probe "$s" --fault >>"$out" & p=$!; sleep 0.8; pumba restart --timeout 0s "$NAME" >/dev/null 2>&1; wait $p || fail=1; pumba_stop ;;

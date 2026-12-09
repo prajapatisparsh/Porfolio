@@ -3,7 +3,8 @@
 #   lighthouse mobile Lighthouse on the built site; accessibility, best practices and SEO must stay at 95+,
 #              performance below 65 is a warning (scores move a few points between runs)
 #   chaos      the loader under Pumba faults (chaos/run.sh): latency, bandwidth, packet loss, a frozen, restarted
-#              and killed server. GitHub's Ubuntu runners have netem, so the network faults are real here.
+#              and killed server. The runner's kernel ships netem in linux-modules-extra; the job installs it so
+#              latency and bandwidth are real network faults (if that fails, run.sh uses Chrome's throttling).
 # Reports are kept as workflow artifacts; nothing is uploaded anywhere else.
 name: CI
 on:
@@ -74,6 +75,13 @@ jobs:
           docker pull nginx:alpine
           docker pull ghcr.io/alexei-led/pumba:latest
           docker pull ghcr.io/alexei-led/pumba-alpine-nettools:latest
+      - name: netem
+        continue-on-error: true
+        run: |
+          sudo modprobe sch_netem 2>/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q "linux-modules-extra-$(uname -r)" && sudo modprobe sch_netem; }
+      # every address and link change on the runner, timestamped: a change during a load breaks Chrome's connections
+      - name: Watch the network
+        run: mkdir -p chaos/results && (nohup ip -ts monitor address link > chaos/results/netlink.log 2>&1 &)
       - run: chaos/run.sh
       - if: always()
         uses: actions/upload-artifact@v4
