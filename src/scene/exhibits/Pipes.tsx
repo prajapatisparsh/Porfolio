@@ -2,32 +2,25 @@
 import * as THREE from "three";
 import { reducedMotion } from "@/lib/motion";
 import { useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useLoader } from "@react-three/fiber";
 import { RoundedBox } from "@react-three/drei";
 import { makeGlass } from "../glass";
 import { makeEdgeMaterial } from "../edgeMaterial";
+import { GlbMeshLoader } from "../glbMesh";
 
 // Exhibit 2: a chunked SQL Server -> Postgres sync, as two glass pipes with a break between them.
 // Amber chunks travel along the left pipe and queue at the cut. When reconnected they flow through.
 const R = 0.46, LEN = 5.3, GAP = 0.3, Y = 1.45;
 
+// The stand is one welded solid modelled in Sculta (assets/3d/pipe-stand.sculta, built with `npm run models`):
+// bevelled base plate with four bolts through real holes, gussets, column, yoke and a saddle with clamp ears.
+// Only its geometry is used; the material stays the hall's tuned steel.
+const STAND_URL = "/models/pipe-stand.glb";
+
 function Stand({ x }: { x: number }) {
   const steel = useMemo(() => new THREE.MeshStandardMaterial({ color: "#6a737d", metalness: 0.95, roughness: 0.28, envMapIntensity: 1.6 }), []);
-  return (
-    <group position={[x, 0, 0]}>
-      <mesh material={steel} position={[0, (Y - R) / 2 - 0.02, 0]}><boxGeometry args={[0.1, Y - R - 0.04, 0.1]} /></mesh>
-      {/* base plate with four bolts */}
-      <mesh material={steel} position={[0, 0.016, 0]}><boxGeometry args={[0.46, 0.032, 0.34]} /></mesh>
-      {[[-0.17, -0.11], [0.17, -0.11], [-0.17, 0.11], [0.17, 0.11]].map(([bx, bz], k) => (
-        <mesh key={k} material={steel} position={[bx, 0.04, bz]}><cylinderGeometry args={[0.018, 0.018, 0.02, 10]} /></mesh>
-      ))}
-      {/* saddle clamp: a half ring cupping the underside of the pipe, on a short yoke */}
-      <mesh material={steel} position={[0, Y - R - 0.03, 0]}><boxGeometry args={[0.14, 0.06, R * 1.5]} /></mesh>
-      <mesh material={steel} position={[0, Y, 0]} rotation={[0, Math.PI / 2, Math.PI]}>
-        <torusGeometry args={[R + 0.035, 0.03, 10, 40, Math.PI]} />
-      </mesh>
-    </group>
-  );
+  const geometry = useLoader(GlbMeshLoader, STAND_URL);
+  return <mesh geometry={geometry} material={steel} position={[x, 0, 0]} />;
 }
 
 export function Pipes({ connected = false, still = false }: { connected?: boolean; still?: boolean }) {

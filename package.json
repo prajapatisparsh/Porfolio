@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "npx serve out -l 3000",
     "typecheck": "tsc --noEmit",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "models": "npx -y sculta-3d@0.4.6 eval --strict --out public/models/pipe-stand.glb assets/3d/pipe-stand.sculta"
   },
   "dependencies": {
     "@react-three/drei": "10.7.9",
