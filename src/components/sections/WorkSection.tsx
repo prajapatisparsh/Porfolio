@@ -42,13 +42,16 @@ function MiniUI({ kind }: { kind: NonNullable<WorkRow["preview"]> }) {
   );
 }
 
+// Screenshots sit in aria-hidden previews (the row's text says the same), but crawlers and image search read the alt.
+const shotAlt = (row: WorkRow) => `${row.name} homepage${row.hrefLabel ? ` (${row.hrefLabel})` : ""}`;
+
 function Preview({ row }: { row: WorkRow }) {
   return (
     <div className="wk-preview" aria-hidden="true">
       <div className="wk-preview-bar"><span className="sx-status" /><span>{row.hrefLabel && row.href?.includes(".") && !row.href.includes("github") ? row.hrefLabel : row.id}</span></div>
       {row.image ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={row.image} alt="" loading="lazy" decoding="async" />
+        <img src={row.image} alt={shotAlt(row)} loading="lazy" decoding="async" />
       ) : row.preview ? (
         <MiniUI kind={row.preview} />
       ) : null}
@@ -69,7 +72,7 @@ function Look({ row }: { row: WorkRow }) {
       <div className="wk-look-shot" aria-hidden="true">
         {row.image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={row.image} alt="" loading="lazy" decoding="async" />
+          <img src={row.image} alt={shotAlt(row)} loading="lazy" decoding="async" />
         ) : row.preview ? (
           <MiniUI kind={row.preview} />
         ) : null}

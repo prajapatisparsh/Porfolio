@@ -33,7 +33,8 @@ class HallBoundary extends Component<{ onFail: () => void; children: ReactNode }
 function HallPoster() {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src="/hero-poster.webp" alt="" aria-hidden="true" className="hall-poster" width={1600} height={900} fetchPriority="high" />
+    // shown only when the live hall cannot run, so it stands in for the hero and is described
+    <img src="/hero-poster.webp" alt="A dark vaulted test hall at night: a Merkle tree of dark metal blocks with amber edges stands under a cold beam of light, reflected in a wet steel floor." className="hall-poster" width={1600} height={900} fetchPriority="high" />
   );
 }
 
