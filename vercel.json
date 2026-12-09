@@ -57,7 +57,7 @@
       ]
     },
     {
-      "source": "/(tex|env|fonts|shots)/(.*)",
+      "source": "/(tex|env|fonts|shots|models)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
