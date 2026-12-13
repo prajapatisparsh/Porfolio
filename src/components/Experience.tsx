@@ -38,6 +38,14 @@ function HallPoster() {
   );
 }
 
+// Only this wrapper follows the dive: subscribing in Experience re-rendered the whole page, and the whole 3D scene,
+// on every scroll event through the hero.
+const overlay = <HallOverlay />;
+function OverlayFade() {
+  const dive = useHall((s) => s.dive);
+  return <div style={{ opacity: Math.max(0, 1 - dive * 12), visibility: dive > 0.12 ? "hidden" : "visible" }}>{overlay}</div>;
+}
+
 type Mode = { kind: "still"; shot: string } | { kind: "sections" } | { kind: "vignettes" } | { kind: "site" };
 
 export function Experience() {
@@ -45,8 +53,20 @@ export function Experience() {
   const [hero, setHero] = useState<HTMLElement | null>(null);
   const [active, setActive] = useState(true);
   const [wrap, setWrap] = useState<HTMLElement | null>(null);
-  const dive = useHall((s) => s.dive);
   const [ready, setReady] = useState(false);
+  // the vignette canvas mounts once the loader has faded and the main thread is idle, so its 8 scenes, textures and
+  // shader compiles don't land on the loader's fade or the hall's first frames
+  const [vig, setVig] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    let idle = 0, late = 0;
+    const show = () => setVig(true);
+    const t = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(show, { timeout: 1500 });
+      else late = window.setTimeout(show, 1);
+    }, 1000);
+    return () => { clearTimeout(t); clearTimeout(late); if (idle) window.cancelIdleCallback(idle); };
+  }, [ready]);
   // the live hall has drawn its first frames (ready can also come from the 20 s cap, before the hall is up)
   const [hallUp, setHallUp] = useState(false);
   const [gl, setGl] = useState<"unknown" | "ok" | "none">("unknown");
@@ -74,7 +94,7 @@ export function Experience() {
       const r = wrap.getBoundingClientRect(), total = r.height - vh;
       const d = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
       const prev = hall.get().dive; if (d > 0.04 && d < 1 && Math.abs(d - prev) > 0.004) play("whoosh", { intensity: Math.min(1, Math.abs(d - prev) * 25) });
-      hall.set({ dive: d });
+      if (d !== prev) hall.set({ dive: d }); // past the hero the dive stays at 1: no need to wake every subscriber per scroll event
     };
     onScroll(); window.addEventListener("scroll", onScroll, { passive: true }); window.addEventListener("resize", onScroll);
     vv?.addEventListener("resize", onScroll);
@@ -100,13 +120,13 @@ export function Experience() {
             {(gl !== "ok" || !hallUp) && <HallPoster />}
             {gl === "ok" && <HallBoundary onFail={() => setGl("none")}><Stage shotId="S01" active={active} dragEl={hero} onFail={() => setGl("none")} /></HallBoundary>}
           </div>
-          <div style={{ opacity: Math.max(0, 1 - dive * 12), visibility: dive > 0.12 ? "hidden" : "visible" }}><HallOverlay /></div>
+          <OverlayFade />
           {gl !== "none" && <DiveLabels />}
         </section>
       </div>
       <Sections />
       {/* the vignette canvas (8 small scenes) starts only after the hall is up, so first load compiles one scene at a time */}
-      {ready && gl === "ok" && <VignetteLayer />}
+      {vig && gl === "ok" && <VignetteLayer />}
       <SmoothScroll />
       <Loader ready={ready} />
     </main>

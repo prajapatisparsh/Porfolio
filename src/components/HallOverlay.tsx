@@ -5,17 +5,27 @@ import { useEffect, useRef, useState } from "react";
 function LeafLeader({ from }: { from: React.RefObject<HTMLElement | null> }) {
   const line = useRef<SVGLineElement>(null), dot = useRef<SVGCircleElement>(null), svg = useRef<SVGSVGElement>(null);
   useEffect(() => {
-    let raf = 0;
+    let raf = 0, last = "", hidAt = -1e9;
     const tick = () => {
       const l = window.__leaf0, a = from.current, s = svg.current;
       if (l && a && s && line.current && dot.current) {
-        const r = a.getBoundingClientRect(), sr = s.getBoundingClientRect();
         const show = l.on && window.innerWidth > 760;
-        s.style.opacity = show ? "1" : "0";
-        const x1 = r.right - sr.left + 12, y1 = r.top - sr.top + r.height / 2;
-        line.current.setAttribute("x1", String(x1)); line.current.setAttribute("y1", String(y1));
-        line.current.setAttribute("x2", String(l.x)); line.current.setAttribute("y2", String(l.y));
-        dot.current.setAttribute("cx", String(l.x)); dot.current.setAttribute("cy", String(l.y));
+        const op = show ? "1" : "0";
+        if (s.style.opacity !== op) { s.style.opacity = op; if (!show) hidAt = performance.now(); }
+        // once the leader has faded out (scrolled, another exhibit, phones) there is nothing to measure or move;
+        // it keeps tracking through its 0.4 s fade, as before
+        if (show || performance.now() - hidAt < 500) {
+          const r = a.getBoundingClientRect(), sr = s.getBoundingClientRect();
+          const x1 = r.right - sr.left + 12, y1 = r.top - sr.top + r.height / 2;
+          const key = `${x1},${y1},${l.x},${l.y}`;
+          // touch the SVG only when something moved, so a still camera costs no style or paint work
+          if (key !== last) {
+            last = key;
+            line.current.setAttribute("x1", String(x1)); line.current.setAttribute("y1", String(y1));
+            line.current.setAttribute("x2", String(l.x)); line.current.setAttribute("y2", String(l.y));
+            dot.current.setAttribute("cx", String(l.x)); dot.current.setAttribute("cy", String(l.y));
+          }
+        }
       }
       raf = requestAnimationFrame(tick);
     };

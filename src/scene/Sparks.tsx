@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
+import { reducedMotion } from "@/lib/motion";
 
 // A short burst of sparks where the tampered leaf hits the floor. Runs once per failure; still frames show a mid-burst pose.
 const N = 90;
@@ -19,7 +20,7 @@ export function Sparks({ active, position, still = false }: { active: boolean; p
   const t = useRef(-1);
   const was = useRef(false);
   useFrame((_, dt) => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = reducedMotion();
     if (active && !was.current) t.current = still ? 0.35 : 0;
     was.current = active;
     if (!active || reduced) { mat.opacity = 0; return; }
