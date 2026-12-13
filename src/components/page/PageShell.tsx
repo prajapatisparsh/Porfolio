@@ -7,6 +7,7 @@ const NAV: [string, string][] = [
   ["/", "Home"],
   ["/work", "Work"],
   ["/guides/dpdp-consent-implementation", "DPDP guide"],
+  ["/hire", "Hire"],
 ];
 
 // the small pages personal-site directories look for (nownownow.com, uses.tech, Kagi Small Web)
