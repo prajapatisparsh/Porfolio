@@ -15,6 +15,7 @@ import { reportLoad } from "@/lib/loadProgress";
 import { Haze } from "./Haze";
 import { SHOTS, VAULT, type Shot } from "./shots";
 import { hallEnv } from "./hallEnv";
+import { reducedMotion } from "@/lib/motion";
 
 declare global { interface Window { __frames?: number; __ready?: boolean; __still?: boolean; __leaf0?: { x: number; y: number; on: boolean } } }
 
@@ -62,7 +63,7 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
     return () => { el.removeEventListener("pointerdown", down); window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
   }, [el]);
   useFrame((_, dt) => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = reducedMotion();
     if (!drag.current) { yaw.current += vel.current; vel.current *= Math.pow(0.04, dt); idle.current += dt; }
     // idle sway: a small bounded swing around where the visitor left the camera (never accumulates, same at any frame rate)
     const sway = reduced ? 0 : 0.03 * Math.sin(idle.current * 0.22) * THREE.MathUtils.smoothstep(idle.current, 3, 7);
@@ -93,20 +94,23 @@ function OrbitRig({ el }: { el: HTMLElement | null }) {
   return null;
 }
 
+// The live wrappers subscribe to coarse flags only; the dive itself is read each frame (no re-render per scroll event).
 function HazeLive({ still }: { still: boolean }) {
-  const dive = useHall((s) => s.dive);
-  return <group visible={still || dive < 0.2}><Haze still={still} /></group>;
+  const shallow = useHall((s) => s.dive < 0.2);
+  return <group visible={still || shallow}><Haze still={still} /></group>;
 }
 
 function ShaftLive({ still, shot }: { still: boolean; shot: Shot }) {
   const small = typeof window !== "undefined" && Math.min(window.innerWidth, window.innerHeight) < 600;
-  const dive = useHall((s) => s.dive);
-  const open = still ? (shot.state === "open" ? 1 : 0) : THREE.MathUtils.clamp((dive - 0.15) / 0.23, 0, 1);
+  const diving = useHall((s) => s.dive > 0.04);
+  const fixed = shot.state === "open" ? 1 : 0;
+  const open = () => still ? fixed : THREE.MathUtils.clamp((hall.get().dive - 0.15) / 0.23, 0, 1);
+  const hole = () => SHAFT.r * THREE.MathUtils.smoothstep(open(), 0, 1);
   const liveEx = useHall((s) => s.exhibit), liveT = useHall((s) => s.tampered);
-  const ex = still ? shot.exhibit : dive > 0.04 ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
+  const ex = still ? shot.exhibit : diving ? -1 : liveEx, failed = still ? shot.state === "tampered" : liveT;
   // amber pool under the queued cubes; orange pool where the failed leaf touches the floor (Astra r29)
   const hot: FloorHot = ex === 1 ? { x: -1.15, z: 2.6, rx: 1.4, rz: 0.75, color: "#ff9208", k: 0.32 } : ex === 0 && failed ? { x: -3.05, z: 0.75, rx: 0.95, rz: 0.7, color: "#ff7400", k: 0.32 } : null;
-  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={SHAFT.r * THREE.MathUtils.smoothstep(open, 0, 1)} hot={hot} /><Shaft open={open} /></>;
+  return <><Floor radius={9.5} resolution={still ? 1024 : small ? 512 : 640} hole={hole} hot={hot} /><Shaft open={open} /></>;
 }
 
 function ReadySignal() {

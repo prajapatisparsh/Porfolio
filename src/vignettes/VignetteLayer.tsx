@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { Canvas, useThree } from "@react-three/fiber";
 import { View } from "@react-three/drei";
-import { VCtx, ViewClock, type VState } from "./core";
+import { VCtx, ViewClock, tex, type VState } from "./core";
 import { VIGNETTES } from "./scenes";
 
 /**
@@ -99,6 +99,38 @@ function Flush({ on }: { on: boolean }) {
   return null;
 }
 
+// Upload the shared textures and build the environment's reflection map in idle time, one per slice, so the first
+// scroll into a vignette doesn't stall on texture uploads and the PMREM pass. Same textures, same result, earlier.
+function Warm() {
+  const gl = useThree((s) => s.gl);
+  useEffect(() => {
+    const t = tex();
+    const jobs: (() => void)[] = [
+      ...Object.entries(t).filter(([k]) => k !== "env").map(([, x]) => () => gl.initTexture(x)),
+      () => {
+        // compiling a lit material against scene.environment makes the renderer convert the equirect once and cache it
+        const scene = new THREE.Scene(); scene.environment = t.env;
+        const geo = new THREE.PlaneGeometry(), mat = new THREE.MeshStandardMaterial();
+        scene.add(new THREE.Mesh(geo, mat));
+        gl.compile(scene, new THREE.PerspectiveCamera());
+        geo.dispose(); mat.dispose();
+      },
+    ];
+    let tid = 0, iid = 0, stop = false;
+    const ready = (x: THREE.Texture) => { const im = x.image as HTMLImageElement | undefined; return !!im && (im.complete ?? true) && (im.width ?? 0) > 0; };
+    const all = [...Object.entries(t).filter(([k]) => k !== "env").map(([, x]) => x), t.env];
+    const next = () => {
+      if (stop || !jobs.length) return;
+      if (!ready(all[all.length - jobs.length])) { tid = window.setTimeout(next, 250); return; }
+      const run = () => { if (stop) return; jobs.shift()?.(); next(); };
+      if ("requestIdleCallback" in window) iid = window.requestIdleCallback(run, { timeout: 2000 }); else tid = setTimeout(run, 50) as unknown as number;
+    };
+    next();
+    return () => { stop = true; clearTimeout(tid); if (iid) window.cancelIdleCallback(iid); };
+  }, [gl]);
+  return null;
+}
+
 export function VignetteLayer({ zIndex = 2, style }: { zIndex?: number; style?: CSSProperties }) {
   const slots = useSlots();
   const reduced = useReducedMotion();
@@ -124,6 +156,7 @@ export function VignetteLayer({ zIndex = 2, style }: { zIndex?: number; style?: 
       <Suspense fallback={null}>
         {slots.map((s) => <SlotView key={s.key} slot={s} reduced={reduced} report={report} />)}
         <Flush on={anyOn} />
+        <Warm />
       </Suspense>
     </Canvas>
   );

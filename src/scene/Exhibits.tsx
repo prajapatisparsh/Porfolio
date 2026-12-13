@@ -6,7 +6,7 @@ import { useFrame } from "@react-three/fiber";
 import { Merkle } from "./Merkle";
 import { Pipes } from "./exhibits/Pipes";
 import { GlassWall } from "./exhibits/GlassWall";
-import { useHall } from "@/lib/store";
+import { hall, useHall } from "@/lib/store";
 import { SceneNote } from "./HashLabels";
 
 // One exhibit stands on the central plinth at a time. Switching sinks the current one into the floor
@@ -22,15 +22,15 @@ export function Exhibits({ still = false, forced }: { still?: boolean; forced?: 
   const exportAt = useHall((s) => s.exportAt);
   const exports = useHall((s) => s.exports);
   const seam = useRef<THREE.Mesh>(null!);
-  const dive = useHall((s) => s.dive);
   // the exhibit stays up through small scrolls, then sinks with the scroll itself (not on a timer) into a still-closed floor while the camera rises,
   // so it lowers slowly as the floor opens and rises again when you scroll back
   const exhibit = forced ? forced.exhibit : liveExhibit;
-  const diveLift = forced ? 1 : 1 - THREE.MathUtils.smoothstep(dive, 0.01, 0.16);
   const tampered = forced ? !!forced.tampered : liveTampered;
   const refs = [useRef<THREE.Group>(null!), useRef<THREE.Group>(null!), useRef<THREE.Group>(null!)];
   const rise = useRef([exhibit === 0 ? 1 : 0, exhibit === 1 ? 1 : 0, exhibit === 2 ? 1 : 0]);
   useFrame(({ camera }, dt) => {
+    // read here, not subscribed: a subscription re-rendered all three exhibits on every scroll event
+    const diveLift = forced ? 1 : 1 - THREE.MathUtils.smoothstep(hall.get().dive, 0.01, 0.16);
     const k = (camera as THREE.PerspectiveCamera).aspect < 0.8 ? 0.7 : 1;
     refs.forEach((r, i) => {
       if (r.current) r.current.scale.setScalar(k);

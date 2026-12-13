@@ -74,7 +74,7 @@ const shader = {
 
 export type FloorHot = { x: number; z: number; rx: number; rz: number; color: string; k: number } | null;
 const POOL = new THREE.Color("#a3bcd8");
-export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0, hot = null }: { radius?: number; resolution?: number; strength?: number; hole?: number; hot?: FloorHot }) {
+export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0, hot = null }: { radius?: number; resolution?: number; strength?: number; hole?: number | (() => number); hot?: FloorHot }) {
   const hotRef = useRef(hot); hotRef.current = hot;
   const holeRef = useRef(hole); holeRef.current = hole;
   const [fCol, fNor, fRou, pud] = useTex(["/tex/floor_color.webp", "/tex/floor_normal.webp", "/tex/floor_rough.webp", "/tex/puddle.jpg"]);
@@ -96,7 +96,7 @@ export function Floor({ radius = 10, resolution = 1024, strength = 1.7, hole = 0
     return r;
   }, [fCol, fNor, fRou, pud, radius, resolution]);
   useFrame(() => { const u = (reflector.material as THREE.ShaderMaterial).uniforms; u.uStrength.value = strength; u.uPool.value.copy(POOL).multiplyScalar(1 - 0.5 * THREE.MathUtils.smoothstep(hall.get().dive, 0.1, 0.28));
-    u.uHole.value = holeRef.current; // (the skylight pool softens during the dive; the skylight itself dims in HallShell)
+    u.uHole.value = typeof holeRef.current === "function" ? holeRef.current() : holeRef.current; // (the skylight pool softens during the dive; the skylight itself dims in HallShell)
     const h = hotRef.current; if (h) { u.uHotPos.value.set(h.x, h.z); u.uHotR.value.set(h.rx, h.rz); u.uHotCol.value.set(h.color).multiplyScalar(h.k); } else u.uHotCol.value.setRGB(0, 0, 0); });
   return <primitive object={reflector} />;
 }

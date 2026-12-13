@@ -11,7 +11,8 @@ import { makeEdgeMaterial } from "./edgeMaterial";
 // one ring of light per layer of the stack; only the deepest ring (the Bitcoin anchor) is amber.
 export const SHAFT = { r: 1.7, depth: 15, rings: [1.6, 4.2, 6.8, 9.4, 12.0] };
 
-export function Shaft({ open = 0 }: { open?: number }) {
+// open can be a getter, read each frame, so the dive doesn't re-render the scene on every scroll event
+export function Shaft({ open = 0 }: { open?: number | (() => number) }) {
   const [wcol, wnor] = useTex(["/tex/wall_color.jpg", "/tex/wall_normal.jpg"]);
   const wall = useMemo(() => {
     const c = wcol.clone(), n = wnor.clone();
@@ -27,7 +28,15 @@ export function Shaft({ open = 0 }: { open?: number }) {
   const block = useMemo(() => makeEdgeMaterial({ half: new THREE.Vector3(0.6, 0.18, 0.14), edge: 0.022, glow: 0.9, roughnessMap: br, normalMap: bn }), [br, bn]);
   const hashes = useHall((s) => s.hashes);
   const collar = useRef<THREE.Group>(null!);
-  useFrame(() => { const v = THREE.MathUtils.smoothstep(open, 0, 0.6); collar.current.visible = v > 0.01; collar.current.scale.set(1, v, 1); });
+  const pit = useRef<THREE.Group>(null!);
+  const openRef = useRef(open); openRef.current = open;
+  useFrame(() => {
+    const o = typeof openRef.current === "function" ? openRef.current() : openRef.current;
+    const v = THREE.MathUtils.smoothstep(o, 0, 0.6); collar.current.visible = v > 0.01; collar.current.scale.set(1, v, 1);
+    // everything in the pit sits under the solid floor until the hatch opens (and the floor's mirror clips below it), so
+    // drawing it then only cost ~35 draw calls in each pass and in the shadow map. Its two lights stay on: they light the hall.
+    pit.current.visible = o > 0;
+  });
   const bolts = useMemo(() => Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2), []);
   return (
     <group>
@@ -37,6 +46,7 @@ export function Shaft({ open = 0 }: { open?: number }) {
       {bolts.map((a) => <mesh key={a} material={steel} position={[Math.cos(a) * (SHAFT.r + 0.14), 0.03, Math.sin(a) * (SHAFT.r + 0.14)]}><cylinderGeometry args={[0.035, 0.035, 0.03, 8]} /></mesh>)}
       </group>
       {/* shaft */}
+      <group ref={pit}>
       <mesh material={wall} position={[0, -SHAFT.depth / 2, 0]}><cylinderGeometry args={[SHAFT.r, SHAFT.r, SHAFT.depth, 64, 1, true]} /></mesh>
       {Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2).map((a) => (
         <mesh key={a} material={steel} position={[Math.cos(a) * (SHAFT.r - 0.06), -SHAFT.depth / 2, Math.sin(a) * (SHAFT.r - 0.06)]} rotation={[0, -a, 0]}>
@@ -59,6 +69,7 @@ export function Shaft({ open = 0 }: { open?: number }) {
         </group>
       </group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -SHAFT.depth + 0.002, 0]}><circleGeometry args={[SHAFT.r, 48]} /><meshStandardMaterial color="#0c0f13" roughness={0.6} /></mesh>
+      </group>
       <pointLight position={[0, -SHAFT.depth + 1.5, 0]} intensity={3} distance={5} color="#ffb224" />
       <pointLight position={[0, -6, 0]} intensity={6} distance={10} color="#b9c9e0" />
     </group>

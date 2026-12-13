@@ -16,9 +16,10 @@ export function NodeLabel({ id, w, tampered }: { id: string; w: number; tampered
   let v: string | undefined;
   if (h) v = id === "root" ? h.signed : id === "n0" ? h.nodes[0] : id === "n1" ? h.nodes[1] : h.leaves[+id.slice(1)];
   const hot = tampered && (id === "l0" || id === "n0");
-  const ex = useHall((s) => s.exhibit), dive = useHall((s) => s.dive);
+  // one flag, not the dive itself, so the seven labels re-render only when it flips, not on every scroll event
+  const shown = useHall((s) => s.exhibit === 0 && s.dive < 0.06);
   // phones: the hash as real DOM text pinned to the block face (always sharp at the device's pixel ratio)
-  if (narrow) return ex === 0 && dive < 0.06 ? (
+  if (narrow) return shown ? (
     <Html center position={[0, 0, TREE.depth / 2 + 0.01]} zIndexRange={[4, 0]} style={{ pointerEvents: "none" }}>
       <span className={`blk-hash${hot ? " is-hot" : ""}`}>{v ? `${v.slice(0, 4)}…${v.slice(-4)}` : "····…····"}</span>
     </Html>
