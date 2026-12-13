@@ -123,7 +123,7 @@ function Warm() {
       if (stop || !jobs.length) return;
       if (!ready(all[all.length - jobs.length])) { tid = window.setTimeout(next, 250); return; }
       const run = () => { if (stop) return; jobs.shift()?.(); next(); };
-      if ("requestIdleCallback" in window) iid = window.requestIdleCallback(run, { timeout: 2000 }); else tid = window.setTimeout(run, 50);
+      if ("requestIdleCallback" in window) iid = window.requestIdleCallback(run, { timeout: 2000 }); else tid = setTimeout(run, 50) as unknown as number;
     };
     next();
     return () => { stop = true; clearTimeout(tid); if (iid) window.cancelIdleCallback(iid); };

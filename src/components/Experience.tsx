@@ -63,7 +63,7 @@ export function Experience() {
     const show = () => setVig(true);
     const t = window.setTimeout(() => {
       if ("requestIdleCallback" in window) idle = window.requestIdleCallback(show, { timeout: 1500 });
-      else late = window.setTimeout(show, 1);
+      else late = setTimeout(show, 1) as unknown as number;
     }, 1000);
     return () => { clearTimeout(t); clearTimeout(late); if (idle) window.cancelIdleCallback(idle); };
   }, [ready]);
