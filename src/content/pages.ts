@@ -179,6 +179,19 @@ export const GUIDE = {
   published: "2026-12-04",
 };
 
+// The day each page's content last changed: the sitemap's lastmod and the home page's dateModified come from here.
+// Change a date only when that page's content changes. A lastmod that moves on every build (the build time) is one
+// search engines learn to ignore, and then they stop using it to decide what to recrawl.
+export const PAGE_UPDATED = {
+  home: "2026-12-09",
+  hire: "2026-12-09",
+  work: "2026-12-06",
+  guide: "2026-12-06",
+  uses: "2026-12-06",
+  credits: "2026-12-04",
+  resume: "2026-12-01",
+} as const;
+
 // /now (nownownow.com convention): what I'm focused on at the moment. Facts only, from src/content/site.ts.
 // Change the date whenever the list changes: the page shows it.
 export const NOW_UPDATED = "2026-12-06";

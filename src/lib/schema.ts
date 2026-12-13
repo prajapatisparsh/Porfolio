@@ -1,5 +1,5 @@
 import { profile, contact, path, privacy, crm, work, stack, security, languages, writing } from "@/content/site";
-import { cases } from "@/content/pages";
+import { cases, PAGE_UPDATED } from "@/content/pages";
 
 // JSON-LD for search and answer engines, generated from the same content the page renders, so the facts cannot drift.
 // One graph: the Person (the entity engines should resolve), the WebSite, and the ProfilePage that is about the Person,
@@ -37,8 +37,6 @@ export function personSchema() {
         hasOccupation: { "@type": "Occupation", name: profile.employer.title, occupationLocation: { "@type": "City", name: profile.place.city } },
         nationality: { "@type": "Country", name: "India" },
         homeLocation: { "@type": "Place", name: profile.place.label },
-        // availability for work, for search and answer engines; the page itself no longer shows this line
-        seeks: { "@type": "Demand", description: contact.open },
         alumniOf: edu,
         knowsAbout,
         sameAs,
@@ -55,7 +53,7 @@ export function personSchema() {
         about: { "@id": ID("person") },
         inLanguage: "en-IN",
         dateCreated: profile.since,
-        dateModified: new Date().toISOString().slice(0, 10),
+        dateModified: PAGE_UPDATED.home,
         // the reading pages are for search engines and AI tools, not visitors: never linked from the page itself, only listed here, in the sitemap and in llms.txt
         relatedLink: [`${profile.url}/hire`, `${profile.url}/work`, ...cases.map((c) => `${profile.url}/work/${c.slug}`), `${profile.url}/guides/dpdp-consent-implementation`, `${profile.url}/now`, `${profile.url}/uses`],
         hasPart: { "@type": "ItemList", name: "Selected work", itemListElement: projects.map((p, i) => ({ "@type": "ListItem", position: i + 1, item: p })) },
